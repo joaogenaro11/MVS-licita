@@ -1,34 +1,34 @@
 {
  "app": "Radar TLS",
  "versao": "1.0.0",
- "gerado_em": "2026-11-28T18:42:05-03:00",
+ "gerado_em": "2026-11-28T23:00:03-03:00",
  "status": "ok",
  "fontes_com_falha": [],
  "fontes": {
   "contratacoes_atualizacao": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
-   "registros_vistos": 23593,
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
+   "registros_vistos": 25561,
+   "novos": 1,
+   "atualizados": 4
+  },
+  "atas_atualizacao": {
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
+   "status": "ok",
+   "erro": null,
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
+   "registros_vistos": 2160,
    "novos": 0,
    "atualizados": 0
   },
-  "atas_atualizacao": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
-   "status": "ok",
-   "erro": null,
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
-   "registros_vistos": 2158,
-   "novos": 3,
-   "atualizados": 4
-  },
   "contratos_atualizacao": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
-   "registros_vistos": 17842,
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
+   "registros_vistos": 18948,
    "novos": 0,
    "atualizados": 0
   },
@@ -44,71 +44,71 @@
    "pagina_atual": 604
   },
   "pca": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
    "status": "parcial",
-   "erro": "classificação 7035/2026: falha após 6 tentativas: HTTP 500; classificação 7035/2027: falha após 6 tentativas: HTTP 500; classificação 7050/2026: falha após 6 tentativas: HTTP 500; classificação 7050/2027: falha após 6 tentativas: HTTP 500",
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
-   "registros_vistos": 0,
-   "novos": 0,
-   "atualizados": 0
+   "erro": "classificação 7035/2026: falha após 6 tentativas: HTTP 500",
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
+   "registros_vistos": 1345,
+   "novos": 91,
+   "atualizados": 27
   },
   "atas_varredura": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
    "status": "parcial",
    "erro": null,
-   "progresso": 18.8,
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
-   "registros_vistos": 900,
+   "progresso": 18.9,
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
+   "registros_vistos": 850,
    "novos": 0,
    "atualizados": 0
   },
   "backfill_contratacoes": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
    "status": "parcial",
    "erro": null,
-   "progresso": 25.2,
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
-   "registros_vistos": 5659,
-   "novos": 21,
-   "atualizados": 1
+   "progresso": 25.8,
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
+   "registros_vistos": 6161,
+   "novos": 31,
+   "atualizados": 0
   },
   "backfill_contratos": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
    "status": "parcial",
    "erro": null,
    "progresso": 96.7,
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "enriquecimento": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
    "status": "ok",
    "erro": null,
-   "enriquecidos": 42,
+   "enriquecidos": 38,
    "pendentes": 1,
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "orgaos_relevantes": {
-   "ultima_execucao": "2026-11-28T18:42:05-03:00",
+   "ultima_execucao": "2026-11-28T23:00:03-03:00",
    "status": "parcial",
-   "erro": "151 de 1380 órgãos nesta execução; continua do próximo",
-   "orgaos": 151,
-   "ultimo_sucesso": "2026-11-28T18:42:05-03:00",
-   "registros_vistos": 1158,
-   "novos": 11,
-   "atualizados": 2
+   "erro": "171 de 1380 órgãos nesta execução; continua do próximo",
+   "orgaos": 171,
+   "ultimo_sucesso": "2026-11-28T23:00:03-03:00",
+   "registros_vistos": 505,
+   "novos": 3,
+   "atualizados": 0
   }
  },
  "carga_historica": {
   "contratacoes": {
-   "proximo": "2026-08-27",
+   "proximo": "2026-08-25",
    "limite": "2025-11-28",
-   "progresso": 25.2,
+   "progresso": 25.8,
    "concluido": false
   },
   "contratos": {
@@ -118,36 +118,36 @@
    "concluido": false
   },
   "atas_vigentes": {
-   "pagina": 1860,
+   "pagina": 1867,
    "total_paginas": 9872,
    "total_registros": 493592,
-   "progresso": 18.8,
+   "progresso": 18.9,
    "concluida_em": null,
    "iniciada_em": "2026-11-04T10:54:48-03:00"
   }
  },
  "totais_base": {
-  "itens": 10702,
-  "contratacoes": 1884,
-  "pca": 8282,
+  "itens": 10828,
+  "contratacoes": 1919,
+  "pca": 8373,
   "contratos": 536,
   "atas": 575
  },
  "cliente_http": {
-  "requests": 1331,
-  "retries": 39,
-  "failures": 5,
-  "no_content": 63,
-  "limitadas_429": 19,
+  "requests": 1524,
+  "retries": 46,
+  "failures": 2,
+  "no_content": 116,
+  "limitadas_429": 31,
   "by_status": {
-   "200": 1224,
-   "204": 63,
+   "200": 1360,
+   "204": 116,
    "404": 1,
-   "429": 19,
-   "500": 24
+   "429": 31,
+   "500": 12
   }
  },
- "duracao_s": 8343.8,
+ "duracao_s": 8573.3,
  "classificador": {
   "base_ofertas": "privada",
   "versao_ofertas": "2026-11-09e",

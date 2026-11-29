@@ -11403,23 +11403,24 @@
    "7022/2026",
    "7022/2027",
    "7025/2026",
-   "7025/2027"
+   "7025/2027",
+   "7035/2027"
   ],
   "ultimo_snapshot": "2026-11-14"
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 1860,
+  "pagina": 1867,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
   "total_paginas": 9872,
   "total_registros": 493592,
-  "progresso": 18.8
+  "progresso": 18.9
  },
  "backfill_contratacoes": {
   "limite": "2025-11-28",
-  "progresso": 25.2,
+  "progresso": 25.8,
   "concluido": false,
-  "proximo": "2026-08-27"
+  "proximo": "2026-08-25"
  },
  "backfill_contratos": {
   "limite": "2026-10-29",
@@ -11434,6 +11435,6 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 521
+  "proximo": 692
  }
 }
