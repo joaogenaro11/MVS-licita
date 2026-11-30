@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-11-17"
+  "ate": "2026-11-18"
  },
  "atas_atualizacao": {
-  "ate": "2026-11-28"
+  "ate": "2026-11-29"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-09"
+  "ate": "2026-11-10"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -11404,28 +11404,29 @@
    "7022/2027",
    "7025/2026",
    "7025/2027",
-   "7035/2027"
+   "7035/2027",
+   "7050/2027"
   ],
   "ultimo_snapshot": "2026-11-14"
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 1867,
+  "pagina": 1864,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
   "total_paginas": 9872,
-  "total_registros": 493592,
+  "total_registros": 493600,
   "progresso": 18.9
  },
  "backfill_contratacoes": {
-  "limite": "2025-11-28",
-  "progresso": 25.8,
+  "limite": "2025-11-29",
+  "progresso": 26.3,
   "concluido": false,
-  "proximo": "2026-08-25"
+  "proximo": "2026-08-24"
  },
  "backfill_contratos": {
-  "limite": "2026-10-29",
-  "progresso": 96.7,
-  "concluido": false,
+  "limite": "2026-10-30",
+  "progresso": 100.0,
+  "concluido": true,
   "proximo": "2026-10-29"
  },
  "classificador": "ofertas_json",
@@ -11435,6 +11436,6 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 692
+  "proximo": 866
  }
 }
