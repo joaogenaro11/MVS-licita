@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { EtapaBadge } from '../components/CRMSection.jsx'
 import { Badge, Empty, FAIXA, inputCls, Kpi, TIPO } from '../components/ui.jsx'
-import { ABERTAS, agenda, crmCSV, ETAPAS, hojeISO, resumoPorDono } from '../lib/crm.js'
+import { ABERTAS, agenda, crmCSV, ETAPAS, hojeISO, QUALIFICADAS, resumoPorDono, valorDe } from '../lib/crm.js'
 import { fmtDate, moneyCompact } from '../lib/format.js'
 import { configToText, parseConfigText } from '../lib/private.js'
 
@@ -14,6 +14,7 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
   const [vendedor, setVendedor] = useState(crm.isGestor ? '' : crm.me)   // '' = toda a equipe (gestor)
   const [busca, setBusca] = useState('')
   const [encerradas, setEncerradas] = useState(false)
+  const [verLixo, setVerLixo] = useState(false)
   const hoje = hojeISO()
 
   const visiveis = useMemo(() => {
@@ -26,17 +27,23 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
   const ag = useMemo(() => agenda(visiveis, crm.me, hoje), [visiveis, crm.me, hoje])
   const resumo = useMemo(() => resumoPorDono(crm.rows, hoje), [crm.rows, hoje])
   const abertas = visiveis.filter((c) => ABERTAS.includes(c.etapa))
-  const valorAberto = abertas.reduce((s, c) => s + (Number(c.valor_negocio ?? c.snapshot?.valor ?? 0) || 0), 0)
+  const noLixo = visiveis.filter((c) => c.etapa === 'lixo')
+  const encerradasN = visiveis.length - abertas.length - noLixo.length
+  const qualificadas = visiveis.filter((c) => QUALIFICADAS.includes(c.etapa))
+  const valorQualificado = qualificadas.reduce((s, c) => s + valorDe(c), 0)
+  const novos = visiveis.filter((c) => c.etapa === 'novo')
+  const automaticos = novos.filter((c) => c.origem === 'alta_aderencia').length
   const mostraDono = crm.isGestor && !vendedor && crm.equipe.length > 1
 
   const abrir = (c) => { const r = porId.get(c.item_id); if (r) onOpen(r) }
   const adiar = (c, n) => crm.salvar({ id: c.item_id, tipo: c.tipo }, { proximo_acompanhamento: somar(n) }, c.dono).catch(() => {})
+  const mover = (c, etapa) => crm.salvar({ id: c.item_id, tipo: c.tipo }, { etapa }, c.dono).catch(() => {})
   const exportar = () => {
     const blob = new Blob([crmCSV(visiveis, crm.nomeDe)], { type: 'text/csv;charset=utf-8' })
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `crm-radar-tls-${hoje}.csv` })
     a.click(); URL.revokeObjectURL(a.href)
   }
-  const card = (c, extra) => <CrmCard key={c.id} c={c} r={porId.get(c.item_id)} crm={crm} hoje={hoje} mostraDono={mostraDono} onOpen={abrir} onAdiar={adiar} extra={extra} />
+  const card = (c, extra) => <CrmCard key={c.id} c={c} r={porId.get(c.item_id)} crm={crm} hoje={hoje} mostraDono={mostraDono} onOpen={abrir} onAdiar={adiar} onMover={mover} extra={extra} />
 
   return (
     <div className="flex flex-col gap-6">
@@ -63,9 +70,10 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
       <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-5">
         <Kpi label="Acompanhamentos de hoje" value={ag.hoje.length} accent={ag.atrasados ? '#da1e28' : '#0f62fe'} hint={ag.atrasados ? `${ag.atrasados} atrasado(s)` : 'em dia'} />
         <Kpi label="Pedidos do gestor" value={ag.pedidos.length} accent="#6929c4" hint="ainda não vistos" />
-        <Kpi label="Em aberto" value={abertas.length} hint={`${ag.semData.length} sem data de acompanhamento`} />
+        <Kpi label="Novos" value={novos.length} hint={automaticos ? `${automaticos} automáticos (aderência 80+)` : `${abertas.length} em aberto no total`} />
         <Kpi label="Proposta / negociação" value={visiveis.filter((c) => ['proposta', 'negociacao'].includes(c.etapa)).length} accent="#8a3ffc" />
-        <Kpi label="Valor em aberto" value={moneyCompact(valorAberto) || 'R$ 0'} hint="valor do negócio ou estimado" />
+        <Kpi label="Valor qualificado" value={moneyCompact(valorQualificado) || 'R$ 0'} accent="#198038"
+          hint={`${qualificadas.length} em qualificando, proposta ou negociação`} />
       </div>
 
       {mostraDono && crm.equipe.length > 1 ? (
@@ -74,9 +82,9 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
           <div className="overflow-x-auto bg-white">
             <table className="w-full text-left text-[13px]">
               <thead className="text-[11px] text-muted"><tr>
-                <th className="px-3 py-2">Vendedor</th><th className="px-3 text-right">Em aberto</th><th className="px-3 text-right">Hoje</th>
+                <th className="px-3 py-2">Vendedor</th><th className="px-3 text-right">Novos</th><th className="px-3 text-right">Em aberto</th><th className="px-3 text-right">Hoje</th>
                 <th className="px-3 text-right">Atrasados</th><th className="px-3 text-right">Pedidos não vistos</th><th className="px-3 text-right">Proposta/negoc.</th>
-                <th className="px-3 text-right">Ganhos</th><th className="px-3 text-right">Valor em aberto</th></tr></thead>
+                <th className="px-3 text-right">Ganhos</th><th className="px-3 text-right">Valor qualificado</th><th className="px-3 text-right">Lixo</th></tr></thead>
               <tbody>
                 {crm.equipe.map((u) => {
                   const s = resumo[u.user_id] || {}
@@ -84,13 +92,15 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
                     <tr key={u.user_id} className="border-t border-line">
                       <td className="px-3 py-2"><button className="text-brand hover:underline" onClick={() => setVendedor(u.user_id)}>{crm.nomeDe(u.user_id)}</button>
                         {u.papel !== 'usuario' ? <span className="ml-1 text-[11px] text-muted">({u.papel})</span> : null}</td>
+                      <td className="num px-3 text-right">{s.novos || 0}</td>
                       <td className="num px-3 text-right">{s.abertas || 0}</td>
                       <td className="num px-3 text-right">{s.hoje || 0}</td>
                       <td className={`num px-3 text-right ${s.atrasados ? 'text-bad' : ''}`}>{s.atrasados || 0}</td>
                       <td className="num px-3 text-right">{s.pedidos || 0}</td>
                       <td className="num px-3 text-right">{s.proposta || 0}</td>
                       <td className="num px-3 text-right">{s.ganhos || 0}</td>
-                      <td className="num px-3 text-right">{moneyCompact(s.valorAberto) || '—'}</td>
+                      <td className="num px-3 text-right">{moneyCompact(s.valorQualificado) || '—'}</td>
+                      <td className="num px-3 text-right text-muted">{s.lixo || 0}</td>
                     </tr>
                   )
                 })}
@@ -127,12 +137,16 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
       <section className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
           <h2 className="text-[16px] font-semibold">Funil</h2>
-          <button className="text-[13px] text-brand hover:underline" onClick={() => setEncerradas(!encerradas)}>
-            {encerradas ? 'ocultar encerradas' : `ver encerradas (${visiveis.length - abertas.length})`}</button>
+          <span className="flex gap-4">
+            <button className="text-[13px] text-brand hover:underline" onClick={() => setEncerradas(!encerradas)}>
+              {encerradas ? 'ocultar encerradas' : `ver encerradas (${encerradasN})`}</button>
+            <button className="text-[13px] text-brand hover:underline" onClick={() => setVerLixo(!verLixo)} aria-pressed={verLixo}>
+              {verLixo ? 'fechar lixo' : `lixo (${noLixo.length})`}</button>
+          </span>
         </div>
         {!visiveis.length ? <Empty>{crm.loaded ? 'Nenhuma oportunidade no CRM. Abra uma oportunidade e use “Salvar no meu CRM”.' : 'Carregando…'}</Empty> : (
           <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
-            {ETAPAS.filter((e) => encerradas || ABERTAS.includes(e.id)).map((e) => {
+            {ETAPAS.filter((e) => e.id !== 'lixo' && (encerradas || ABERTAS.includes(e.id))).map((e) => {
               const lista = visiveis.filter((c) => c.etapa === e.id)
                 .sort((a, b) => (a.proximo_acompanhamento || '9999').localeCompare(b.proximo_acompanhamento || '9999'))
               return (
@@ -147,6 +161,15 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
             })}
           </div>
         )}
+        {verLixo ? (
+          <div className="flex flex-col gap-px bg-line" data-etapa="lixo">
+            <div className="bg-white px-3 py-2 text-[12px] text-ink-2">
+              <strong>Lixo</strong> — fora do funil e da agenda; a coleta automática não coloca de novo. “Tirar do lixo” volta para Novo.
+            </div>
+            {noLixo.map((c) => card(c))}
+            {!noLixo.length ? <div className="bg-white px-3 py-3 text-[12px] text-muted">Lixo vazio.</div> : null}
+          </div>
+        ) : null}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -157,7 +180,7 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
   )
 }
 
-function CrmCard({ c, r, crm, hoje, mostraDono, onOpen, onAdiar, extra }) {
+function CrmCard({ c, r, crm, hoje, mostraDono, onOpen, onAdiar, onMover, extra }) {
   const s = c.snapshot || {}
   const atrasado = c.proximo_acompanhamento && c.proximo_acompanhamento < hoje && ABERTAS.includes(c.etapa)
   const pedido = c.atribuido_por && c.atribuido_por !== c.dono
@@ -168,6 +191,7 @@ function CrmCard({ c, r, crm, hoje, mostraDono, onOpen, onAdiar, extra }) {
         {c.codigo_oportunidade ? <span className="font-mono text-[11px] text-ink-2">{c.codigo_oportunidade}</span> : null}
         {mostraDono ? <span className="text-[11px] text-ink-2">· {crm.nomeDe(c.dono)}</span> : null}
         {pedido && !c.visto_em ? <Badge className="bg-[#f6f2ff] text-[#6929c4] ring-[#d4bbff]">pedido de {crm.nomeDe(c.atribuido_por)}</Badge> : null}
+        {c.origem === 'alta_aderencia' ? <Badge className="bg-[#defbe6] text-[#0e6027] ring-[#a7f0ba]" title="Entrou sozinha: aderência 80+ no seu território">automático 80+</Badge> : null}
       </div>
       {r ? (
         <button className="text-left text-[13px] hover:text-brand" onClick={() => onOpen(c)}><span className="clamp-2">{r.objeto || s.objeto}</span></button>
@@ -189,6 +213,9 @@ function CrmCard({ c, r, crm, hoje, mostraDono, onOpen, onAdiar, extra }) {
             <button className="text-brand hover:underline" onClick={() => onAdiar(c, 7)} title="Próximo acompanhamento em 1 semana">+1 semana</button>
           </>
         ) : null}
+        {c.etapa === 'lixo'
+          ? <button className="text-brand hover:underline" onClick={() => onMover(c, 'novo')}>tirar do lixo</button>
+          : <button className="ml-auto text-muted hover:text-bad hover:underline" onClick={() => onMover(c, 'lixo')} title="Não é da equipe: sai do funil e da agenda">lixo</button>}
         {extra}
       </div>
     </li>

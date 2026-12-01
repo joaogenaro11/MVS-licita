@@ -24,6 +24,12 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "config"
 
 
+def _config(config_dir: Path) -> dict:
+    import yaml
+    p = Path(config_dir) / "fontes.yml"
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.exists() else {}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="radar")
     ap.add_argument("-v", "--verbose", action="store_true")
@@ -85,8 +91,15 @@ def main(argv: list[str] | None = None) -> int:
                                        salvar=not args.nao_salvar), ensure_ascii=False, indent=1))
         return 0
     if args.cmd == "publicar":
-        from .supa import publicar_export
+        from .supa import alimentar_crm, publicar_export
         print(publicar_export(args.dir))
+        # CRM automático: falha aqui não desfaz a publicação (os dados já estão no ar)
+        crm = (_config(DEFAULT_CONFIG).get("crm_automatico") or {})
+        if crm.get("ativo", True):
+            try:
+                print(alimentar_crm(args.dir, float(crm.get("score_minimo", 80))))
+            except Exception as exc:  # noqa: BLE001
+                logging.getLogger("radar").warning("CRM automático não atualizado: %s", exc)
         return 0
     if args.cmd == "export":
         from .pipeline import export_site

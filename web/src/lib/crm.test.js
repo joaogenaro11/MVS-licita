@@ -27,8 +27,9 @@ test('resumo por vendedor para o gestor', () => {
   assert.equal(r.a.atrasados, 1)
   assert.equal(r.a.ganhos, 1)
   assert.equal(r.a.pedidos, 1)
-  assert.equal(r.a.valorAberto, 1000)
-  assert.equal(r.b.valorAberto, 500)
+  assert.equal(r.a.valorQualificado, 1000)     // só qualificando/proposta/negociação
+  assert.equal(r.b.valorQualificado, 500)
+  assert.equal(r.a.novos, 2)
   assert.equal(r.b.proposta, 1)
 })
 
@@ -51,4 +52,17 @@ test('histórico local espelha o gatilho do banco', async () => {
   const csv = crmCSV([{ ...mudou, observacao: 'tem; ponto e "aspas"' }])
   assert.match(csv, /"tem; ponto e ""aspas"""/)
   assert.match(csv, /^﻿Etapa;/)
+})
+
+test('lixo sai da agenda, do funil aberto e dos pedidos', async () => {
+  const { agenda, resumoPorDono } = await import('./crm.js')
+  const rs = [{ id: 1, dono: 'a', etapa: 'lixo', proximo_acompanhamento: '2026-11-25', atribuido_por: 'g' },
+    { id: 2, dono: 'a', etapa: 'novo', proximo_acompanhamento: '2026-11-25', origem: 'alta_aderencia' }]
+  const ag = agenda(rs, 'a', '2026-11-25')
+  assert.deepEqual(ag.hoje.map((c) => c.id), [2])
+  assert.equal(ag.pedidos.length, 0)
+  const r = resumoPorDono(rs, '2026-11-25')
+  assert.equal(r.a.lixo, 1)
+  assert.equal(r.a.abertas, 1)
+  assert.equal(r.a.pedidos, 0)
 })

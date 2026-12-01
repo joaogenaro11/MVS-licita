@@ -36,6 +36,8 @@ Site (GitHub Pages): https://joaogenaro11.github.io/MVS-licita/  → pede login;
 2. **Órgãos relevantes** (lista em `config/orgaos_relevantes.yml`, ~400 órgãos: federais de grande porte,
    Judiciário, Ministério Público, Legislativo, empresas de TI, governos estaduais, capitais e universidades):
    os editais abertos de cada um são consultados pelo CNPJ em toda busca; a lista continua de onde parou.
+   Depois dela vêm os órgãos públicos da carteira de territórios (primeiro os que já aparecem na base).
+   São 6 órgãos consultados ao mesmo tempo, porque o PNCP às vezes demora ~20 s por resposta.
 3. **Propostas abertas:** fotografia completa das licitações com prazo aberto (~600 páginas). Não cabe numa
    busca: continua da página em que parou na busca seguinte e, terminada, é refeita a cada 7 dias.
 4. **PCA** (planos de contratação 2026/2027): classes de TIC, uma vez por semana.
@@ -62,6 +64,13 @@ direto o detalhe e exige login, como o resto do site; se a oportunidade já venc
   valor do negócio, parceiro, motivo da perda, observação e um histórico com notas (cada mudança fica registrada).
   O menu **CRM** mostra os **acompanhamentos de hoje** (e os atrasados), os próximos 7 dias, os pedidos do gestor e o funil;
   exporta CSV. O número vermelho no menu = acompanhamentos de hoje + pedidos não vistos.
+- **CRM automático:** a cada coleta, as oportunidades com aderência **80+** cujo órgão tem vendedor BSB no
+  território entram sozinhas no CRM desse vendedor (etapa Novo, acompanhamento no dia, selo "automático 80+").
+  O vendedor é ligado ao login pelo **Nome na carteira** (em Usuários) ou, sem ele, pelo nome do login.
+  O que já está no CRM não é mexido.
+- **Lixo:** o que não é da equipe vai para o lixo (no detalhe ou no card). Sai do funil, da agenda e dos pedidos,
+  e a coleta não coloca de novo; dá para tirar do lixo depois.
+- **Valor qualificado:** soma do que está em Qualificando, Proposta ou Negociação (valor do negócio ou o estimado).
 - **Gestor (master):** vê o CRM de todos, filtra por vendedor (tabela "Equipe" com abertos, atrasados, propostas, ganhos e
   valor) e, no detalhe, **pede para um vendedor olhar** a oportunidade, com mensagem e data. O vendedor vê o pedido no CRM.
 - **Da equipe:** órgãos prioritários e parceiros (configuração comercial).

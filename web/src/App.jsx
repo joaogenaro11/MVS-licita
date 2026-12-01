@@ -203,7 +203,7 @@ function Radar({ auth }) {
             {route === 'oportunidades' && <Oportunidades data={data} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} ctx={ctx} onOpen={setOpen} />}
             {route === 'atas' && <Atas data={data} filters={ataFilters} setFilters={setAtaFilters} ctx={ctx} onOpen={setOpen} />}
             {route === 'crm' && <Acompanhamento data={data} ctx={ctx} onOpen={setOpen} />}
-            {route === 'usuarios' && auth.isAdmin && <Usuarios ctx={ctx} />}
+            {route === 'usuarios' && auth.isAdmin && <Usuarios ctx={ctx} territorios={data.meta.lookups?.territorios || []} />}
             {route === 'senha' && <div className="max-w-sm bg-white p-4"><TrocarSenha auth={auth} /></div>}
           </>
         )}

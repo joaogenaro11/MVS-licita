@@ -241,11 +241,21 @@ export function useCRM(auth) {
       return novo
     }
     const sb = await getClient()
-    const q = atual
-      ? sb.from('crm').update({ ...snap, ...patch }).eq('id', atual.id)
-      : sb.from('crm').insert({ item_id: item.id, tipo: item.tipo, dono, ...snap, ...patch })
-    const { data, error: e } = await q.select().single()
+    const atualizar = (id, campos) => sb.from('crm').update(campos).eq('id', id).select().single()
+    let res = atual
+      ? await atualizar(atual.id, { ...snap, ...patch })
+      : await sb.from('crm').insert({ item_id: item.id, tipo: item.tipo, dono, ...snap, ...patch }).select().single()
+    if (res.error?.code === '23505') {
+      // já existe (clique duplo, outra aba ou a coleta automática criou antes): altera a linha existente
+      const { data: ex } = await sb.from('crm').select('id,etapa').eq('item_id', item.id).eq('dono', dono).maybeSingle()
+      if (ex) {
+        const { etapa: _e, ...semEtapa } = patch   // não volta a etapa de quem já andou no funil
+        res = await atualizar(ex.id, { ...snap, ...semEtapa })
+      }
+    }
+    const { data, error: e } = res
     if (e) { setError(e.message); throw new Error(e.message) }
+    setError(null)
     setRows((old) => [data, ...old.filter((c) => c.id !== data.id)])
     return data
   }, [rows, shared, me])
@@ -293,7 +303,8 @@ export function useCRM(auth) {
   }, [shared, me])
 
   const nomes = useMemo(() => Object.fromEntries(equipe.map((u) => [u.user_id, u.nome || u.usuario])), [equipe])
-  const nomeDe = useCallback((id) => (id === me ? (nomes[id] ? `${nomes[id]} (você)` : 'Você') : (nomes[id] || 'usuário removido')), [nomes, me])
+  const nomeDe = useCallback((id) => (!id ? 'Radar (automático)'
+    : id === me ? (nomes[id] ? `${nomes[id]} (você)` : 'Você') : (nomes[id] || 'usuário removido')), [nomes, me])
   const doItem = useCallback((itemId) => rows.filter((c) => c.item_id === itemId), [rows])
   const meus = useMemo(() => rows.filter((c) => c.dono === me), [rows, me])
 
@@ -361,6 +372,7 @@ export const adminApi = {
   async verSenha(userId) { return rpc('admin_ver_senha_temporaria', { p_user_id: userId }) },
   async ativo(userId, ativo) { return rpc('admin_definir_ativo', { p_user_id: userId, p_ativo: ativo }) },
   async papel(userId, papel) { return rpc('admin_definir_papel', { p_user_id: userId, p_papel: papel }) },
+  async vendedorCarteira(userId, nome) { return rpc('admin_definir_vendedor_carteira', { p_user_id: userId, p_nome: nome }) },
   async salvarBase(id, json) { return rpc('admin_salvar_base', { p_id: id, p_data: json }) },
   async basesInfo() { return rpc('admin_bases_info', {}) },
   async salvarOfertas(json) { return rpc('admin_salvar_ofertas', { p_data: json }) },

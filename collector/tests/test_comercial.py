@@ -108,3 +108,18 @@ def test_base_real_de_atestados_bem_formada():
     for a in base.atestados:
         assert a.id and a.titulo and (a.atende or a.proximo)
     assert base.avaliar(["Aquisição de combustível para veículos oficiais"])["nivel"] is None
+
+
+def test_candidatos_ao_crm_automatico():
+    from radar.supa import candidatos_crm
+    items = [
+        {"id": "a", "tipo": "contratacao", "objeto": "x" * 500, "orgao": {"nome": "ORG"}, "unidade": {"uf": "DF"},
+         "valor_estimado": 1000, "links": {"pncp": "https://pncp.gov.br/a"},
+         "classificacao": {"score": 85, "territorio": {"bsb": "Vendedor A"}}},
+        {"id": "b", "tipo": "pca", "classificacao": {"score": 79, "territorio": {"bsb": "Vendedor A"}}},
+        {"id": "c", "tipo": "pca", "classificacao": {"score": 95, "territorio": None}},
+        {"id": "d", "tipo": "contrato", "classificacao": {"score": 80, "territorio": {"bsb": "Vendedor B"}}},
+    ]
+    c = candidatos_crm(items, 80)
+    assert [(x["item_id"], x["vendedor"]) for x in c] == [("a", "Vendedor A"), ("d", "Vendedor B")]
+    assert c[0]["snapshot"]["objeto"] == "x" * 400 and c[0]["snapshot"]["valor"] == 1000 and c[0]["snapshot"]["score"] == 85
