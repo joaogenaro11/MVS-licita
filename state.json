@@ -11421,7 +11421,7 @@
  },
  "backfill_contratacoes": {
   "limite": "2025-12-01",
-  "progresso": 27.4,
+  "progresso": 27.9,
   "concluido": false,
   "proximo": "2026-08-20"
  },
@@ -11438,6 +11438,6 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 1039
+  "proximo": 1070
  }
 }
