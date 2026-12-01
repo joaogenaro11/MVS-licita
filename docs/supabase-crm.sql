@@ -331,3 +331,7 @@ returns table (user_id uuid, usuario text, nome text, papel text, ativo boolean,
 language sql volatile security invoker set search_path = '' as $$ select * from private.listar_usuarios() $$;
 revoke execute on function private.listar_usuarios(), public.admin_listar_usuarios() from public, anon;
 grant execute on function private.listar_usuarios(), public.admin_listar_usuarios() to authenticated;
+
+-- a coleta (service_role) chama public.crm_alimentar, que delega para private.crm_alimentar:
+-- o papel precisa enxergar o schema private (aplicado em 01/12/2026, após a 1ª coleta dar 42501)
+grant usage on schema private to service_role;
