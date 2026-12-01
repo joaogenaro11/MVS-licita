@@ -3,10 +3,15 @@ import { Badge, Field, inputCls, Select } from '../components/ui.jsx'
 import { fmtDate } from '../lib/format.js'
 import { adminApi } from '../lib/private.js'
 
+// mesma regra do banco (private.chave_nome): sem acento, sem "de/da/do", ordem das palavras indiferente
+const chaveNome = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/)
+  .filter((t) => t && !['de', 'da', 'do', 'das', 'dos', 'e'].includes(t)).sort().join(' ')
+const sugestao = (u, territorios) => territorios.find((t) => chaveNome(t) && chaveNome(t) === chaveNome(u.nome)) || ''
+
 const PAPEIS = [['usuario', 'vendedor (usuário)'], ['gestor', 'gestor (master)'], ['admin', 'administrador']]
 
 /** Administração (só papel admin; o banco recusa as chamadas de quem não é admin). */
-export default function Usuarios({ ctx }) {
+export default function Usuarios({ ctx, territorios = [] }) {
   const [rows, setRows] = useState([])
   const [err, setErr] = useState('')
   const [senha, setSenha] = useState(null) // { usuario, senha } mostrada UMA vez
@@ -52,6 +57,13 @@ export default function Usuarios({ ctx }) {
                         {PAPEIS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select>)}
                   </td>
+                  <td className="px-3">
+                    <select aria-label={`Nome na carteira de ${u.usuario}`} className="max-w-[12rem] bg-transparent text-[13px] outline-none ring-1 ring-line"
+                      value={u.vendedor_carteira || ''} onChange={(e) => { const v = e.target.value; run(() => adminApi.vendedorCarteira(u.user_id, v)) }}>
+                      <option value="">{sugestao(u, territorios) ? `(automático: ${sugestao(u, territorios)})` : '—'}</option>
+                      {[...new Set([...territorios, ...(u.vendedor_carteira ? [u.vendedor_carteira] : [])])].map((t) => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                  </td>
                   <td className="px-3">{u.ativo ? (u.trocar_senha ? <Badge className="bg-[#fcf4d6] text-[#8e6a00] ring-[#f1c21b]">senha temporária</Badge> : <Badge className="bg-[#defbe6] text-[#0e6027] ring-[#a7f0ba]">ativo</Badge>) : <Badge className="bg-[#fff1f1] text-[#a2191f] ring-[#ffb3b8]">desativado</Badge>}</td>
                   <td className="px-3 text-[12px] text-ink-2">{fmtDate(u.ultimo_acesso, true) || 'nunca'}</td>
                   <td className="whitespace-nowrap px-3 text-right text-[12px]">
@@ -71,7 +83,7 @@ export default function Usuarios({ ctx }) {
                   </td>
                 </tr>
               ))}
-              {!rows.length && !err ? <tr><td colSpan={6} className="px-3 py-4 text-muted">Carregando…</td></tr> : null}
+              {!rows.length && !err ? <tr><td colSpan={7} className="px-3 py-4 text-muted">Carregando…</td></tr> : null}
             </tbody>
           </table>
         </div>

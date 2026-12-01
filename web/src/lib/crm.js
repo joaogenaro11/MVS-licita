@@ -8,9 +8,14 @@ export const ETAPAS = [
   { id: 'ganho', label: 'Ganho', cor: '#198038' },
   { id: 'perdido', label: 'Perdido', cor: '#da1e28' },
   { id: 'descartado', label: 'Descartado', cor: '#6f6f6f' },
+  { id: 'lixo', label: 'Lixo', cor: '#393939' },
 ]
 export const ETAPA = Object.fromEntries(ETAPAS.map((e) => [e.id, e]))
 export const ABERTAS = ['novo', 'qualificando', 'proposta', 'negociacao']
+/** "Valor qualificado": o que já passou da triagem (onde há chance real de negócio). */
+export const QUALIFICADAS = ['qualificando', 'proposta', 'negociacao']
+export const valorDe = (c) => Number(c.valor_negocio ?? c.snapshot?.valor ?? 0) || 0
+export const ORIGEM = { alta_aderencia: 'Automático: aderência 80+ no seu território' }
 export const EVENTO = {
   criado: 'Entrou no CRM', etapa: 'Etapa', acompanhamento: 'Próximo acompanhamento', codigo: 'Código da oportunidade',
   atribuido: 'Pedido de acompanhamento', nota: 'Nota',
@@ -45,7 +50,7 @@ export function agenda(rows, me, hoje = hojeISO()) {
     atrasados: ab.filter((c) => c.proximo_acompanhamento && c.proximo_acompanhamento < hoje).length,
     semana: ab.filter((c) => c.proximo_acompanhamento && c.proximo_acompanhamento > hoje && c.proximo_acompanhamento <= limite).sort(porData),
     semData: ab.filter((c) => !c.proximo_acompanhamento),
-    pedidos: rows.filter((c) => pedidoPendente(c, me)),
+    pedidos: rows.filter((c) => c.etapa !== 'lixo' && pedidoPendente(c, me)),
   }
 }
 
@@ -53,16 +58,18 @@ export function agenda(rows, me, hoje = hojeISO()) {
 export function resumoPorDono(rows, hoje = hojeISO()) {
   const out = {}
   for (const c of rows) {
-    const s = out[c.dono] ||= { abertas: 0, hoje: 0, atrasados: 0, pedidos: 0, proposta: 0, ganhos: 0, valorAberto: 0 }
+    const s = out[c.dono] ||= { abertas: 0, novos: 0, hoje: 0, atrasados: 0, pedidos: 0, proposta: 0, ganhos: 0, valorQualificado: 0, lixo: 0 }
+    if (c.etapa === 'lixo') { s.lixo += 1; continue }
+    if (c.etapa === 'novo') s.novos += 1
+    if (QUALIFICADAS.includes(c.etapa)) s.valorQualificado += valorDe(c)
     if (aberta(c)) {
       s.abertas += 1
-      s.valorAberto += Number(c.valor_negocio ?? c.snapshot?.valor ?? 0) || 0
       if (c.proximo_acompanhamento && c.proximo_acompanhamento <= hoje) s.hoje += 1
       if (c.proximo_acompanhamento && c.proximo_acompanhamento < hoje) s.atrasados += 1
     }
     if (['proposta', 'negociacao'].includes(c.etapa)) s.proposta += 1
     if (c.etapa === 'ganho') s.ganhos += 1
-    if (c.atribuido_por && c.atribuido_por !== c.dono && !c.visto_em) s.pedidos += 1
+    if (aberta(c) && c.atribuido_por && c.atribuido_por !== c.dono && !c.visto_em) s.pedidos += 1
   }
   return out
 }

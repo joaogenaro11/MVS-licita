@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ETAPA, ETAPAS, EVENTO, hojeISO } from '../lib/crm.js'
+import { ETAPA, ETAPAS, EVENTO, hojeISO, ORIGEM } from '../lib/crm.js'
 import { fmtDate, money } from '../lib/format.js'
-import { Badge, inputCls } from './ui.jsx'
+import { inputCls } from './ui.jsx'
 
 const somar = (n) => hojeISO(new Date(Date.now() + n * 86400000))
 const lbl = 'flex flex-col gap-1 text-[11px] text-ink-2'
@@ -50,17 +50,20 @@ export default function CRMSection({ r, ctx, Section }) {
 function Novo({ r, ctx, dono }) {
   const crm = ctx.crm
   const [msg, setMsg] = useState('')
+  const [salvando, setSalvando] = useState(false)
   const [pedido, setPedido] = useState({ para: '', mensagem: '', data: '' })
   const outro = dono !== crm.me
   const vendedores = crm.equipe.filter((u) => u.user_id !== crm.me)
-  const add = async (patch, para = dono) => {
-    try { await crm.salvar(r, patch, para); setMsg('') } catch (e) { setMsg(`Erro: ${e.message}`) }
+  const add = async (patch, para = dono, ok = '') => {
+    if (salvando) return   // evita gravar duas vezes no clique duplo
+    setSalvando(true)
+    try { await crm.salvar(r, patch, para); setMsg(ok) } catch (e) { setMsg(`Erro: ${e.message}`) } finally { setSalvando(false) }
   }
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button className="bg-brand px-4 py-1.5 text-[13px] text-white hover:bg-brand-dark"
-          onClick={() => add({ etapa: 'novo', proximo_acompanhamento: somar(1) })}>
+        <button className="bg-brand px-4 py-1.5 text-[13px] text-white hover:bg-brand-dark disabled:opacity-50" disabled={salvando}
+          onClick={() => add({ etapa: 'novo', origem: 'manual', proximo_acompanhamento: somar(1) })}>
           {outro ? `Adicionar ao CRM de ${crm.nomeDe(dono)}` : '+ Salvar no meu CRM'}</button>
         <span className="text-[11px] text-muted">Entra na etapa “Novo” com acompanhamento para amanhã (dá para mudar depois).</span>
       </div>
@@ -68,8 +71,8 @@ function Novo({ r, ctx, dono }) {
         <form className="flex flex-col gap-2 border-l-2 border-purple bg-[#f6f2ff] p-3" onSubmit={(e) => {
           e.preventDefault()
           if (!pedido.para) return
-          add({ etapa: 'novo', atribuido_por: crm.me, mensagem_atribuicao: pedido.mensagem.trim() || null,
-            proximo_acompanhamento: pedido.data || somar(1) }, pedido.para).then(() => setMsg(`Pedido enviado para ${crm.nomeDe(pedido.para)}.`))
+          add({ etapa: 'novo', origem: 'pedido', atribuido_por: crm.me, mensagem_atribuicao: pedido.mensagem.trim() || null,
+            proximo_acompanhamento: pedido.data || somar(1) }, pedido.para, `Pedido enviado para ${crm.nomeDe(pedido.para)}.`)
         }}>
           <strong className="text-[12px]">Pedir para um vendedor olhar esta oportunidade</strong>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -84,7 +87,8 @@ function Novo({ r, ctx, dono }) {
             <label className={lbl}>Acompanhar em
               <input type="date" className={inputCls} value={pedido.data} onChange={(e) => setPedido({ ...pedido, data: e.target.value })} /></label>
           </div>
-          <button className="self-start bg-ink px-3 py-1.5 text-[12px] text-white hover:bg-ink-2">Enviar pedido</button>
+          <button className="self-start bg-ink px-3 py-1.5 text-[12px] text-white hover:bg-ink-2 disabled:opacity-50" disabled={salvando}>
+            {salvando ? 'Enviando…' : 'Enviar pedido'}</button>
         </form>
       ) : null}
       {msg ? <p role="status" className="text-[12px]">{msg}</p> : null}
@@ -120,8 +124,20 @@ function Ficha({ c, r, ctx }) {
   const pedido = c.atribuido_por && c.atribuido_por !== c.dono
   const atrasado = c.proximo_acompanhamento && c.proximo_acompanhamento < hojeISO() && ['novo', 'qualificando', 'proposta', 'negociacao'].includes(c.etapa)
 
+  const noLixo = c.etapa === 'lixo'
+  const lixo = async (para) => {
+    try { await crm.salvar(r, { etapa: para }, c.dono); setF({ ...f, etapa: para }); setMsg(para === 'lixo' ? 'Foi para o lixo.' : 'Voltou para o funil (Novo).') }
+    catch (e) { setMsg(`Erro: ${e.message}`) }
+  }
   return (
     <div className="flex flex-col gap-3">
+      {noLixo ? (
+        <p className="flex flex-wrap items-center gap-3 border-l-2 border-ink bg-field px-3 py-2 text-[12px]">
+          <span>Esta oportunidade está no <strong>lixo</strong> de {c.dono === crm.me ? 'você' : crm.nomeDe(c.dono)}: não aparece no funil nem na agenda, e a coleta não a coloca de novo.</span>
+          <button className="text-brand hover:underline" onClick={() => lixo('novo')}>Tirar do lixo</button>
+        </p>
+      ) : null}
+      {c.origem && ORIGEM[c.origem] ? <p className="text-[11px] text-muted">{ORIGEM[c.origem]} (entrou em {fmtDate(c.criado_em)}).</p> : null}
       {pedido ? (
         <p className="border-l-2 border-purple bg-[#f6f2ff] px-3 py-2 text-[12px]">
           <strong>{crm.nomeDe(c.atribuido_por)}</strong> pediu para {c.dono === crm.me ? 'você' : crm.nomeDe(c.dono)} olhar esta oportunidade
@@ -130,7 +146,7 @@ function Ficha({ c, r, ctx }) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-1" role="group" aria-label="Etapa">
-        {ETAPAS.map((e) => (
+        {ETAPAS.filter((e) => e.id !== 'lixo').map((e) => (
           <button key={e.id} type="button" aria-pressed={f.etapa === e.id} onClick={() => setF({ ...f, etapa: e.id })}
             className={`px-2.5 py-1 text-[12px] ring-1 ${f.etapa === e.id ? 'text-white' : 'bg-white text-ink-2 ring-line hover:bg-field'}`}
             style={f.etapa === e.id ? { background: e.cor, '--tw-ring-color': e.cor } : undefined}>{e.label}</button>
@@ -161,10 +177,10 @@ function Ficha({ c, r, ctx }) {
         <button onClick={() => salvar()} className="bg-ink px-4 py-1.5 text-[13px] text-white hover:bg-ink-2">Salvar no CRM</button>
         <span role="status" className="text-[12px] text-muted">{msg}</span>
         <span className="text-[11px] text-muted">Última alteração: {fmtDate(c.atualizado_em, true)}{c.atualizado_por ? ` por ${crm.nomeDe(c.atualizado_por)}` : ''}</span>
-        <button className="ml-auto text-[12px] text-bad hover:underline" onClick={async () => {
-          if (!window.confirm('Tirar esta oportunidade do CRM? O histórico dela também é apagado.')) return
-          try { await crm.remover(c.id) } catch (e) { setMsg(`Erro: ${e.message}`) }
-        }}>Remover do CRM</button>
+        {!noLixo ? (
+          <button className="ml-auto text-[12px] text-bad hover:underline" title="Não é da equipe: sai do funil e da agenda (dá para tirar do lixo depois)"
+            onClick={() => lixo('lixo')}>Jogar no lixo</button>
+        ) : null}
       </div>
 
       <div className="border-t border-line pt-3">

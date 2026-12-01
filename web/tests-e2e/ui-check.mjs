@@ -390,6 +390,19 @@ await safe('CRM: funil, agenda, favoritos e persistência após recarregar (loca
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.click('button:has-text("Exportar CSV")')])
   check('CRM: reagendar acompanhamento e exportar CSV', /\d{2}\/\d{2}\/\d{4}/.test(dataCard) && /crm-radar-tls-.*\.csv$/.test(dl.suggestedFilename()))
   await shot(page, '04-crm')
+  const kpiQual = await main.locator('text=Valor qualificado').locator('..').innerText()
+  check('CRM: valor qualificado soma qualificando/proposta/negociação', /R\$\s*250\s*mil/.test(kpiQual), kpiQual.replace(/\s+/g, ' '))
+  // lixo: sai do funil, aparece no lixo e volta
+  await main.locator('[data-etapa="qualificando"] li button:text-is("lixo")').click()
+  await page.waitForTimeout(200)
+  const noFunil = await main.locator('[data-etapa="qualificando"] li').count()
+  await main.locator('button:has-text("lixo (1)")').click()
+  const naLixeira = await main.locator('[data-etapa="lixo"] li').count()
+  await main.locator('[data-etapa="lixo"] li button:has-text("tirar do lixo")').click()
+  await page.waitForTimeout(200)
+  const voltou = await main.locator('[data-etapa="novo"] li:has-text("SC-TESTE-1")').count()
+  check('CRM: lixo tira do funil e "tirar do lixo" volta para Novo', noFunil === 0 && naLixeira === 1 && voltou === 1,
+    `funil ${noFunil} · lixo ${naLixeira} · novo ${voltou}`)
   // endereço antigo continua funcionando
   await page.goto(`${BASE}#/acompanhamento`, { waitUntil: 'networkidle' })
   check('Endereço antigo #/acompanhamento abre o CRM', await page.locator('h1:text-is("CRM comercial")').count() === 1)

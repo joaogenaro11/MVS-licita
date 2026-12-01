@@ -244,3 +244,90 @@ begin
 end $$;
 revoke execute on function public.admin_bases_info() from public, anon;
 grant execute on function public.admin_bases_info() to authenticated;
+
+-- ============================================================================================
+-- CRM automático (alta aderência) e lixo — aplicado em 01/12/2026
+-- * Etapa "lixo": o vendedor/gestor descarta o que não é da equipe. A linha fica (com histórico),
+--   o que também impede a coleta de colocá-la de novo no CRM.
+-- * perfis.vendedor_carteira: nome do usuário na carteira de territórios (quando difere do nome
+--   do login). Sem ele, casa pelo nome do login (sem acento e sem "de/da/do").
+-- * private.crm_alimentar: chamada pela coleta (service_role) com as oportunidades de aderência
+--   80+ e o vendedor BSB do território; cria a linha no CRM do vendedor (etapa Novo, acompanhamento
+--   hoje), sem mexer nas que já existem.
+-- ============================================================================================
+alter table public.crm drop constraint if exists crm_etapa_check;
+alter table public.crm add constraint crm_etapa_check
+  check (etapa in ('novo', 'qualificando', 'proposta', 'negociacao', 'ganho', 'perdido', 'descartado', 'lixo'));
+alter table public.crm add column if not exists origem text check (origem in ('manual', 'pedido', 'alta_aderencia'));
+alter table public.perfis add column if not exists vendedor_carteira text check (char_length(vendedor_carteira) <= 120);
+
+create or replace function private.chave_nome(p text) returns text
+language sql immutable set search_path = '' as $$
+  select coalesce(string_agg(t, ' ' order by t), '')
+    from unnest(regexp_split_to_array(
+           lower(translate(coalesce(p, ''), 'ÁÀÂÃÄáàâãäÉÈÊËéèêëÍÌÎÏíìîïÓÒÔÕÖóòôõöÚÙÛÜúùûüÇçÑñ',
+                                            'AAAAAaaaaaEEEEeeeeIIIIiiiiOOOOOoooooUUUUuuuuCcNn')), '[^a-z0-9]+')) t
+   where t <> '' and t not in ('de', 'da', 'do', 'das', 'dos', 'e');
+$$;
+
+create or replace function private.usuario_do_vendedor(p_vendedor text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select p.user_id from public.perfis p
+   where p.ativo and private.chave_nome(p_vendedor) <> ''
+     and private.chave_nome(coalesce(nullif(trim(p.vendedor_carteira), ''), p.nome)) = private.chave_nome(p_vendedor)
+   order by p.user_id limit 1;
+$$;
+
+create or replace function private.crm_alimentar(p_itens jsonb) returns integer
+language plpgsql volatile security definer set search_path = '' as $$
+declare v_n integer := 0; v_it jsonb; v_dono uuid; v_hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+begin
+  if jsonb_typeof(p_itens) <> 'array' then raise exception 'esperado um array de oportunidades'; end if;
+  for v_it in select * from jsonb_array_elements(p_itens) loop
+    v_dono := private.usuario_do_vendedor(v_it ->> 'vendedor');
+    continue when v_dono is null or coalesce(v_it ->> 'item_id', '') = '';
+    insert into public.crm (item_id, tipo, dono, etapa, origem, proximo_acompanhamento, snapshot)
+    values (v_it ->> 'item_id', coalesce(v_it ->> 'tipo', 'contratacao'), v_dono, 'novo', 'alta_aderencia', v_hoje,
+            coalesce(v_it -> 'snapshot', '{}'::jsonb))
+    on conflict (item_id, dono) do nothing;
+    if found then v_n := v_n + 1; end if;
+  end loop;
+  return v_n;
+end $$;
+create or replace function public.crm_alimentar(p_itens jsonb) returns integer
+language sql volatile security invoker set search_path = '' as $$ select private.crm_alimentar(p_itens) $$;
+revoke execute on function private.crm_alimentar(jsonb), public.crm_alimentar(jsonb),
+                           private.usuario_do_vendedor(text) from public, anon, authenticated;
+grant execute on function private.crm_alimentar(jsonb), public.crm_alimentar(jsonb), private.usuario_do_vendedor(text) to service_role;
+
+-- admin define o nome na carteira de cada usuário
+create or replace function private.definir_vendedor_carteira(p_user_id uuid, p_nome text) returns void
+language plpgsql volatile security definer set search_path = '' as $$
+begin
+  perform private.exigir_admin();
+  update public.perfis set vendedor_carteira = nullif(trim(p_nome), ''), atualizado_em = now() where user_id = p_user_id;
+end $$;
+create or replace function public.admin_definir_vendedor_carteira(p_user_id uuid, p_nome text) returns void
+language sql volatile security invoker set search_path = '' as $$ select private.definir_vendedor_carteira(p_user_id, p_nome) $$;
+revoke execute on function private.definir_vendedor_carteira(uuid, text), public.admin_definir_vendedor_carteira(uuid, text) from public, anon;
+grant execute on function private.definir_vendedor_carteira(uuid, text), public.admin_definir_vendedor_carteira(uuid, text) to authenticated;
+
+-- listagem de usuários traz o nome na carteira
+drop function if exists public.admin_listar_usuarios();
+drop function if exists private.listar_usuarios();
+create function private.listar_usuarios()
+returns table (user_id uuid, usuario text, nome text, papel text, ativo boolean, trocar_senha boolean,
+               criado_em timestamptz, ultimo_acesso timestamptz, senha_temporaria_guardada boolean, vendedor_carteira text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform private.exigir_admin();
+  return query select p.user_id, p.usuario, p.nome, p.papel, p.ativo, p.trocar_senha, p.criado_em, u.last_sign_in_at,
+                      exists (select 1 from private.senhas_temporarias s where s.user_id = p.user_id), p.vendedor_carteira
+                 from public.perfis p join auth.users u on u.id = p.user_id order by p.usuario;
+end $$;
+create function public.admin_listar_usuarios()
+returns table (user_id uuid, usuario text, nome text, papel text, ativo boolean, trocar_senha boolean,
+               criado_em timestamptz, ultimo_acesso timestamptz, senha_temporaria_guardada boolean, vendedor_carteira text)
+language sql volatile security invoker set search_path = '' as $$ select * from private.listar_usuarios() $$;
+revoke execute on function private.listar_usuarios(), public.admin_listar_usuarios() from public, anon;
+grant execute on function private.listar_usuarios(), public.admin_listar_usuarios() to authenticated;

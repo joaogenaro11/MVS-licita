@@ -64,6 +64,13 @@ direto o detalhe e exige login, como o resto do site; se a oportunidade já venc
   valor do negócio, parceiro, motivo da perda, observação e um histórico com notas (cada mudança fica registrada).
   O menu **CRM** mostra os **acompanhamentos de hoje** (e os atrasados), os próximos 7 dias, os pedidos do gestor e o funil;
   exporta CSV. O número vermelho no menu = acompanhamentos de hoje + pedidos não vistos.
+- **CRM automático:** a cada coleta, as oportunidades com aderência **80+** cujo órgão tem vendedor BSB no
+  território entram sozinhas no CRM desse vendedor (etapa Novo, acompanhamento no dia, selo "automático 80+").
+  O vendedor é ligado ao login pelo **Nome na carteira** (em Usuários) ou, sem ele, pelo nome do login.
+  O que já está no CRM não é mexido.
+- **Lixo:** o que não é da equipe vai para o lixo (no detalhe ou no card). Sai do funil, da agenda e dos pedidos,
+  e a coleta não coloca de novo; dá para tirar do lixo depois.
+- **Valor qualificado:** soma do que está em Qualificando, Proposta ou Negociação (valor do negócio ou o estimado).
 - **Gestor (master):** vê o CRM de todos, filtra por vendedor (tabela "Equipe" com abertos, atrasados, propostas, ganhos e
   valor) e, no detalhe, **pede para um vendedor olhar** a oportunidade, com mensagem e data. O vendedor vê o pedido no CRM.
 - **Da equipe:** órgãos prioritários e parceiros (configuração comercial).

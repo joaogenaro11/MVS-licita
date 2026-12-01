@@ -134,3 +134,11 @@ time_shares:
 
 # Orçamento de tempo padrão por execução (minutos). O workflow pode sobrescrever.
 budget_minutes: 150
+
+# CRM automático: a cada publicação, as oportunidades com aderência mínima e vendedor BSB no
+# território entram no CRM desse vendedor (etapa Novo, acompanhamento no dia). As que já estão no
+# CRM (inclusive no lixo) não são mexidas. O vendedor é ligado ao usuário pelo "Nome na carteira"
+# (Usuários) ou, sem ele, pelo nome do login.
+crm_automatico:
+  ativo: true
+  score_minimo: 80

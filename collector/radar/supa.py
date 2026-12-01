@@ -96,3 +96,43 @@ def publicar_export(export_dir: Path) -> dict[str, int]:
                       timeout=60)
     _check(r, "envio de meta")
     return resumo
+
+
+# ------------------------------------------------------------------ CRM automático
+def candidatos_crm(items: list[dict], score_minimo: float = 80) -> list[dict]:
+    """Oportunidades de alta aderência com vendedor BSB no território: vão para o CRM dele."""
+    out = []
+    for r in items:
+        c = r.get("classificacao") or {}
+        vendedor = (c.get("territorio") or {}).get("bsb")
+        if not vendedor or (c.get("score") is None) or c["score"] < score_minimo:
+            continue
+        out.append({"item_id": r["id"], "tipo": r.get("tipo"), "vendedor": vendedor, "snapshot": snapshot_crm(r)})
+    return out
+
+
+def snapshot_crm(r: dict) -> dict:
+    """Retrato da oportunidade guardado no CRM (o mesmo que o site grava ao salvar)."""
+    valor = (r.get("compra") or {}).get("valor") if r.get("tipo") == "ata" else (r.get("valor_estimado") or r.get("valor_homologado"))
+    try:
+        valor = float(valor) if valor and float(valor) > 0 else None
+    except (TypeError, ValueError):
+        valor = None
+    return {"objeto": (r.get("objeto") or "")[:400], "orgao": (r.get("orgao") or {}).get("nome"),
+            "uf": (r.get("unidade") or {}).get("uf"), "valor": valor,
+            "prazo": r.get("data_encerramento_proposta") or r.get("vigencia_fim"), "estagio": r.get("estagio"),
+            "pncp": (r.get("links") or {}).get("pncp"), "score": (r.get("classificacao") or {}).get("score")}
+
+
+def alimentar_crm(export_dir: Path, score_minimo: float = 80) -> dict[str, int]:
+    """Coloca no CRM de cada vendedor as oportunidades 80+ do seu território que ainda não estão lá
+    (as que já estão, inclusive no lixo, não são mexidas)."""
+    url, h = _cfg()
+    items = json.loads((Path(export_dir) / "opportunities.json").read_text(encoding="utf-8")).get("items") or []
+    cand = candidatos_crm(items, score_minimo)
+    if not cand:
+        return {"candidatas": 0, "novas_no_crm": 0}
+    r = requests.post(f"{url}/rest/v1/rpc/crm_alimentar", headers=h,
+                      data=json.dumps({"p_itens": cand}, ensure_ascii=False).encode(), timeout=120)
+    _check(r, "CRM automático (alta aderência)")
+    return {"candidatas": len(cand), "novas_no_crm": int(r.json() or 0)}
