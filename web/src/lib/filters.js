@@ -137,12 +137,15 @@ export function passaAtestado(r, v) {
   return n === v
 }
 
-/** Território: vendedor BSB ou de renovação da conta do órgão na carteira. */
+/** Território: vendedor BSB ou de renovação da conta do órgão na carteira.
+ *  SEM DONO = a coleta avaliou o território e o órgão não tem vendedor BSB (fora da carteira
+ *  ou conta sem vendedor). Sem a base de territórios, o campo nem existe e nada é marcado. */
 export const SEM_TERRITORIO = '__sem'
+export const semDono = (c) => Boolean(c) && 'territorio' in c && !c.territorio?.bsb
 export function passaTerritorio(r, v) {
   if (!v) return true
   const t = r.classificacao?.territorio
-  if (v === SEM_TERRITORIO) return !t || !(t.bsb || t.renovacao)
+  if (v === SEM_TERRITORIO) return semDono(r.classificacao)
   return Boolean(t) && (t.bsb === v || t.renovacao === v)
 }
 export function territorioOpts(meta, nomeUsuario) {
@@ -151,7 +154,7 @@ export function territorioOpts(meta, nomeUsuario) {
   return [
     ...(meu ? [{ value: meu, label: `Meu território (${meu})` }] : []),
     ...nomes.filter((n) => n !== meu).map((n) => ({ value: n, label: n })),
-    { value: SEM_TERRITORIO, label: 'Fora da carteira' },
+    { value: SEM_TERRITORIO, label: '(SEM DONO)' },
   ]
 }
 

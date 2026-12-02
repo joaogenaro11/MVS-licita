@@ -86,7 +86,10 @@ direto o detalhe e exige login, como o resto do site; se a oportunidade já venc
   lista quais atestados casaram e por quais termos. Validação humana sempre (o edital manda).
 - **Territórios:** o órgão é procurado na carteira de clientes (por CNPJ ou pelo nome, desempatando pela UF) e recebe o
   vendedor BSB e o de renovação. Filtro **Território (vendedor)**, com "Meu território" quando o nome do login bate com o
-  da carteira, e "Fora da carteira". Os órgãos públicos da carteira com CNPJ encontrado entram na varredura por órgão.
+  da carteira, e "(SEM DONO)". Os órgãos públicos da carteira com CNPJ encontrado entram na varredura por órgão.
+- **(SEM DONO):** quando o órgão não tem vendedor BSB (fora da carteira, ou conta sem vendedor), o card e o detalhe
+  mostram o selo vermelho **(SEM DONO)** e o Dashboard avisa quantas oportunidades 80+ estão nessa situação, com um
+  clique para a lista filtrada. Assim o gestor distribui (pedido no CRM do detalhe).
 - **Região:** Nacional (padrão), DF + órgãos federais, Norte, Nordeste, Centro-Oeste, Sudeste ou Sul.
 - As duas bases ficam só no banco protegido (nunca no GitHub nem no site público); quem tem login vê só o resultado.
 

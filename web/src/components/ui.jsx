@@ -276,6 +276,18 @@ export function ComercialBadges({ c }) {
       {n === 'atende' ? <Badge className="bg-[#defbe6] text-[#0e6027] ring-[#a7f0ba]" title={(c.atestados.lista || []).filter((a) => a.nivel === 'atende').map((a) => a.titulo).join(' · ')}>Atestado: atende</Badge> : null}
       {n === 'proximo' ? <Badge className="bg-[#fcf4d6] text-[#8e6a00] ring-[#f1c21b]" title={(c.atestados.lista || []).map((a) => a.titulo).join(' · ')}>Atestado: próximo</Badge> : null}
       {t?.bsb ? <Badge className="bg-[#e5f6ff] text-[#00539a] ring-[#82cfff]" title={`Território: ${t.bsb}${t.renovacao ? ` · renovação: ${t.renovacao}` : ''}`}>{t.bsb}</Badge> : null}
+      {c && 'territorio' in c && !t?.bsb ? <SemDono t={t} /> : null}
     </>
+  )
+}
+
+/** Selo em destaque: órgão sem vendedor BSB na carteira (ninguém está olhando esta conta). */
+export function SemDono({ t, grande = false }) {
+  const motivo = t ? `conta na carteira sem vendedor BSB${t.renovacao ? ` (renovação: ${t.renovacao})` : ''}` : 'órgão fora da carteira de territórios'
+  return (
+    <span title={`SEM DONO: ${motivo}. O gestor pode pedir para um vendedor olhar.`}
+      className={`inline-flex items-center whitespace-nowrap bg-[#da1e28] font-semibold uppercase tracking-wide text-white ${grande ? 'px-2 py-1 text-[12px]' : 'px-1.5 py-0.5 text-[11px]'}`}>
+      (SEM DONO)
+    </span>
   )
 }

@@ -3,7 +3,7 @@ import { ESFERAS, fmtDate, money } from '../lib/format.js'
 import { matchesPartner, matchesPriority } from '../lib/filters.js'
 import CRMSection from './CRMSection.jsx'
 import { linkDe } from '../lib/link.js'
-import { ADESAO, Badge, dateOrNA, ExtLink, FAIXA, FamiliaChips, Highlight, inputCls, KV, PortalLinks, PortfolioBadge, RELACAO, ScoreBadge, Selos, Star, TIPO, valueOrNA, VIGENCIA } from './ui.jsx'
+import { ADESAO, Badge, dateOrNA, ExtLink, FAIXA, FamiliaChips, Highlight, inputCls, KV, PortalLinks, PortfolioBadge, RELACAO, ScoreBadge, Selos, SemDono, Star, TIPO, valueOrNA, VIGENCIA } from './ui.jsx'
 
 function Section({ title, children, right }) {
   return (
@@ -269,17 +269,23 @@ const NIVEL = {
 function AtestadosSection({ c, L }) {
   const at = c.atestados
   const t = c.territorio
-  if (!at && !t) return null
+  if (!at && !('territorio' in c)) return null
   const info = Object.fromEntries((L.atestados || []).map((a) => [a.id, a]))
   return (
     <Section title="Atestados e território">
+      {'territorio' in c && !t?.bsb ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 border-l-4 border-[#da1e28] bg-[#fff1f1] px-3 py-2 text-[13px]">
+          <SemDono t={t} grande />
+          <span>{t ? 'A conta está na carteira, mas sem vendedor BSB.' : 'O órgão não está na carteira de territórios.'} Ninguém está olhando: o gestor pode pedir para um vendedor no CRM abaixo.</span>
+        </div>
+      ) : null}
       {t ? (
         <div className="mb-3 grid grid-cols-1 gap-x-6 sm:grid-cols-3">
           <KV k="Vendedor BSB (território)" v={t.bsb || '—'} />
           <KV k="Vendedor de renovação" v={t.renovacao || '—'} />
           <KV k="Conta na carteira" v={`${t.conta || '—'}${t.uf ? ` (${t.uf})` : ''}${t.via === 'nome' ? ' · pelo nome' : ''}`} />
         </div>
-      ) : <p className="mb-3 text-[12px] text-muted">Órgão não encontrado na carteira de territórios.</p>}
+      ) : null}
       {at?.lista?.length ? (
         <ul className="flex flex-col gap-2 text-[13px]">
           {at.lista.map((a) => {
