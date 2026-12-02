@@ -342,7 +342,7 @@ await safe('Filtros de atestados e território', async () => {
   const cards = await page.locator('main ul > li button:has-text("Detalhes")').count()
   await sel.selectOption(''); await page.waitForTimeout(150)
   const terr = await page.locator('label:has-text("Território (vendedor)") select option').allInnerTexts()
-  check('Filtros de atestados e território', (nAt === 0 || badges === cards) && terr.includes('Fora da carteira'),
+  check('Filtros de atestados e território', (nAt === 0 || badges === cards) && terr.includes('(SEM DONO)'),
     `atende/próximo: ${nAt} · vendedores: ${terr.length - 2}`)
 })
 await safe('Link próprio da oportunidade: abre direto o detalhe, "Copiar link" e aviso de link inexistente', async () => {

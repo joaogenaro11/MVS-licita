@@ -148,7 +148,7 @@ test('região: nacional, DF + federais e as 5 regiões pela UF', () => {
 test('filtros de atestado e território', async () => {
   const { passaAtestado, passaTerritorio, territorioOpts, SEM_TERRITORIO } = await import('./filters.js')
   const at = { classificacao: { atestados: { nivel: 'atende' }, territorio: { bsb: 'Ana Souza', renovacao: 'Bruno Lima' } } }
-  const px = { classificacao: { atestados: { nivel: 'proximo' } } }
+  const px = { classificacao: { atestados: { nivel: 'proximo' }, territorio: null } }
   const nada = { classificacao: {} }
   assert.equal(passaAtestado(at, 'atende'), true)
   assert.equal(passaAtestado(px, 'atende'), false)
@@ -160,7 +160,12 @@ test('filtros de atestado e território', async () => {
   assert.equal(passaTerritorio(at, 'Bruno Lima'), true)
   assert.equal(passaTerritorio(px, 'Ana Souza'), false)
   assert.equal(passaTerritorio(px, SEM_TERRITORIO), true)
+  // só renovação, sem vendedor BSB: também é SEM DONO; sem base de territórios (campo ausente), não marca
+  assert.equal(passaTerritorio({ classificacao: { territorio: { renovacao: 'Bruno Lima' } } }, SEM_TERRITORIO), true)
+  assert.equal(passaTerritorio({ classificacao: {} }, SEM_TERRITORIO), false)
+  assert.equal(passaTerritorio(at, SEM_TERRITORIO), false)
   const o = territorioOpts({ lookups: { territorios: ['Ana Souza', 'Bruno Lima'] } }, 'ana souza')
   assert.equal(o[0].label, 'Meu território (Ana Souza)')
   assert.equal(o.at(-1).value, SEM_TERRITORIO)
+  assert.equal(o.at(-1).label, '(SEM DONO)')
 })

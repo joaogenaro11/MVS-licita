@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Kpi } from '../components/ui.jsx'
 import { fmtDate, moneyCompact } from '../lib/format.js'
-import { aggregateValue, passaValor, SORTS } from '../lib/filters.js'
+import { aggregateValue, passaValor, SEM_TERRITORIO, semDono, SORTS } from '../lib/filters.js'
 import { OppCard } from './Oportunidades.jsx'
 import { AtaCard } from './Atas.jsx'
 
@@ -41,6 +41,8 @@ export default function Dashboard({ data, ctx, go, onOpen, filtroValor = {} }) {
       adesao: atasVig.filter((a) => a.adesao_status === 'potencial_verificar').length,
       vencendo: atasVig.filter((a) => a.vigencia_status === 'vence_em_breve').length,
       valor: aggregateValue(items),
+      semDonoAlta: items.filter((i) => (i.classificacao?.score ?? 0) >= 80 && semDono(i.classificacao)).length,
+      semDonoTotal: items.filter((i) => semDono(i.classificacao)).length,
       dfFed: items.filter((i) => i.orgao?.esfera === 'F' || i.unidade?.uf === 'DF').length,
       topAbertas: abertas.filter((i) => (i.classificacao?.score ?? 0) >= 60).sort(SORTS.score).slice(0, 6),
       topAtas: atasVig.filter((a) => (a.classificacao?.score ?? 0) >= 60).sort(SORTS.score).slice(0, 4),
@@ -67,6 +69,15 @@ export default function Dashboard({ data, ctx, go, onOpen, filtroValor = {} }) {
           <span>{ag.hoje.length} acompanhamento{ag.hoje.length === 1 ? '' : 's'}{ag.atrasados ? <span className="text-bad"> ({ag.atrasados} atrasado{ag.atrasados > 1 ? 's' : ''})</span> : ''}</span>
           {ag.pedidos.length ? <span className="text-[#6929c4]">{ag.pedidos.length} pedido{ag.pedidos.length > 1 ? 's' : ''} do gestor</span> : null}
           <span className="ml-auto text-brand">abrir CRM →</span>
+        </button>
+      ) : null}
+      {k.semDonoAlta ? (
+        <button onClick={() => go('oportunidades', { scoreMin: '80', territorio: SEM_TERRITORIO })} aria-label="Ver oportunidades 80+ sem dono"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 border-l-4 border-[#da1e28] bg-[#fff1f1] px-4 py-3 text-left text-[13px] hover:bg-[#ffd7d9]">
+          <span className="bg-[#da1e28] px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-white">(SEM DONO)</span>
+          <span><strong>{k.semDonoAlta.toLocaleString('pt-BR')}</strong> oportunidade{k.semDonoAlta === 1 ? '' : 's'} de alta aderência (80+) sem vendedor no território
+            <span className="text-ink-2"> · {k.semDonoTotal.toLocaleString('pt-BR')} no total sem dono</span></span>
+          <span className="ml-auto text-[#a2191f]">ver e distribuir →</span>
         </button>
       ) : null}
       <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
