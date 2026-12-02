@@ -1,34 +1,34 @@
 {
  "app": "Radar TLS",
  "versao": "1.0.0",
- "gerado_em": "2026-12-01T13:28:17-03:00",
+ "gerado_em": "2026-12-02T09:25:10-03:00",
  "status": "ok",
  "fontes_com_falha": [],
  "fontes": {
   "contratacoes_atualizacao": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
-   "registros_vistos": 1400,
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
+   "registros_vistos": 3850,
    "novos": 0,
-   "atualizados": 5
+   "atualizados": 1
   },
   "atas_atualizacao": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
-   "registros_vistos": 1450,
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
+   "registros_vistos": 2350,
    "novos": 0,
-   "atualizados": 0
+   "atualizados": 10
   },
   "contratos_atualizacao": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
-   "registros_vistos": 1190,
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
+   "registros_vistos": 2537,
    "novos": 0,
    "atualizados": 0
   },
@@ -44,63 +44,63 @@
    "pagina_atual": 604
   },
   "pca": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "parcial",
-   "erro": null,
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
+   "erro": "classificação 7035/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Read timed out. (read timeout=60); classificação 7050/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Read timed out. (read timeout=60); classificação 5895/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Read timed out. (read timeout=60)",
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "atas_varredura": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "parcial",
    "erro": null,
    "progresso": 18.9,
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "backfill_contratacoes": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "parcial",
    "erro": null,
-   "progresso": 27.9,
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
+   "progresso": 28.2,
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "backfill_contratos": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "ok",
    "erro": null,
    "progresso": 100.0,
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "enriquecimento": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "ok",
    "erro": null,
-   "enriquecidos": 0,
+   "enriquecidos": 3,
    "pendentes": 1,
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "orgaos_relevantes": {
-   "ultima_execucao": "2026-12-01T13:28:17-03:00",
+   "ultima_execucao": "2026-12-02T09:25:10-03:00",
    "status": "parcial",
-   "erro": "24 de 1380 órgãos nesta execução; continua do próximo",
-   "orgaos": 24,
-   "ultimo_sucesso": "2026-12-01T13:28:17-03:00",
-   "registros_vistos": 38,
-   "novos": 0,
+   "erro": "140 de 1380 órgãos nesta execução; continua do próximo",
+   "orgaos": 140,
+   "ultimo_sucesso": "2026-12-02T09:25:10-03:00",
+   "registros_vistos": 188,
+   "novos": 3,
    "atualizados": 0,
    "paralelo": 6
   }
@@ -108,13 +108,13 @@
  "carga_historica": {
   "contratacoes": {
    "proximo": "2026-08-20",
-   "limite": "2025-12-01",
-   "progresso": 27.9,
+   "limite": "2025-12-02",
+   "progresso": 28.2,
    "concluido": false
   },
   "contratos": {
    "proximo": "2026-10-29",
-   "limite": "2026-11-01",
+   "limite": "2026-11-02",
    "progresso": 100.0,
    "concluido": true
   },
@@ -128,26 +128,27 @@
   }
  },
  "totais_base": {
-  "itens": 11160,
-  "contratacoes": 2002,
+  "itens": 11163,
+  "contratacoes": 2005,
   "pca": 8622,
   "contratos": 536,
   "atas": 578
  },
  "cliente_http": {
-  "requests": 109,
-  "retries": 3,
-  "failures": 1,
-  "no_content": 15,
+  "requests": 346,
+  "retries": 20,
+  "failures": 4,
+  "no_content": 96,
   "limitadas_429": 3,
   "by_status": {
-   "200": 90,
-   "204": 15,
+   "200": 226,
+   "204": 96,
    "404": 1,
-   "429": 3
+   "429": 3,
+   "502": 1
   }
  },
- "duracao_s": 2202.4,
+ "duracao_s": 8198.8,
  "classificador": {
   "base_ofertas": "privada",
   "versao_ofertas": "2026-11-09e",
