@@ -113,19 +113,20 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="flex flex-col gap-2 lg:col-span-2">
           <h2 className="text-[16px] font-semibold">Acompanhamentos de hoje{ag.atrasados ? <span className="ml-2 text-[13px] font-normal text-bad">({ag.atrasados} atrasado{ag.atrasados > 1 ? 's' : ''})</span> : null}</h2>
-          {ag.hoje.length ? <ul className="flex flex-col gap-px bg-line">{ag.hoje.map((c) => card(c))}</ul>
+          {ag.hoje.length ? <ul className="flex flex-col gap-px bg-line max-h-[26rem] overflow-y-auto overscroll-contain" aria-label="Acompanhamentos de hoje">{ag.hoje.map((c) => card(c))}</ul>
             : <Empty>Nada para hoje. {ag.semana.length ? `${ag.semana.length} acompanhamento(s) nos próximos 7 dias.` : ''}</Empty>}
+          <p className="text-[11px] text-muted">Só entra aqui o que tem data de acompanhamento marcada por alguém. As oportunidades automáticas (80+) ficam no funil, em Novo, até você marcar uma data.</p>
           {ag.semana.length ? (
             <details className="bg-white">
               <summary className="cursor-pointer px-3 py-2 text-[13px] text-brand">Próximos 7 dias ({ag.semana.length})</summary>
-              <ul className="flex flex-col gap-px bg-line">{ag.semana.map((c) => card(c))}</ul>
+              <ul className="flex flex-col gap-px bg-line max-h-[26rem] overflow-y-auto overscroll-contain">{ag.semana.map((c) => card(c))}</ul>
             </details>
           ) : null}
         </section>
         <aside className="flex flex-col gap-2">
           <h2 className="text-[16px] font-semibold">Pedidos do gestor</h2>
           {ag.pedidos.length ? (
-            <ul className="flex flex-col gap-px bg-line">
+            <ul className="flex flex-col gap-px bg-line max-h-[26rem] overflow-y-auto overscroll-contain" aria-label="Pedidos do gestor">
               {ag.pedidos.map((c) => card(c, (
                 <button className="text-[12px] text-brand hover:underline" onClick={() => crm.marcarVisto(c)}>Ok, vi</button>
               )))}
@@ -154,8 +155,11 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
                   <div className="flex items-center justify-between bg-white px-3 py-2" style={{ borderTop: `3px solid ${e.cor}` }}>
                     <strong className="text-[13px]">{e.label}</strong><span className="num text-[12px] text-muted">{lista.length}</span>
                   </div>
-                  {lista.map((c) => card(c))}
-                  {!lista.length ? <div className="bg-white px-3 py-3 text-[12px] text-muted">—</div> : null}
+                  {lista.length ? (
+                    <ul className="flex max-h-[34rem] flex-col gap-px overflow-y-auto overscroll-contain bg-line" aria-label={`Funil: ${e.label}`}>
+                      {lista.map((c) => card(c))}
+                    </ul>
+                  ) : <div className="bg-white px-3 py-3 text-[12px] text-muted">—</div>}
                 </div>
               )
             })}
@@ -166,7 +170,7 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
             <div className="bg-white px-3 py-2 text-[12px] text-ink-2">
               <strong>Lixo</strong> — fora do funil e da agenda; a coleta automática não coloca de novo. “Tirar do lixo” volta para Novo.
             </div>
-            {noLixo.map((c) => card(c))}
+            {noLixo.length ? <ul className="flex flex-col gap-px bg-line max-h-[26rem] overflow-y-auto overscroll-contain">{noLixo.map((c) => card(c))}</ul> : null}
             {!noLixo.length ? <div className="bg-white px-3 py-3 text-[12px] text-muted">Lixo vazio.</div> : null}
           </div>
         ) : null}
@@ -228,7 +232,7 @@ function Favoritos({ data, ctx, onOpen }) {
     <section className="flex flex-col gap-2 lg:col-span-2">
       <h2 className="text-[16px] font-semibold">Meus favoritos <span className="text-[12px] font-normal text-muted">(pessoais)</span></h2>
       {!favs.length ? <Empty>Nenhum favorito. Use a estrela nas oportunidades.</Empty> : (
-        <ul className="flex flex-col gap-px bg-line">
+        <ul className="flex max-h-[26rem] flex-col gap-px overflow-y-auto overscroll-contain bg-line">
           {favs.map((r) => (
             <li key={r.id} className="flex items-start gap-3 bg-white p-3">
               <div className="min-w-0 flex-1">

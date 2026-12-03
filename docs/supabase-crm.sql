@@ -335,3 +335,22 @@ grant execute on function private.listar_usuarios(), public.admin_listar_usuario
 -- a coleta (service_role) chama public.crm_alimentar, que delega para private.crm_alimentar:
 -- o papel precisa enxergar o schema private (aplicado em 01/12/2026, após a 1ª coleta dar 42501)
 grant usage on schema private to service_role;
+
+-- 03/12/2026: as automáticas entram SEM data de acompanhamento (só no funil, em Novo); a agenda
+-- fica com o que alguém marca. As que já tinham a data automática (ninguém mexeu) foram limpas.
+create or replace function private.crm_alimentar(p_itens jsonb) returns integer
+language plpgsql volatile security definer set search_path = '' as $$
+declare v_n integer := 0; v_it jsonb; v_dono uuid;
+begin
+  if jsonb_typeof(p_itens) <> 'array' then raise exception 'esperado um array de oportunidades'; end if;
+  for v_it in select * from jsonb_array_elements(p_itens) loop
+    v_dono := private.usuario_do_vendedor(v_it ->> 'vendedor');
+    continue when v_dono is null or coalesce(v_it ->> 'item_id', '') = '';
+    insert into public.crm (item_id, tipo, dono, etapa, origem, proximo_acompanhamento, snapshot)
+    values (v_it ->> 'item_id', coalesce(v_it ->> 'tipo', 'contratacao'), v_dono, 'novo', 'alta_aderencia', null,
+            coalesce(v_it -> 'snapshot', '{}'::jsonb))
+    on conflict (item_id, dono) do nothing;
+    if found then v_n := v_n + 1; end if;
+  end loop;
+  return v_n;
+end $$;
