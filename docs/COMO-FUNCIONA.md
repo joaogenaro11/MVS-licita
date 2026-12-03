@@ -65,7 +65,7 @@ direto o detalhe e exige login, como o resto do site; se a oportunidade já venc
   O menu **CRM** mostra os **acompanhamentos de hoje** (e os atrasados), os próximos 7 dias, os pedidos do gestor e o funil;
   exporta CSV. O número vermelho no menu = acompanhamentos de hoje + pedidos não vistos.
 - **CRM automático:** a cada coleta, as oportunidades com aderência **80+** cujo órgão tem vendedor BSB no
-  território entram sozinhas no CRM desse vendedor (etapa Novo, acompanhamento no dia, selo "automático 80+").
+  território entram sozinhas no CRM desse vendedor (etapa Novo, sem data de acompanhamento, selo "automático 80+"): ficam no funil e só vão para a agenda quando alguém marca uma data.
   O vendedor é ligado ao login pelo **Nome na carteira** (em Usuários) ou, sem ele, pelo nome do login.
   O que já está no CRM não é mexido.
 - **Lixo:** o que não é da equipe vai para o lixo (no detalhe ou no card). Sai do funil, da agenda e dos pedidos,

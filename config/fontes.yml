@@ -136,7 +136,7 @@ time_shares:
 budget_minutes: 150
 
 # CRM automático: a cada publicação, as oportunidades com aderência mínima e vendedor BSB no
-# território entram no CRM desse vendedor (etapa Novo, acompanhamento no dia). As que já estão no
+# território entram no CRM desse vendedor (etapa Novo, sem data de acompanhamento). As que já estão no
 # CRM (inclusive no lixo) não são mexidas. O vendedor é ligado ao usuário pelo "Nome na carteira"
 # (Usuários) ou, sem ele, pelo nome do login.
 crm_automatico:
