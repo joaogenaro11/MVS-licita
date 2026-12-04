@@ -1,154 +1,156 @@
 {
  "app": "Radar TLS",
  "versao": "1.0.0",
- "gerado_em": "2026-12-03T17:59:29-03:00",
- "status": "ok",
- "fontes_com_falha": [],
+ "gerado_em": "2026-12-04T07:38:14-03:00",
+ "status": "parcial",
+ "fontes_com_falha": [
+  "contratacoes_atualizacao",
+  "propostas_abertas"
+ ],
  "fontes": {
   "contratacoes_atualizacao": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
-   "status": "parcial",
-   "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratacoes/atualizacao?dataInicial=20261117&dataFinal=20261117&codigoModalidadeContratacao=6&pagina=27&tamanhoPagina=50 (Caused by NewConnectionError(\"HTTPSConnection(host='pncp.gov.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
    "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
-   "registros_vistos": 4900,
+   "registros_vistos": 1300,
    "novos": 0,
    "atualizados": 0
   },
   "atas_atualizacao": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
-   "registros_vistos": 4978,
+   "ultimo_sucesso": "2026-12-04T07:38:14-03:00",
+   "registros_vistos": 1716,
    "novos": 0,
-   "atualizados": 3
+   "atualizados": 8
   },
   "contratos_atualizacao": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
-   "registros_vistos": 4429,
+   "ultimo_sucesso": "2026-12-04T07:38:14-03:00",
+   "registros_vistos": 2072,
    "novos": 0,
    "atualizados": 0
   },
   "propostas_abertas": {
-   "ultima_execucao": "2026-11-27T19:39:46-03:00",
-   "status": "ok",
-   "erro": null,
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Read timed out. (read timeout=60)",
    "paginas": 31,
    "ultimo_sucesso": "2026-11-27T19:39:46-03:00",
-   "registros_vistos": 1528,
-   "novos": 23,
+   "registros_vistos": 350,
+   "novos": 0,
    "atualizados": 0,
    "pagina_atual": 604
   },
   "pca": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
    "status": "parcial",
-   "erro": "classificação 7035/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Read timed out. (read timeout=60); classificação 7050/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Read timed out. (read timeout=60); classificação 5895/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Read timed out. (read timeout=60)",
-   "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
+   "erro": "classificação 7035/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/pca/?anoPca=2026&codigoClassificacaoSuperior=7035&pagina=1&tamanhoPagina=10 (Caused by NewConnectionError(\"HTTPSConnection(host='pncp.gov.br', port=443): Failed to establish a new connection: [Errno 111] Connection refused\")); classificação 7050/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Read timed out. (read timeout=60); classificação 5895/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br'",
+   "ultimo_sucesso": "2026-12-04T07:38:14-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "atas_varredura": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
    "status": "parcial",
    "erro": null,
-   "progresso": 18.9,
-   "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
-   "registros_vistos": 0,
+   "progresso": 18.8,
+   "ultimo_sucesso": "2026-12-04T07:38:14-03:00",
+   "registros_vistos": 100,
    "novos": 0,
    "atualizados": 0
   },
   "backfill_contratacoes": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
    "status": "parcial",
    "erro": null,
-   "progresso": 28.5,
-   "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
+   "progresso": 28.8,
+   "ultimo_sucesso": "2026-12-04T07:38:14-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "backfill_contratos": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
    "status": "ok",
    "erro": null,
    "progresso": 100.0,
-   "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
+   "ultimo_sucesso": "2026-12-04T07:38:14-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "enriquecimento": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
    "status": "ok",
    "erro": null,
-   "enriquecidos": 49,
+   "enriquecidos": 8,
    "pendentes": 1,
-   "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
+   "ultimo_sucesso": "2026-12-04T07:38:14-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "orgaos_relevantes": {
-   "ultima_execucao": "2026-12-03T17:59:29-03:00",
+   "ultima_execucao": "2026-12-04T07:38:14-03:00",
    "status": "parcial",
-   "erro": "151 de 1380 órgãos nesta execução; continua do próximo",
-   "orgaos": 151,
-   "ultimo_sucesso": "2026-12-03T17:59:29-03:00",
-   "registros_vistos": 1569,
-   "novos": 44,
-   "atualizados": 4,
+   "erro": "64 de 1380 órgãos nesta execução; continua do próximo",
+   "orgaos": 64,
+   "ultimo_sucesso": "2026-12-04T07:38:14-03:00",
+   "registros_vistos": 221,
+   "novos": 6,
+   "atualizados": 2,
    "paralelo": 6
   }
  },
  "carga_historica": {
   "contratacoes": {
    "proximo": "2026-08-20",
-   "limite": "2025-12-03",
-   "progresso": 28.5,
+   "limite": "2025-12-04",
+   "progresso": 28.8,
    "concluido": false
   },
   "contratos": {
    "proximo": "2026-10-29",
-   "limite": "2026-11-03",
+   "limite": "2026-11-04",
    "progresso": 100.0,
    "concluido": true
   },
   "atas_vigentes": {
-   "pagina": 1872,
-   "total_paginas": 9874,
-   "total_registros": 493698,
-   "progresso": 18.9,
+   "pagina": 1864,
+   "total_paginas": 9910,
+   "total_registros": 495452,
+   "progresso": 18.8,
    "concluida_em": null,
    "iniciada_em": "2026-11-04T10:54:48-03:00"
   }
  },
  "totais_base": {
-  "itens": 11214,
-  "contratacoes": 2056,
+  "itens": 11220,
+  "contratacoes": 2062,
   "pca": 8622,
   "contratos": 536,
   "atas": 578
  },
  "cliente_http": {
-  "requests": 602,
-  "retries": 37,
-  "failures": 4,
-  "no_content": 46,
-  "limitadas_429": 12,
+  "requests": 264,
+  "retries": 65,
+  "failures": 7,
+  "no_content": 16,
+  "limitadas_429": 2,
   "by_status": {
-   "200": 515,
-   "204": 46,
+   "200": 176,
+   "204": 16,
    "404": 1,
-   "429": 12,
-   "500": 5
+   "429": 2
   }
  },
- "duracao_s": 8432.3,
+ "duracao_s": 8286.3,
  "classificador": {
   "base_ofertas": "privada",
   "versao_ofertas": "2026-11-09e",
