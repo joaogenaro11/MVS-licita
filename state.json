@@ -11391,7 +11391,7 @@
  "propostas_abertas": {
   "ultimo_snapshot": "2026-11-27",
   "iniciado_em": "2026-12-04",
-  "pagina": 158
+  "pagina": 204
  },
  "pca": {
   "feitos": [
@@ -11421,13 +11421,13 @@
   "progresso": 18.8
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-04",
-  "progresso": 28.8,
+  "limite": "2025-12-05",
+  "progresso": 29.0,
   "concluido": false,
   "proximo": "2026-08-20"
  },
  "backfill_contratos": {
-  "limite": "2026-11-04",
+  "limite": "2026-11-05",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -11439,7 +11439,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 461,
-  "proximo_cnpj": "27470897000173"
+  "proximo": 614,
+  "proximo_cnpj": "10462497000113"
  }
 }
