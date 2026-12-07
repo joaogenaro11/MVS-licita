@@ -3,7 +3,7 @@
   "ate": "2026-11-18"
  },
  "atas_atualizacao": {
-  "ate": "2026-11-30"
+  "ate": "2026-11-29"
  },
  "contratos_atualizacao": {
   "ate": "2026-11-08"
@@ -11391,7 +11391,7 @@
  "propostas_abertas": {
   "ultimo_snapshot": "2026-11-27",
   "iniciado_em": "2026-12-04",
-  "pagina": 293
+  "pagina": 342
  },
  "pca": {
   "feitos": [
@@ -11439,7 +11439,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 921,
-  "proximo_cnpj": "00393272000107"
+  "proximo": 1081,
+  "proximo_cnpj": "51308641000149"
  }
 }
