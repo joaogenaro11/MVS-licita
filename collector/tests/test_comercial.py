@@ -82,8 +82,9 @@ def test_territorio_por_nome_desempata_pela_uf(te):
     # nome da planilha cortado: casa pelo começo
     t = te.territorio(rec("Universidade Federal do Exemplo - Centro de Processamento de Dados", "SP"))
     assert t["bsb"] == "Vendedor A" and t["via"] == "nome"
-    # nomes genéricos não identificam conta
-    assert te.territorio(rec("União Federal", "DF")) is None
+    # nomes genéricos não identificam conta: cai no dono da UF
+    t = te.territorio(rec("União Federal", "DF"))
+    assert t["bsb"] == "Vendedor A" and t["via"] == "uf" and t["conta"] is None
     assert te.territorio({"orgao": {}, "unidade": {"nome": "MINISTERIO DO EXEMPLO", "uf": "DF"}})["bsb"] == "Vendedor A"
 
 
@@ -123,3 +124,30 @@ def test_candidatos_ao_crm_automatico():
     c = candidatos_crm(items, 80)
     assert [(x["item_id"], x["vendedor"]) for x in c] == [("a", "Vendedor A"), ("d", "Vendedor B")]
     assert c[0]["snapshot"]["objeto"] == "x" * 400 and c[0]["snapshot"]["valor"] == 1000 and c[0]["snapshot"]["score"] == 85
+
+
+def test_sem_conta_vai_para_o_dono_da_uf_e_pca_aprende_a_uf_pelo_cnpj():
+    te = BaseTerritorios.from_dict({"versao": "t", "contas": [
+        {"nomes": ["ORGAO A1"], "uf": "PR", "bsb": "Vendedor S", "cnpjs": []},
+        {"nomes": ["ORGAO A2"], "uf": "PR", "bsb": "Vendedor S", "cnpjs": []},
+        {"nomes": ["ORGAO A3"], "uf": "PR", "bsb": "Vendedor N", "cnpjs": []},
+        {"nomes": ["CONTA SEM VENDEDOR"], "uf": "PR", "bsb": None, "renovacao": "Renov R", "cnpjs": ["22222222000122"]},
+        {"nomes": ["ORGAO B"], "uf": "BA", "bsb": "Vendedor N", "cnpjs": []},
+    ]})
+    assert te.dono_da_uf() == {"PR": "Vendedor S", "BA": "Vendedor N"}
+    # fora da carteira, com UF: vai para quem tem mais contas na UF
+    t = te.territorio({"orgao": {"nome": "PREFEITURA DE OUTRA CIDADE", "cnpj": "99999999000199"}, "unidade": {"uf": "PR"}})
+    assert (t["bsb"], t["via"], t["uf"]) == ("Vendedor S", "uf", "PR")
+    # conta na carteira sem vendedor BSB: idem, preservando conta e renovação
+    t = te.territorio({"orgao": {"nome": "X", "cnpj": "22222222000122"}, "unidade": {"uf": "PR"}})
+    assert (t["bsb"], t["via"], t["renovacao"], t["conta"]) == ("Vendedor S", "uf", "Renov R", "CONTA SEM VENDEDOR")
+    # PCA sem UF: aprende a UF pelas outras compras do mesmo órgão
+    pca = {"tipo": "pca", "orgao": {"nome": "AGENCIA ESTADUAL Y", "cnpj": "33333333000133"}, "unidade": {"uf": None}}
+    assert te.territorio(pca) is None
+    te.aprender_ufs([{"orgao": {"cnpj": "33333333000133"}, "unidade": {"uf": "BA"}}] * 2 + [{"orgao": {"cnpj": "33333333000133"}, "unidade": {"uf": "SE"}}])
+    assert te.territorio(pca)["bsb"] == "Vendedor N"
+    # UF sem vendedor: continua sem dono
+    assert te.territorio({"orgao": {"nome": "Z"}, "unidade": {"uf": "AC"}}) is None
+    # ajuste manual na base prevalece sobre a maioria
+    te2 = BaseTerritorios.from_dict({"versao": "t", "contas": te.contas, "por_uf": {"pr": "Vendedor N"}})
+    assert te2.dono_da_uf()["PR"] == "Vendedor N"

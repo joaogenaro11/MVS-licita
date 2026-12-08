@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, SEARCH_PLACEHOLDER, Select, Selos, Star, TIPO, ValorMinimo } from '../components/ui.jsx'
+import { Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, SEARCH_PLACEHOLDER, Select, Selos, Star, TIPO, ValorMinimo, BotaoExcel } from '../components/ui.jsx'
 import { daysUntil, fmtDate, money, relDays, UFS } from '../lib/format.js'
+import { exportarOportunidades } from '../lib/exportar.js'
 import { ATESTADO_OPTS, bySearchThen, filterItems, FOCO_OPTS, territorioOpts, matchesPriority, portfolioCounts, SORTS, uniqueSorted, valorCard } from '../lib/filters.js'
 
 export const EMPTY_FILTERS = {
@@ -88,12 +89,15 @@ export default function Oportunidades({ data, filters, setFilters, sort = 'score
           <strong className="num">{result.length.toLocaleString('pt-BR')}</strong> resultado(s) na base coletada pelo Radar
           {active ? <button className="ml-3 text-brand hover:underline" onClick={() => setFilters({ ...EMPTY_FILTERS, portfolio: filters.portfolio })}>limpar filtros</button> : null}
         </div>
+        <span className="flex flex-wrap items-center gap-3">
+        <BotaoExcel n={result.length} onClick={() => exportarOportunidades(result, { estagios: data.meta.lookups?.estagios, familias: ctx.familias })} />
         <label className="flex items-center gap-2 text-ink-2">Ordenar por
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-8 bg-white px-2 ring-1 ring-line">
             <option value="score">Aderência</option><option value="prazo">Prazo de propostas</option>
             <option value="publicacao">Publicação mais recente</option><option value="valor">Valor estimado</option>
           </select>
         </label>
+        </span>
       </div>
 
       {result.length === 0 ? <Empty>Nenhuma oportunidade com esses filtros na base coletada.</Empty> : (

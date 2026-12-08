@@ -260,6 +260,30 @@ export function useCRM(auth) {
     return data
   }, [rows, shared, me])
 
+  /** Mesma alteração em várias linhas de uma vez (seleção múltipla no CRM). */
+  const salvarVarios = useCallback(async (ids, patch) => {
+    const alvo = new Set(ids)
+    if (!alvo.size) return 0
+    if (!shared) {
+      const st = local()
+      const agora = new Date().toISOString()
+      st.rows = st.rows.map((c) => {
+        if (!alvo.has(c.id)) return c
+        const novo = { ...c, ...patch, atualizado_em: agora, atualizado_por: me }
+        st.eventos.push(...diffEventos(c, novo, me, agora))
+        return novo
+      })
+      lsSet(LS_CRM, st); setRows(st.rows)
+      return alvo.size
+    }
+    const sb = await getClient()
+    const { data, error: e } = await sb.from('crm').update(patch).in('id', [...alvo]).select()
+    if (e) { setError(e.message); throw new Error(e.message) }
+    const porId = new Map((data || []).map((c) => [c.id, c]))
+    setRows((old) => old.map((c) => porId.get(c.id) || c))
+    return porId.size
+  }, [shared, me])
+
   const remover = useCallback(async (id) => {
     if (!shared) {
       const st = local()
@@ -309,8 +333,8 @@ export function useCRM(auth) {
   const meus = useMemo(() => rows.filter((c) => c.dono === me), [rows, me])
 
   return useMemo(() => ({ rows, meus, equipe, me, shared, loaded, error, isGestor: Boolean(auth.isGestor),
-    salvar, remover, marcarVisto, eventos, nota, nomeDe, doItem, reload }),
-  [rows, meus, equipe, me, shared, loaded, error, auth.isGestor, salvar, remover, marcarVisto, eventos, nota, nomeDe, doItem, reload])
+    salvar, salvarVarios, remover, marcarVisto, eventos, nota, nomeDe, doItem, reload }),
+  [rows, meus, equipe, me, shared, loaded, error, auth.isGestor, salvar, salvarVarios, remover, marcarVisto, eventos, nota, nomeDe, doItem, reload])
 }
 
 /** Migração única: o que estava salvo neste navegador antes dos acessos individuais (favoritos,

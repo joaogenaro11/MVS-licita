@@ -332,6 +332,22 @@ await safe('CRM no detalhe: salvar no meu CRM, etapa, código da oportunidade/SC
   await page.keyboard.press('Escape')
   check('Detalhes fecham com Esc', (await page.locator('[role="dialog"]').count()) === 0)
 })
+await safe('Exportar Excel: baixa .xlsx com todas as oportunidades do filtro', async () => {
+  await nav(page, 'Oportunidades')
+  const btn = page.locator('button:has-text("Exportar Excel (")').first()
+  const rotulo = await btn.innerText()
+  const n = Number(rotulo.replace(/\D/g, ''))
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), btn.click()])
+  const caminho = await dl.path()
+  const { unzipSync, strFromU8 } = await import('fflate')
+  const fs = await import('node:fs')
+  const zip = unzipSync(new Uint8Array(fs.readFileSync(caminho)))
+  const folha = strFromU8(zip['xl/worksheets/sheet1.xml'] || new Uint8Array())
+  const linhas = (folha.match(/<row /g) || []).length
+  check('Exportar Excel: baixa .xlsx com todas as oportunidades do filtro',
+    /radar-tls-oportunidades-.*\.xlsx$/.test(dl.suggestedFilename()) && n > 0 && linhas === n + 1 && /Aderência \(0-100\)/.test(folha) && /Link no Radar/.test(folha),
+    `${dl.suggestedFilename()} · ${n} oportunidades · ${linhas - 1} linhas`)
+})
 await safe('Filtros de atestados e território', async () => {
   await nav(page, 'Oportunidades')
   if (!(await page.locator('label:has-text("Atestados") select').count())) await page.click('text=Mais filtros')
@@ -403,6 +419,21 @@ await safe('CRM: funil, agenda, favoritos e persistência após recarregar (loca
   const voltou = await main.locator('[data-etapa="novo"] li:has-text("SC-TESTE-1")').count()
   check('CRM: lixo tira do funil e "tirar do lixo" volta para Novo', noFunil === 0 && naLixeira === 1 && voltou === 1,
     `funil ${noFunil} · lixo ${naLixeira} · novo ${voltou}`)
+  // seleção múltipla: marca a coluna Novo inteira e move para Proposta; depois joga no lixo
+  await main.locator('input[aria-label="Selecionar todas: Novo"]').check()
+  const barra = main.locator('[role="toolbar"][aria-label="Ações nas selecionadas"]')
+  const txtBarra = await barra.innerText()
+  await barra.locator('select').selectOption('proposta')
+  await page.waitForTimeout(250)
+  const naProposta = await main.locator('[data-etapa="proposta"] li:has-text("SC-TESTE-1")').count()
+  await main.locator('[data-etapa="proposta"] li:has-text("SC-TESTE-1") input[type="checkbox"]').check()
+  page.once('dialog', (d) => d.accept())
+  await main.locator('[role="toolbar"] button:has-text("Jogar no lixo")').click()
+  await page.waitForTimeout(250)
+  const noLixo2 = await main.locator('[data-etapa="lixo"] li:has-text("SC-TESTE-1")').count()
+  const naProposta2 = await main.locator('[data-etapa="proposta"] li:has-text("SC-TESTE-1")').count()
+  check('CRM: seleção múltipla move de etapa e joga no lixo de uma vez', /1 selecionada/.test(txtBarra) && naProposta === 1 && noLixo2 === 1 && naProposta2 === 0,
+    `${txtBarra.split('\n')[0]} · proposta ${naProposta} · lixo ${noLixo2}`)
   // endereço antigo continua funcionando
   await page.goto(`${BASE}#/acompanhamento`, { waitUntil: 'networkidle' })
   check('Endereço antigo #/acompanhamento abre o CRM', await page.locator('h1:text-is("CRM comercial")').count() === 1)
