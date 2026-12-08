@@ -281,9 +281,10 @@ function AtestadosSection({ c, L }) {
       ) : null}
       {t ? (
         <div className="mb-3 grid grid-cols-1 gap-x-6 sm:grid-cols-3">
-          <KV k="Vendedor BSB (território)" v={t.bsb || '—'} />
+          <KV k="Vendedor BSB (território)" v={t.via === 'uf' ? `${t.bsb} — pela UF (${t.uf})` : (t.bsb || '—')} />
           <KV k="Vendedor de renovação" v={t.renovacao || '—'} />
-          <KV k="Conta na carteira" v={`${t.conta || '—'}${t.uf ? ` (${t.uf})` : ''}${t.via === 'nome' ? ' · pelo nome' : ''}`} />
+          <KV k="Conta na carteira" v={t.conta ? `${t.conta}${t.uf ? ` (${t.uf})` : ''}${t.via === 'nome' ? ' · pelo nome' : ''}` : 'Fora da carteira'} />
+          {t.via === 'uf' ? <p className="text-[11px] text-muted sm:col-span-3">Órgão sem vendedor na carteira: atribuído ao vendedor que tem a maior parte das contas em {t.uf}, para avaliar.</p> : null}
         </div>
       ) : null}
       {at?.lista?.length ? (

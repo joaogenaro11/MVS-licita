@@ -43,7 +43,30 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `crm-radar-tls-${hoje}.csv` })
     a.click(); URL.revokeObjectURL(a.href)
   }
-  const card = (c, extra) => <CrmCard key={c.id} c={c} r={porId.get(c.item_id)} crm={crm} hoje={hoje} mostraDono={mostraDono} onOpen={abrir} onAdiar={adiar} onMover={mover} extra={extra} />
+  // seleção múltipla: mudar a etapa ou jogar no lixo várias de uma vez
+  const [sel, setSel] = useState(() => new Set())
+  const [msgSel, setMsgSel] = useState('')
+  const idsVisiveis = useMemo(() => new Set(visiveis.map((c) => c.id)), [visiveis])
+  const selecionadas = [...sel].filter((id) => idsVisiveis.has(id))
+  const alternar = (id) => setSel((old) => { const n = new Set(old); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const marcarTodas = (lista, on) => setSel((old) => { const n = new Set(old); lista.forEach((c) => (on ? n.add(c.id) : n.delete(c.id))); return n })
+  const emLote = async (etapa) => {
+    const n = selecionadas.length
+    if (!n) return
+    if (etapa === 'lixo' && !window.confirm(`Jogar ${n} oportunidade(s) no lixo? Dá para tirar do lixo depois.`)) return
+    try {
+      await crm.salvarVarios(selecionadas, { etapa })
+      setMsgSel(`${n} oportunidade(s) ${etapa === 'lixo' ? 'foram para o lixo' : `movidas para ${ETAPAS.find((e) => e.id === etapa)?.label}`}.`)
+      setSel(new Set())
+    } catch (e) { setMsgSel(`Erro: ${e.message}`) }
+  }
+  const card = (c, extra) => <CrmCard key={c.id} c={c} r={porId.get(c.item_id)} crm={crm} hoje={hoje} mostraDono={mostraDono} onOpen={abrir} onAdiar={adiar} onMover={mover} extra={extra}
+    selecionado={sel.has(c.id)} onSelecionar={() => alternar(c.id)} />
+  const marcaColuna = (lista, rotulo) => {
+    const todas = lista.length > 0 && lista.every((c) => sel.has(c.id))
+    return <input type="checkbox" aria-label={`Selecionar todas: ${rotulo}`} title="Selecionar todas desta coluna" checked={todas}
+      disabled={!lista.length} onChange={(e) => marcarTodas(lista, e.target.checked)} />
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -136,6 +159,25 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
       </div>
 
       <section className="flex flex-col gap-2">
+        {selecionadas.length ? (
+          <div role="toolbar" aria-label="Ações nas selecionadas"
+            className="sticky top-12 z-20 flex flex-wrap items-center gap-3 border-l-4 border-brand bg-white px-4 py-2 text-[13px] shadow">
+            <strong>{selecionadas.length} selecionada{selecionadas.length > 1 ? 's' : ''}</strong>
+            <label className="flex items-center gap-2 text-ink-2">Mover para
+              <select className="h-8 bg-white px-2 ring-1 ring-line" value="" aria-label="Mover selecionadas para a etapa"
+                onChange={(e) => e.target.value && emLote(e.target.value)}>
+                <option value="">escolha a etapa…</option>
+                {ETAPAS.filter((e) => e.id !== 'lixo').map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+              </select>
+            </label>
+            {selecionadas.some((id) => visiveis.find((c) => c.id === id)?.etapa !== 'lixo')
+              ? <button className="bg-[#da1e28] px-3 py-1 text-white hover:bg-[#a2191f]" onClick={() => emLote('lixo')}>Jogar no lixo</button> : null}
+            {selecionadas.some((id) => visiveis.find((c) => c.id === id)?.etapa === 'lixo')
+              ? <button className="px-3 py-1 text-brand ring-1 ring-line hover:bg-brand-soft" onClick={() => emLote('novo')}>Tirar do lixo</button> : null}
+            <button className="ml-auto text-brand hover:underline" onClick={() => setSel(new Set())}>limpar seleção</button>
+          </div>
+        ) : null}
+        {msgSel ? <p role="status" className="text-[12px] text-ink-2">{msgSel}</p> : null}
         <div className="flex items-baseline justify-between">
           <h2 className="text-[16px] font-semibold">Funil</h2>
           <span className="flex gap-4">
@@ -153,7 +195,8 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
               return (
                 <div key={e.id} className="flex min-w-0 flex-col gap-px bg-line" data-etapa={e.id}>
                   <div className="flex items-center justify-between bg-white px-3 py-2" style={{ borderTop: `3px solid ${e.cor}` }}>
-                    <strong className="text-[13px]">{e.label}</strong><span className="num text-[12px] text-muted">{lista.length}</span>
+                    <label className="flex items-center gap-2"><span className="flex">{marcaColuna(lista, e.label)}</span><strong className="text-[13px]">{e.label}</strong></label>
+                    <span className="num text-[12px] text-muted">{lista.length}</span>
                   </div>
                   {lista.length ? (
                     <ul className="flex max-h-[34rem] flex-col gap-px overflow-y-auto overscroll-contain bg-line" aria-label={`Funil: ${e.label}`}>
@@ -167,8 +210,9 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
         )}
         {verLixo ? (
           <div className="flex flex-col gap-px bg-line" data-etapa="lixo">
-            <div className="bg-white px-3 py-2 text-[12px] text-ink-2">
-              <strong>Lixo</strong> — fora do funil e da agenda; a coleta automática não coloca de novo. “Tirar do lixo” volta para Novo.
+            <div className="flex items-center gap-2 bg-white px-3 py-2 text-[12px] text-ink-2">
+              {marcaColuna(noLixo, 'Lixo')}
+              <span><strong>Lixo</strong> — fora do funil e da agenda; a coleta automática não coloca de novo. “Tirar do lixo” volta para Novo.</span>
             </div>
             {noLixo.length ? <ul className="flex flex-col gap-px bg-line max-h-[26rem] overflow-y-auto overscroll-contain">{noLixo.map((c) => card(c))}</ul> : null}
             {!noLixo.length ? <div className="bg-white px-3 py-3 text-[12px] text-muted">Lixo vazio.</div> : null}
@@ -184,13 +228,14 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
   )
 }
 
-function CrmCard({ c, r, crm, hoje, mostraDono, onOpen, onAdiar, onMover, extra }) {
+function CrmCard({ c, r, crm, hoje, mostraDono, onOpen, onAdiar, onMover, extra, selecionado, onSelecionar }) {
   const s = c.snapshot || {}
   const atrasado = c.proximo_acompanhamento && c.proximo_acompanhamento < hoje && ABERTAS.includes(c.etapa)
   const pedido = c.atribuido_por && c.atribuido_por !== c.dono
   return (
-    <li className="flex flex-col gap-1 bg-white p-3" data-crm-id={c.id}>
+    <li className={`flex flex-col gap-1 p-3 ${selecionado ? 'bg-brand-soft' : 'bg-white'}`} data-crm-id={c.id}>
       <div className="flex flex-wrap items-center gap-1.5">
+        {onSelecionar ? <input type="checkbox" checked={Boolean(selecionado)} onChange={onSelecionar} aria-label="Selecionar oportunidade" /> : null}
         <EtapaBadge etapa={c.etapa} />
         {c.codigo_oportunidade ? <span className="font-mono text-[11px] text-ink-2">{c.codigo_oportunidade}</span> : null}
         {mostraDono ? <span className="text-[11px] text-ink-2">· {crm.nomeDe(c.dono)}</span> : null}

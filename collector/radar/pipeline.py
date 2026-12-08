@@ -876,6 +876,8 @@ def export_site(data_dir: Path, out_dir: Path, config_dir: Path, ofertas: BaseOf
     now = datetime.now(TZ).replace(tzinfo=None)
     removidos = {"vencidos": 0}
     atestados, territorios = _bases_comerciais()
+    if territorios:
+        territorios.aprender_ufs(list(store.items.values()) + list(store.atas.values()))
     for r in list(store.items.values()) + list(store.atas.values()):
         r["classificacao"] = c = classificar_registro(base, r)
         aplicar_comercial(r, c, atestados, territorios)

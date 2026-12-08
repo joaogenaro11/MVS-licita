@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { ADESAO, Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, Select, Selos, Star, ValorMinimo, VIGENCIA } from '../components/ui.jsx'
+import { ADESAO, Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, Select, Selos, Star, ValorMinimo, VIGENCIA, BotaoExcel } from '../components/ui.jsx'
 import { fmtDate, money, UFS } from '../lib/format.js'
+import { exportarAtas } from '../lib/exportar.js'
 import { ATESTADO_OPTS, bySearchThen, filterAtas, FOCO_OPTS, territorioOpts, matchesPartner, matchesPriority, portfolioCounts, SORTS, uniqueSorted } from '../lib/filters.js'
 import { familiaOpts, SELO_OPTS } from './Oportunidades.jsx'
 
@@ -60,10 +61,13 @@ export default function Atas({ data, filters, setFilters, ctx, onOpen }) {
       <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
         <div className="text-ink-2"><strong className="num">{result.length.toLocaleString('pt-BR')}</strong> ata(s) na base coletada
           <button className="ml-3 text-brand hover:underline" onClick={() => setFilters({ ...EMPTY_ATA_FILTERS, portfolio: filters.portfolio })}>restaurar filtros</button></div>
+        <span className="flex flex-wrap items-center gap-3">
+        <BotaoExcel n={result.length} onClick={() => exportarAtas(result, { estagios: data.meta.lookups?.estagios, familias: ctx.familias })} />
         <label className="flex items-center gap-2 text-ink-2">Ordenar por
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-8 bg-white px-2 ring-1 ring-line">
             <option value="score">Aderência</option><option value="vencimento">Vencimento mais próximo</option><option value="publicacao">Publicação</option>
           </select></label>
+        </span>
       </div>
       {result.length === 0 ? <Empty>Nenhuma ata com esses filtros na base coletada.</Empty> : (
         <ul className="flex flex-col gap-px bg-line">

@@ -71,6 +71,10 @@ direto o detalhe e exige login, como o resto do site; se a oportunidade já venc
 - **Lixo:** o que não é da equipe vai para o lixo (no detalhe ou no card). Sai do funil, da agenda e dos pedidos,
   e a coleta não coloca de novo; dá para tirar do lixo depois.
 - **Valor qualificado:** soma do que está em Qualificando, Proposta ou Negociação (valor do negócio ou o estimado).
+- **Seleção múltipla no CRM:** marque as oportunidades (ou a coluna inteira) e use a barra que aparece para mover
+  todas para uma etapa, jogar no lixo ou tirar do lixo de uma vez.
+- **Exportar Excel:** em Oportunidades e em Atas, o botão "Exportar Excel" baixa uma planilha .xlsx com tudo o que o
+  filtro atual mostra (todas as páginas), com aderência, órgão, UF, valor, prazos, famílias, atestados, vendedor e links.
 - **Gestor (master):** vê o CRM de todos, filtra por vendedor (tabela "Equipe" com abertos, atrasados, propostas, ganhos e
   valor) e, no detalhe, **pede para um vendedor olhar** a oportunidade, com mensagem e data. O vendedor vê o pedido no CRM.
 - **Da equipe:** órgãos prioritários e parceiros (configuração comercial).
@@ -87,6 +91,9 @@ direto o detalhe e exige login, como o resto do site; se a oportunidade já venc
 - **Territórios:** o órgão é procurado na carteira de clientes (por CNPJ ou pelo nome, desempatando pela UF) e recebe o
   vendedor BSB e o de renovação. Filtro **Território (vendedor)**, com "Meu território" quando o nome do login bate com o
   da carteira, e "(SEM DONO)". Os órgãos públicos da carteira com CNPJ encontrado entram na varredura por órgão.
+- **Órgão sem conta na carteira:** vai para o vendedor BSB que tem a maior parte das contas daquela UF (selo com
+  "· UF xx" e, no detalhe, "pela UF"), para avaliar. O PCA não traz a UF: ela vem das outras compras do mesmo órgão.
+  A regra por UF pode ser ajustada na base de territórios (campo `por_uf`, ex.: `{"DF": "Nome do vendedor"}`).
 - **(SEM DONO):** quando o órgão não tem vendedor BSB (fora da carteira, ou conta sem vendedor), o card e o detalhe
   mostram o selo vermelho **(SEM DONO)** e o Dashboard avisa quantas oportunidades 80+ estão nessa situação, com um
   clique para a lista filtrada. Assim o gestor distribui (pedido no CRM do detalhe).

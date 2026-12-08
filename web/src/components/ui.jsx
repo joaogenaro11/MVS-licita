@@ -275,7 +275,12 @@ export function ComercialBadges({ c }) {
     <>
       {n === 'atende' ? <Badge className="bg-[#defbe6] text-[#0e6027] ring-[#a7f0ba]" title={(c.atestados.lista || []).filter((a) => a.nivel === 'atende').map((a) => a.titulo).join(' · ')}>Atestado: atende</Badge> : null}
       {n === 'proximo' ? <Badge className="bg-[#fcf4d6] text-[#8e6a00] ring-[#f1c21b]" title={(c.atestados.lista || []).map((a) => a.titulo).join(' · ')}>Atestado: próximo</Badge> : null}
-      {t?.bsb ? <Badge className="bg-[#e5f6ff] text-[#00539a] ring-[#82cfff]" title={`Território: ${t.bsb}${t.renovacao ? ` · renovação: ${t.renovacao}` : ''}`}>{t.bsb}</Badge> : null}
+      {t?.bsb ? (
+        <Badge className={t.via === 'uf' ? 'bg-white text-[#00539a] ring-[#82cfff]' : 'bg-[#e5f6ff] text-[#00539a] ring-[#82cfff]'}
+          title={t.via === 'uf' ? `Sem conta na carteira: atribuída a ${t.bsb}, que tem a maior parte das contas em ${t.uf}` : `Território: ${t.bsb}${t.renovacao ? ` · renovação: ${t.renovacao}` : ''}`}>
+          {t.bsb}{t.via === 'uf' ? ` · UF ${t.uf}` : ''}
+        </Badge>
+      ) : null}
       {c && 'territorio' in c && !t?.bsb ? <SemDono t={t} /> : null}
     </>
   )
@@ -289,5 +294,17 @@ export function SemDono({ t, grande = false }) {
       className={`inline-flex items-center whitespace-nowrap bg-[#da1e28] font-semibold uppercase tracking-wide text-white ${grande ? 'px-2 py-1 text-[12px]' : 'px-1.5 py-0.5 text-[11px]'}`}>
       (SEM DONO)
     </span>
+  )
+}
+
+/** Exporta para Excel exatamente o que os filtros mostram (todas as páginas, não só as visíveis). */
+export function BotaoExcel({ n, onClick }) {
+  const [estado, setEstado] = useState('')
+  return (
+    <button type="button" disabled={!n || estado === 'gerando'} title="Baixa uma planilha .xlsx com todas as oportunidades do filtro atual"
+      className="h-8 px-3 text-[13px] text-[#0e6027] ring-1 ring-[#a7f0ba] hover:bg-[#defbe6] disabled:opacity-50"
+      onClick={async () => { setEstado('gerando'); try { await onClick() } finally { setEstado('') } }}>
+      {estado === 'gerando' ? 'Gerando planilha…' : `Exportar Excel (${(n || 0).toLocaleString('pt-BR')})`}
+    </button>
   )
 }

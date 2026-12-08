@@ -150,8 +150,19 @@ class BaseTerritorios:
     _idx: dict[str, list[dict]] = field(default_factory=dict)
     _pref: dict[str, list[dict]] = field(default_factory=dict)
     _cnpj: dict[str, list[dict]] = field(default_factory=dict)
+    por_uf: dict[str, str] = field(default_factory=dict)       # ajuste manual (base): UF -> vendedor BSB
+    _por_uf: dict[str, str] = field(default_factory=dict)
+    _uf_cnpj: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self):
+        # dono da UF: o vendedor BSB com mais contas na carteira naquela UF (o ajuste da base prevalece)
+        cont: dict[str, dict[str, int]] = {}
+        for c in self.contas:
+            uf, bsb = (c.get("uf") or "").upper(), c.get("bsb")
+            if len(uf) == 2 and bsb:
+                cont.setdefault(uf, {})[bsb] = cont.setdefault(uf, {}).get(bsb, 0) + 1
+        self._por_uf = {uf: max(v, key=lambda k: (v[k], k)) for uf, v in cont.items()}
+        self._por_uf.update({k.upper(): v for k, v in (self.por_uf or {}).items() if v})
         for c in self.contas:
             for cnpj in c.get("cnpjs") or []:
                 self._cnpj.setdefault(cnpj, []).append(c)
@@ -165,7 +176,8 @@ class BaseTerritorios:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any], fonte: str = "") -> "BaseTerritorios":
-        return cls(versao=str(d.get("versao") or ""), contas=list(d.get("contas") or []), fonte=fonte)
+        return cls(versao=str(d.get("versao") or ""), contas=list(d.get("contas") or []), fonte=fonte,
+                   por_uf=dict(d.get("por_uf") or {}))
 
     @classmethod
     def load(cls) -> "BaseTerritorios | None":
@@ -191,7 +203,31 @@ class BaseTerritorios:
             return [c for kk, c in self._pref.get(k[:MIN_PREFIXO], []) if k.startswith(kk) or kk.startswith(k)]
         return []
 
+    def dono_da_uf(self) -> dict[str, str]:
+        return dict(self._por_uf)
+
+    def aprender_ufs(self, registros: Iterable[dict]) -> None:
+        """UF de cada órgão (CNPJ) pelas compras que trazem a UF: o PCA não traz a UF da unidade."""
+        cont: dict[str, dict[str, int]] = {}
+        for r in registros:
+            cnpj, uf = (r.get("orgao") or {}).get("cnpj"), (r.get("unidade") or {}).get("uf")
+            if cnpj and uf:
+                cont.setdefault(cnpj, {})[uf] = cont.setdefault(cnpj, {}).get(uf, 0) + 1
+        self._uf_cnpj = {cnpj: max(v, key=v.get) for cnpj, v in cont.items()}
+
     def territorio(self, rec: dict) -> dict[str, Any] | None:
+        """Conta da carteira (CNPJ ou nome). Sem conta, ou conta sem vendedor BSB: o vendedor que
+        tem a UF do órgão (via "uf"), para alguém olhar. Sem UF conhecida: fica sem dono."""
+        t = self._territorio_conta(rec)
+        if t and t.get("bsb"):
+            return t
+        uf = (rec.get("unidade") or {}).get("uf") or (t or {}).get("uf") or self._uf_cnpj.get((rec.get("orgao") or {}).get("cnpj"))
+        dono = self._por_uf.get((uf or "").upper())
+        if not dono:
+            return t
+        return {"bsb": dono, "renovacao": (t or {}).get("renovacao"), "conta": (t or {}).get("conta"), "uf": uf, "via": "uf"}
+
+    def _territorio_conta(self, rec: dict) -> dict[str, Any] | None:
         orgao, unidade = rec.get("orgao") or {}, rec.get("unidade") or {}
         uf = unidade.get("uf")
         cnpj = orgao.get("cnpj")
