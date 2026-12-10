@@ -1,111 +1,107 @@
 {
  "app": "Radar TLS",
  "versao": "1.0.0",
- "gerado_em": "2026-12-10T02:00:24-03:00",
- "status": "parcial",
- "fontes_com_falha": [
-  "propostas_abertas",
-  "atas_varredura",
-  "backfill_contratacoes"
- ],
+ "gerado_em": "2026-12-10T06:29:45-03:00",
+ "status": "ok",
+ "fontes_com_falha": [],
  "fontes": {
   "contratacoes_atualizacao": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-12-10T02:00:24-03:00",
-   "registros_vistos": 5081,
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
+   "registros_vistos": 4100,
    "novos": 0,
    "atualizados": 0
   },
   "atas_atualizacao": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-12-10T02:00:24-03:00",
-   "registros_vistos": 3265,
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
+   "registros_vistos": 2407,
    "novos": 0,
-   "atualizados": 6
+   "atualizados": 0
   },
   "contratos_atualizacao": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
    "status": "parcial",
    "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
-   "ultimo_sucesso": "2026-12-10T02:00:24-03:00",
-   "registros_vistos": 3600,
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
+   "registros_vistos": 2450,
    "novos": 0,
    "atualizados": 0
   },
   "propostas_abertas": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
-   "status": "falha",
-   "erro": "falha após 6 tentativas: HTTP 503 (HTTP 503)",
-   "paginas": 60,
-   "ultimo_sucesso": "2026-12-08T21:39:53-03:00",
-   "registros_vistos": 950,
-   "novos": 8,
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
+   "status": "parcial",
+   "erro": "snapshot em andamento (parou na página 515); continua dela na próxima execução",
+   "paginas": 48,
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
+   "registros_vistos": 2400,
+   "novos": 28,
    "atualizados": 1,
-   "pagina_atual": 453
+   "pagina_atual": 515
   },
   "pca": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
    "status": "parcial",
-   "erro": "classificação 7035/2026: falha após 6 tentativas: HTTP 503; classificação 7050/2026: falha após 6 tentativas: HTTP 503; classificação 5895/2026: falha após 6 tentativas: HTTP 503; classificação 5895/2027: falha após 6 tentativas: HTTP 503",
-   "ultimo_sucesso": "2026-12-10T02:00:24-03:00",
+   "erro": null,
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "atas_varredura": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
-   "status": "falha",
-   "erro": "falha após 6 tentativas: HTTP 503 (HTTP 503)",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
+   "status": "parcial",
+   "erro": null,
    "progresso": 18.8,
-   "ultimo_sucesso": "2026-12-08T21:39:53-03:00",
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "backfill_contratacoes": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
-   "status": "falha",
-   "erro": "falha após 6 tentativas: HTTP 503 (HTTP 503)",
-   "progresso": 29.9,
-   "ultimo_sucesso": "2026-12-08T21:39:53-03:00",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
+   "status": "parcial",
+   "erro": null,
+   "progresso": 30.4,
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "backfill_contratos": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
    "status": "ok",
    "erro": null,
    "progresso": 100.0,
-   "ultimo_sucesso": "2026-12-10T02:00:24-03:00",
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "enriquecimento": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
    "status": "ok",
    "erro": null,
-   "enriquecidos": 19,
-   "pendentes": 8,
-   "ultimo_sucesso": "2026-12-10T02:00:24-03:00",
+   "enriquecidos": 43,
+   "pendentes": 1,
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "orgaos_relevantes": {
-   "ultima_execucao": "2026-12-10T02:00:24-03:00",
+   "ultima_execucao": "2026-12-10T06:29:45-03:00",
    "status": "parcial",
-   "erro": "138 de 1380 órgãos nesta execução; continua do próximo",
-   "orgaos": 138,
-   "ultimo_sucesso": "2026-12-10T02:00:24-03:00",
-   "registros_vistos": 1176,
-   "novos": 6,
-   "atualizados": 5,
+   "erro": "116 de 1380 órgãos nesta execução; continua do próximo",
+   "orgaos": 116,
+   "ultimo_sucesso": "2026-12-10T06:29:45-03:00",
+   "registros_vistos": 1043,
+   "novos": 5,
+   "atualizados": 2,
    "paralelo": 6
   }
  },
@@ -113,7 +109,7 @@
   "contratacoes": {
    "proximo": "2026-08-20",
    "limite": "2025-12-10",
-   "progresso": 29.9,
+   "progresso": 30.4,
    "concluido": false
   },
   "contratos": {
@@ -132,28 +128,28 @@
   }
  },
  "totais_base": {
-  "itens": 11366,
-  "contratacoes": 2208,
+  "itens": 11399,
+  "contratacoes": 2241,
   "pca": 8622,
   "contratos": 536,
   "atas": 580
  },
  "cliente_http": {
-  "requests": 543,
-  "retries": 80,
-  "failures": 15,
-  "no_content": 44,
-  "limitadas_429": 7,
+  "requests": 472,
+  "retries": 21,
+  "failures": 1,
+  "no_content": 17,
+  "limitadas_429": 5,
   "by_status": {
-   "200": 404,
-   "204": 44,
+   "200": 433,
+   "204": 17,
    "404": 1,
-   "429": 7,
-   "502": 2,
-   "503": 83
+   "429": 5,
+   "502": 1,
+   "503": 6
   }
  },
- "duracao_s": 8334.3,
+ "duracao_s": 8542.3,
  "classificador": {
   "base_ofertas": "privada",
   "versao_ofertas": "2026-11-09e",
