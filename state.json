@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-11-18"
+  "ate": "2026-11-20"
  },
  "atas_atualizacao": {
-  "ate": "2026-11-29"
+  "ate": "2026-12-02"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-08"
+  "ate": "2026-11-11"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -11389,9 +11389,8 @@
   ]
  },
  "propostas_abertas": {
-  "ultimo_snapshot": "2026-11-27",
-  "iniciado_em": "2026-12-04",
-  "pagina": 515
+  "ultimo_snapshot": "2026-12-11",
+  "iniciado_em": "2026-12-04"
  },
  "pca": {
   "feitos": [
@@ -11422,7 +11421,7 @@
  },
  "backfill_contratacoes": {
   "limite": "2025-12-11",
-  "progresso": 30.4,
+  "progresso": 30.7,
   "concluido": false,
   "proximo": "2026-08-20"
  },
@@ -11439,7 +11438,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 491,
-  "proximo_cnpj": "12200226000115"
+  "proximo": 670,
+  "proximo_cnpj": "18663401000197"
  }
 }
