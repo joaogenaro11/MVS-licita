@@ -11420,13 +11420,13 @@
   "progresso": 18.8
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-11",
+  "limite": "2025-12-12",
   "progresso": 30.7,
   "concluido": false,
   "proximo": "2026-08-20"
  },
  "backfill_contratos": {
-  "limite": "2026-11-11",
+  "limite": "2026-11-12",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -11438,7 +11438,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 670,
-  "proximo_cnpj": "18663401000197"
+  "proximo": 695,
+  "proximo_cnpj": "10091536000113"
  }
 }
