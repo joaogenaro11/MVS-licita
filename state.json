@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-11-20"
+  "ate": "2026-11-24"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-02"
+  "ate": "2026-12-04"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-11"
+  "ate": "2026-11-15"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -1872,6 +1872,17 @@
     "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
     "valor": 287718.3,
     "data_assinatura": "2026-10-05"
+   },
+   {
+    "contrato": "92969856000198-2-001178/2026",
+    "fornecedor": {
+     "ni": "01181242000272",
+     "nome": "COMPWIRE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
+    "valor": 14700.0,
+    "data_assinatura": "2026-11-13"
    }
   ],
   "03184041000173-1-000152/2025-000001": [
@@ -2892,6 +2903,17 @@
     "orgao": "MUNICIPIO DE TUBARAO",
     "valor": 1860.0,
     "data_assinatura": "2026-11-11"
+   },
+   {
+    "contrato": "83102848000159-2-000645/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE GARUVA",
+    "valor": 2500.0,
+    "data_assinatura": "2026-11-12"
    }
   ],
   "08761140000194-1-000251/2024-000001": [
@@ -7828,6 +7850,17 @@
     "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
     "valor": 5280761.06,
     "data_assinatura": "2026-10-27"
+   },
+   {
+    "contrato": "00509968000148-2-004229/2026",
+    "fornecedor": {
+     "ni": "35718160000155",
+     "nome": "A2C SOLUCOES EM TECNOLOGIA DA INFORMACAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 749502.98,
+    "data_assinatura": "2026-11-11"
    }
   ],
   "05149726000104-1-000022/2025-000001": [
@@ -8273,6 +8306,17 @@
     "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
     "valor": 1074996.0,
     "data_assinatura": "2026-11-10"
+   },
+   {
+    "contrato": "00509968000148-2-004195/2026",
+    "fornecedor": {
+     "ni": "08706548000325",
+     "nome": "O2 SOLUCOES EM TECNOLOGIA DIGITAL LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 358862.0,
+    "data_assinatura": "2026-11-12"
    }
   ],
   "00394494000136-1-000675/2025-000001": [
@@ -11386,6 +11430,307 @@
     "valor": 225000.0,
     "data_assinatura": "2026-11-11"
    }
+  ],
+  "46068425000133-1-000924/2025-000001": [
+   {
+    "contrato": "46068425000133-2-010920/2026",
+    "fornecedor": {
+     "ni": "07500596000138",
+     "nome": "AIDC TECNOLOGIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL DE CAMPINAS",
+    "valor": 1214.0,
+    "data_assinatura": "2026-10-22"
+   }
+  ],
+  "07891674000172-1-000117/2026-000001": [
+   {
+    "contrato": "07891674000172-2-000353/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 108266.04,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000354/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 974394.36,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000355/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 144354.72,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000356/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 144354.72,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000357/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 144354.72,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000358/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 144354.72,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000359/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 147712.32,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000360/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 151069.92,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000361/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 154427.52,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000362/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 144354.72,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000363/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 144354.72,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000364/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 144354.72,
+    "data_assinatura": "2026-10-19"
+   },
+   {
+    "contrato": "07891674000172-2-000365/2026",
+    "fornecedor": {
+     "ni": "04601397000128",
+     "nome": "BRISANET SERVICOS DE TELECOMUNICACOES S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 151069.92,
+    "data_assinatura": "2026-10-19"
+   }
+  ],
+  "03535606000110-1-000178/2024-000001": [
+   {
+    "contrato": "03535606000110-2-000053/2026",
+    "fornecedor": {
+     "ni": "11266883000100",
+     "nome": "INFOSEC TECNOLOGIA DA INFORMAÇÃO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL DE JUSTICA DO ESTADO DE  MATO GROSSO",
+    "valor": 427500.0,
+    "data_assinatura": "2026-04-22"
+   }
+  ],
+  "10882594000165-1-000538/2025-000008": [
+   {
+    "contrato": "10882594000165-2-002040/2026",
+    "fornecedor": {
+     "ni": "27975551000399",
+     "nome": "VANGUARDA INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DE SAO PAULO",
+    "valor": 1710.0,
+    "data_assinatura": "2026-10-01"
+   }
+  ],
+  "46068425000133-1-002448/2025-000001": [
+   {
+    "contrato": "46068425000133-2-010948/2026",
+    "fornecedor": {
+     "ni": "12980808000161",
+     "nome": "DADB EQUIPAMENTOS E SERVICOS DE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL DE CAMPINAS",
+    "valor": 291.57,
+    "data_assinatura": "2026-10-23"
+   }
+  ],
+  "00394494000136-1-001119/2025-000004": [
+   {
+    "contrato": "00394494000136-2-001542/2026",
+    "fornecedor": {
+     "ni": "11408142000109",
+     "nome": "MEGA TELEINFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
+    "valor": 465000.0,
+    "data_assinatura": "2026-08-07"
+   }
+  ],
+  "46068425000133-1-000774/2026-000004": [
+   {
+    "contrato": "46068425000133-2-010980/2026",
+    "fornecedor": {
+     "ni": "31673254001680",
+     "nome": "LABORATORIOS B BRAUN SA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL DE CAMPINAS",
+    "valor": 6174.0,
+    "data_assinatura": "2026-11-03"
+   }
+  ],
+  "03277610000125-1-000040/2026-000001": [
+   {
+    "contrato": "03277610000125-2-000834/2026",
+    "fornecedor": {
+     "ni": "01181242000272",
+     "nome": "COMPWIRE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA DEFESA",
+    "valor": 2250291.31,
+    "data_assinatura": "2026-06-08"
+   }
+  ],
+  "00509968000148-1-003707/2025-000001": [
+   {
+    "contrato": "36388023000162-2-000204/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": true,
+    "orgao": "SECRETARIA DE ESTADO DA JUSTICA",
+    "valor": 60249.0,
+    "data_assinatura": "2026-11-13"
+   }
+  ],
+  "04293700000172-1-000061/2025-000002": [
+   {
+    "contrato": "04293700000172-2-000271/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL DE JUSTICA DO ESTADO DE RONDONIA",
+    "valor": 208080.0,
+    "data_assinatura": "2026-11-04"
+   }
+  ],
+  "00394494000136-1-000586/2026-000006": [
+   {
+    "contrato": "00394494000136-2-002428/2026",
+    "fornecedor": {
+     "ni": "05917486000140",
+     "nome": "LIVETECH DA BAHIA INDUSTRIA E COMERCIO S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
+    "valor": 15840.0,
+    "data_assinatura": "2026-11-16"
+   }
+  ],
+  "00394544000185-1-000729/2026-000001": [
+   {
+    "contrato": "00394544000185-2-007678/2026",
+    "fornecedor": {
+     "ni": "04929322000170",
+     "nome": "LAYER TECNOLOGIA DA INFORMACAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA SAUDE",
+    "valor": 6152072.0,
+    "data_assinatura": "2026-07-21"
+   }
+  ],
+  "00043711000143-1-000009/2025-000013": [
+   {
+    "contrato": "00043711000143-2-000102/2026",
+    "fornecedor": {
+     "ni": "49214595000177",
+     "nome": "CM COMERCIO E IMPORTACAO DE MAQUINAS LTDA."
+    },
+    "fruto_adesao": false,
+    "orgao": "DEPARTAMENTO NACIONAL DE OBRAS CONTRA AS SECAS",
+    "valor": 508500.0,
+    "data_assinatura": "2026-11-16"
+   }
   ]
  },
  "propostas_abertas": {
@@ -11407,7 +11752,9 @@
    "7035/2027",
    "7050/2027",
    "5810/2026",
-   "5810/2027"
+   "5810/2027",
+   "7035/2026",
+   "7050/2026"
   ],
   "ultimo_snapshot": "2026-11-14"
  },
@@ -11438,7 +11785,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 695,
-  "proximo_cnpj": "10091536000113"
+  "proximo": 860,
+  "proximo_cnpj": "41263013000130"
  }
 }
