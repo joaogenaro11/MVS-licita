@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-11-24"
+  "ate": "2026-11-25"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-04"
+  "ate": "2026-12-09"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-15"
+  "ate": "2026-11-16"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -2913,6 +2913,28 @@
     "fruto_adesao": false,
     "orgao": "MUNICIPIO DE GARUVA",
     "valor": 2500.0,
+    "data_assinatura": "2026-11-12"
+   },
+   {
+    "contrato": "12075748000132-2-000319/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "CONSORCIO INTERFEDERATIVO SANTA CATARINA - CINCATARINA",
+    "valor": 7200.0,
+    "data_assinatura": "2026-11-16"
+   },
+   {
+    "contrato": "82926569000147-2-001162/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE GRAVATAL",
+    "valor": 1249.0,
     "data_assinatura": "2026-11-12"
    }
   ],
@@ -10460,19 +10482,6 @@
     "data_assinatura": "2026-01-02"
    }
   ],
-  "11234780000150-1-000083/2025-000003": [
-   {
-    "contrato": "10825373000155-2-000645/2026",
-    "fornecedor": {
-     "ni": "10402061000139",
-     "nome": "IRD PRODUTOS DE INFORMATICA LTDA"
-    },
-    "fruto_adesao": true,
-    "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DE ALAGOAS - IF/AL",
-    "valor": 7425.0,
-    "data_assinatura": "2026-11-06"
-   }
-  ],
   "82837741000196-1-000057/2026-000001": [
    {
     "contrato": "82837741000196-2-000221/2026",
@@ -11069,6 +11078,17 @@
     "orgao": "MUNICIPIO DE BAURU",
     "valor": 47.8,
     "data_assinatura": "2026-11-06"
+   },
+   {
+    "contrato": "46137410000180-2-005044/2026",
+    "fornecedor": {
+     "ni": "49709450000147",
+     "nome": "DALO EMPREENDIMENTOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE BAURU",
+    "valor": 23.9,
+    "data_assinatura": "2026-11-13"
    }
   ],
   "46137410000180-1-000302/2026-000002": [
@@ -11665,6 +11685,17 @@
     "orgao": "MINISTERIO DA DEFESA",
     "valor": 2250291.31,
     "data_assinatura": "2026-06-08"
+   },
+   {
+    "contrato": "03277610000125-2-002241/2026",
+    "fornecedor": {
+     "ni": "01181242000272",
+     "nome": "COMPWIRE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA DEFESA",
+    "valor": 424442.2,
+    "data_assinatura": "2026-11-10"
    }
   ],
   "00509968000148-1-003707/2025-000001": [
@@ -11731,6 +11762,82 @@
     "valor": 508500.0,
     "data_assinatura": "2026-11-16"
    }
+  ],
+  "15131560000152-1-000068/2025-000001": [
+   {
+    "contrato": "15131560000152-2-000218/2026",
+    "fornecedor": {
+     "ni": "01328401000138",
+     "nome": "NATIVA 365 PROMOCOES E EVENTOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "CONSELHO DE ARQUITETURA E URBANISMO DE SAO PAULO (CAU-SP)",
+    "valor": 1025.0,
+    "data_assinatura": "2026-11-16"
+   }
+  ],
+  "08924078000104-1-000165/2025-000001": [
+   {
+    "contrato": "08924078000104-2-000088/2026",
+    "fornecedor": {
+     "ni": "28829715000170",
+     "nome": "ATIVE ENERGY E VO ITA COMERCIO DE EQUIPAMENTOS DE ENERGIA SOLAR LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE UIRAUNA",
+    "valor": 4146750.0,
+    "data_assinatura": "2026-10-01"
+   }
+  ],
+  "87613022000105-1-000010/2025-000001": [
+   {
+    "contrato": "87613022000105-2-000265/2026",
+    "fornecedor": {
+     "ni": "52203880000105",
+     "nome": "LENDARIO COM E IMPORTACAO DE MATS ELETRICOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE SAO LUIZ GONZAGA",
+    "valor": 54650.0,
+    "data_assinatura": "2026-11-12"
+   },
+   {
+    "contrato": "87613022000105-2-000264/2026",
+    "fornecedor": {
+     "ni": "48936631000143",
+     "nome": "SATURNO COMERCIO DE MATERIAL ELETRICO E ELETRONICO"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE SAO LUIZ GONZAGA",
+    "valor": 8756.0,
+    "data_assinatura": "2026-11-12"
+   }
+  ],
+  "27165182000107-1-000107/2025-000005": [
+   {
+    "contrato": "27165182000107-2-000172/2026",
+    "fornecedor": {
+     "ni": "09104418000113",
+     "nome": "VLA TELECOMUNICAÃ‡Ã•ES LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE FUNDAO",
+    "valor": 1077.6,
+    "data_assinatura": "2026-11-13"
+   }
+  ],
+  "46068425000133-1-000839/2025-000003": [
+   {
+    "contrato": "46068425000133-2-011046/2026",
+    "fornecedor": {
+     "ni": "46491524000123",
+     "nome": "LEC COMERCIO DE PRODUTOS DE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL DE CAMPINAS",
+    "valor": 1564.0,
+    "data_assinatura": "2026-09-29"
+   }
   ]
  },
  "propostas_abertas": {
@@ -11767,13 +11874,13 @@
   "progresso": 18.8
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-12",
+  "limite": "2025-12-13",
   "progresso": 30.7,
   "concluido": false,
   "proximo": "2026-08-20"
  },
  "backfill_contratos": {
-  "limite": "2026-11-12",
+  "limite": "2026-11-13",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -11785,7 +11892,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 860,
-  "proximo_cnpj": "41263013000130"
+  "proximo": 885,
+  "proximo_cnpj": "85280147000135"
  }
 }
