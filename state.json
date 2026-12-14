@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-11-25"
+  "ate": "2026-11-26"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-09"
+  "ate": "2026-12-14"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-16"
+  "ate": "2026-11-17"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -7883,6 +7883,17 @@
     "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
     "valor": 749502.98,
     "data_assinatura": "2026-11-11"
+   },
+   {
+    "contrato": "00509968000148-2-004318/2026",
+    "fornecedor": {
+     "ni": "35718160000155",
+     "nome": "A2C SOLUCOES EM TECNOLOGIA DA INFORMACAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 658325.84,
+    "data_assinatura": "2026-11-13"
    }
   ],
   "05149726000104-1-000022/2025-000001": [
@@ -11113,6 +11124,17 @@
     "orgao": "MUNICIPIO DE BAURU",
     "valor": 48.0,
     "data_assinatura": "2026-11-06"
+   },
+   {
+    "contrato": "46137410000180-2-005066/2026",
+    "fornecedor": {
+     "ni": "29637242000172",
+     "nome": "LUCAS COMERCIO E SERVIÇOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE BAURU",
+    "valor": 12.0,
+    "data_assinatura": "2026-11-16"
    }
   ],
   "06096853000155-1-000021/2026-000002": [
@@ -11838,6 +11860,71 @@
     "valor": 1564.0,
     "data_assinatura": "2026-09-29"
    }
+  ],
+  "24098477000110-1-000101/2026-000001": [
+   {
+    "contrato": "24098477000110-2-003055/2026",
+    "fornecedor": {
+     "ni": "45318819000130",
+     "nome": "INSERT TI COMERCIO E SERVICOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE FEDERAL DA PARAIBA",
+    "valor": 3998.0,
+    "data_assinatura": "2026-11-11"
+   }
+  ],
+  "00508903000188-1-002766/2025-000001": [
+   {
+    "contrato": "00508903000188-2-001639/2026",
+    "fornecedor": {
+     "ni": "19877285000252",
+     "nome": "LANLINK SOLUCOES E COMERCIALIZACAO EM INFORMATICA S/A"
+    },
+    "fruto_adesao": false,
+    "orgao": "JUSTICA FEDERAL DE PRIMEIRA INSTANCIA",
+    "valor": 2438982.05,
+    "data_assinatura": "2026-11-16"
+   }
+  ],
+  "03930106000182-1-000256/2025-000002": [
+   {
+    "contrato": "02963980000153-2-000010/2026",
+    "fornecedor": {
+     "ni": "03312579000116",
+     "nome": "VG COMÉRCIO ATACADISTA DE MÁQUINAS E EQUIPAMENTOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "CORPO DE BOMBEIROS MILITAR DO ESTADO DO AMAZONAS - CBMAM",
+    "valor": 53900.0,
+    "data_assinatura": "2026-05-29"
+   }
+  ],
+  "17577524000142-1-000029/2024-000008": [
+   {
+    "contrato": "17577524000142-2-000116/2026",
+    "fornecedor": {
+     "ni": "20502109000134",
+     "nome": "SANRE COMERCIO E IMPORTACAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "SECRETARIA MUNICIPAL DE ADMINISTRACAO",
+    "valor": 14700.0,
+    "data_assinatura": "2026-09-16"
+   }
+  ],
+  "34868257000181-1-000032/2024-000001": [
+   {
+    "contrato": "05288790000176-2-000401/2025",
+    "fornecedor": {
+     "ni": "05202938000108",
+     "nome": "HC COMUNICAÇÃO DE DADOS LTDA"
+    },
+    "fruto_adesao": true,
+    "orgao": "ESTADO DO MARANHAO - TRIBUNAL DE JUSTICA DO MARANHAO",
+    "valor": 4088465.17,
+    "data_assinatura": "2025-10-01"
+   }
   ]
  },
  "propostas_abertas": {
@@ -11867,20 +11954,20 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 1864,
+  "pagina": 1862,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
-  "total_paginas": 9910,
-  "total_registros": 495452,
+  "total_paginas": 9944,
+  "total_registros": 497173,
   "progresso": 18.8
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-13",
+  "limite": "2025-12-14",
   "progresso": 30.7,
   "concluido": false,
   "proximo": "2026-08-20"
  },
  "backfill_contratos": {
-  "limite": "2026-11-13",
+  "limite": "2026-11-14",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -11892,7 +11979,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 904,
-  "proximo_cnpj": "07004223000176"
+  "proximo": 1089,
+  "proximo_cnpj": "87893111000152"
  }
 }
