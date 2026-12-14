@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-11-26"
+  "ate": "2026-11-29"
  },
  "atas_atualizacao": {
   "ate": "2026-12-14"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-17"
+  "ate": "2026-11-18"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -1883,6 +1883,39 @@
     "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
     "valor": 14700.0,
     "data_assinatura": "2026-11-13"
+   },
+   {
+    "contrato": "92969856000198-2-001204/2026",
+    "fornecedor": {
+     "ni": "01181242000272",
+     "nome": "COMPWIRE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
+    "valor": 5499.75,
+    "data_assinatura": "2026-11-17"
+   },
+   {
+    "contrato": "92969856000198-2-001205/2026",
+    "fornecedor": {
+     "ni": "01181242000272",
+     "nome": "COMPWIRE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
+    "valor": 41288.5,
+    "data_assinatura": "2026-11-17"
+   },
+   {
+    "contrato": "92969856000198-2-001216/2026",
+    "fornecedor": {
+     "ni": "01181242000272",
+     "nome": "COMPWIRE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
+    "valor": 4145.0,
+    "data_assinatura": "2026-11-18"
    }
   ],
   "03184041000173-1-000152/2025-000001": [
@@ -2936,6 +2969,28 @@
     "orgao": "MUNICIPIO DE GRAVATAL",
     "valor": 1249.0,
     "data_assinatura": "2026-11-12"
+   },
+   {
+    "contrato": "82575812000120-2-001431/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE PORTO BELO",
+    "valor": 2280.0,
+    "data_assinatura": "2026-11-18"
+   },
+   {
+    "contrato": "12075748000132-2-000326/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "CONSORCIO INTERFEDERATIVO SANTA CATARINA - CINCATARINA",
+    "valor": 7200.0,
+    "data_assinatura": "2026-11-18"
    }
   ],
   "08761140000194-1-000251/2024-000001": [
@@ -5297,19 +5352,6 @@
     "fruto_adesao": false,
     "orgao": "MUNICIPIO DE TIGRINHOS",
     "valor": 263.52,
-    "data_assinatura": "2026-11-04"
-   }
-  ],
-  "46377800000127-1-004815/2025-000001": [
-   {
-    "contrato": "46377800000127-2-008222/2026",
-    "fornecedor": {
-     "ni": "03535902000978",
-     "nome": "DECISION SERVICOS DE TECNOLOGIA DA INFORMACAO LTDA"
-    },
-    "fruto_adesao": false,
-    "orgao": "SAO PAULO SECRETARIA DA SEGURANCA PUBLICA",
-    "valor": 4980000.0,
     "data_assinatura": "2026-11-04"
    }
   ],
@@ -11041,6 +11083,17 @@
     "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DE MATO GROSSO",
     "valor": 82275.0,
     "data_assinatura": "2026-05-25"
+   },
+   {
+    "contrato": "10784782000150-2-000674/2025",
+    "fornecedor": {
+     "ni": "26202142000125",
+     "nome": "ENGEW SERVICOS TECNICOS DE AR CONDICIONADO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DE MATO GROSSO",
+    "valor": 252970.0,
+    "data_assinatura": "2025-09-08"
    }
   ],
   "00509968000148-1-002900/2024-000002": [
@@ -11302,19 +11355,6 @@
     "orgao": "INSTITUTO DE PREVIDENCIA DOS SERVIDORES DO DISTRITO FEDERAL",
     "valor": 36060.0,
     "data_assinatura": "2026-11-09"
-   }
-  ],
-  "10735145000194-1-000240/2025-000001": [
-   {
-    "contrato": "10783898000175-2-001171/2025",
-    "fornecedor": {
-     "ni": "58464245000150",
-     "nome": "58.464.245 YELINES JOSEFINA CASTRO SUAREZ"
-    },
-    "fruto_adesao": false,
-    "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DA PARAIBA",
-    "valor": 169899.0,
-    "data_assinatura": "2025-12-30"
    }
   ],
   "27165554000103-1-000168/2026-000001": [
@@ -11796,6 +11836,17 @@
     "orgao": "CONSELHO DE ARQUITETURA E URBANISMO DE SAO PAULO (CAU-SP)",
     "valor": 1025.0,
     "data_assinatura": "2026-11-16"
+   },
+   {
+    "contrato": "15131560000152-2-000207/2026",
+    "fornecedor": {
+     "ni": "01328401000138",
+     "nome": "NATIVA 365 PROMOCOES E EVENTOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "CONSELHO DE ARQUITETURA E URBANISMO DE SAO PAULO (CAU-SP)",
+    "valor": 28438.0,
+    "data_assinatura": "2026-11-06"
    }
   ],
   "08924078000104-1-000165/2025-000001": [
@@ -11925,6 +11976,136 @@
     "valor": 4088465.17,
     "data_assinatura": "2025-10-01"
    }
+  ],
+  "10784782000150-1-000532/2024-000003": [
+   {
+    "contrato": "10784782000150-2-000797/2026",
+    "fornecedor": {
+     "ni": "15726232000107",
+     "nome": "RBA SOLUCOES EMPRESARIAIS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DE MATO GROSSO",
+    "valor": 227891.0,
+    "data_assinatura": "2026-11-09"
+   }
+  ],
+  "00509968000148-1-002243/2025-000001": [
+   {
+    "contrato": "00509968000148-2-004359/2026",
+    "fornecedor": {
+     "ni": "07268152000461",
+     "nome": "VS DATA COMERCIO & DISTRIBUICAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 143733.9,
+    "data_assinatura": "2026-11-17"
+   }
+  ],
+  "00394494000136-1-000586/2026-000002": [
+   {
+    "contrato": "00394494000136-2-002467/2026",
+    "fornecedor": {
+     "ni": "81243735001977",
+     "nome": "POSITIVO TECNOLOGIA S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
+    "valor": 218800.0,
+    "data_assinatura": "2026-11-18"
+   }
+  ],
+  "07421906000129-1-000063/2025-000001": [
+   {
+    "contrato": "07421906000129-2-000083/2025",
+    "fornecedor": {
+     "ni": "00677870000523",
+     "nome": "DRIVE A INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "CONSELHO NACIONAL DE JUSTICA",
+    "valor": 700764.0,
+    "data_assinatura": "2025-10-20"
+   }
+  ],
+  "04567897000190-1-000069/2026-000002": [
+   {
+    "contrato": "04567897000190-2-000086/2026",
+    "fornecedor": {
+     "ni": "72622053000155",
+     "nome": "CENTRALTECH CONSULTORIA E TECNOLOGIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL DE JUSTICA DO ESTADO DO PARA",
+    "valor": 4378592.0,
+    "data_assinatura": "2026-07-15"
+   }
+  ],
+  "11806275000133-1-000100/2025-000001": [
+   {
+    "contrato": "11806275000133-2-000355/2026",
+    "fornecedor": {
+     "ni": "04892991000115",
+     "nome": "TELTEC SOLUTIONS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE FEDERAL DA INTEGRACAO LATINO-AMERICANA",
+    "valor": 366800.0,
+    "data_assinatura": "2026-11-18"
+   }
+  ],
+  "07248660000135-1-000037/2025-000001": [
+   {
+    "contrato": "07248660000135-2-000261/2026",
+    "fornecedor": {
+     "ni": "23114739000120",
+     "nome": "LINK CONSULTORIA EM TECNOLOGIA DA INFORMACAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "DEFENSORIA PUBLICA DO ESTADO DO TOCANTINS",
+    "valor": 730896.6,
+    "data_assinatura": "2026-11-16"
+   }
+  ],
+  "13927801000149-1-000247/2025-000001": [
+   {
+    "contrato": "13927801000149-2-000079/2026",
+    "fornecedor": {
+     "ni": "01013714000105",
+     "nome": "SMART TECNOLOGIA EM COMUNICAÇÕES LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE SALVADOR",
+    "valor": 42451.0,
+    "data_assinatura": "2026-10-06"
+   }
+  ],
+  "45547395000185-1-000016/2025-000001": [
+   {
+    "contrato": "45547395000185-2-000880/2026",
+    "fornecedor": {
+     "ni": "08784976000295",
+     "nome": "SEVENTEC COMERCIO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE IACRI",
+    "valor": 2605.0,
+    "data_assinatura": "2026-11-16"
+   }
+  ],
+  "26989715000102-1-002578/2025-000012": [
+   {
+    "contrato": "26989715000102-2-002553/2026",
+    "fornecedor": {
+     "ni": "40095452000119",
+     "nome": "S A DE OLIVEIRA LICITACOES"
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO PUBLICO DA UNIAO",
+    "valor": 5593.0,
+    "data_assinatura": "2026-11-11"
+   }
   ]
  },
  "propostas_abertas": {
@@ -11954,17 +12135,17 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 1862,
+  "pagina": 1930,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
   "total_paginas": 9944,
-  "total_registros": 497173,
-  "progresso": 18.8
+  "total_registros": 497175,
+  "progresso": 19.4
  },
  "backfill_contratacoes": {
   "limite": "2025-12-14",
-  "progresso": 30.7,
+  "progresso": 32.3,
   "concluido": false,
-  "proximo": "2026-08-20"
+  "proximo": "2026-08-17"
  },
  "backfill_contratos": {
   "limite": "2026-11-14",
@@ -11979,7 +12160,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 1089,
-  "proximo_cnpj": "87893111000152"
+  "proximo": 1294,
+  "proximo_cnpj": "82511643000164"
  }
 }
