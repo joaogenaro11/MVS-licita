@@ -1,9 +1,9 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-11-29"
+  "ate": "2026-12-01"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-14"
+  "ate": "2026-12-15"
  },
  "contratos_atualizacao": {
   "ate": "2026-11-18"
@@ -12135,20 +12135,20 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 1930,
+  "pagina": 1947,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
-  "total_paginas": 9944,
-  "total_registros": 497175,
-  "progresso": 19.4
+  "total_paginas": 9949,
+  "total_registros": 497419,
+  "progresso": 19.6
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-14",
-  "progresso": 32.3,
+  "limite": "2025-12-15",
+  "progresso": 33.7,
   "concluido": false,
-  "proximo": "2026-08-17"
+  "proximo": "2026-08-13"
  },
  "backfill_contratos": {
-  "limite": "2026-11-14",
+  "limite": "2026-11-15",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -12160,7 +12160,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 1294,
-  "proximo_cnpj": "82511643000164"
+  "proximo": 91,
+  "proximo_cnpj": "23411944000157"
  }
 }
