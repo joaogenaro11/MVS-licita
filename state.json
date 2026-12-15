@@ -1,6 +1,6 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-12-01"
+  "ate": "2026-12-02"
  },
  "atas_atualizacao": {
   "ate": "2026-12-15"
@@ -1916,6 +1916,17 @@
     "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
     "valor": 4145.0,
     "data_assinatura": "2026-11-18"
+   },
+   {
+    "contrato": "92969856000198-2-001010/2026",
+    "fornecedor": {
+     "ni": "01181242000272",
+     "nome": "COMPWIRE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
+    "valor": 4145.0,
+    "data_assinatura": "2026-10-14"
    }
   ],
   "03184041000173-1-000152/2025-000001": [
@@ -2991,6 +3002,17 @@
     "orgao": "CONSORCIO INTERFEDERATIVO SANTA CATARINA - CINCATARINA",
     "valor": 7200.0,
     "data_assinatura": "2026-11-18"
+   },
+   {
+    "contrato": "08259606000158-2-000705/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "FUNDO MUNICIPAL DE SAUDE DE ITAJAI",
+    "valor": 1250.0,
+    "data_assinatura": "2026-11-19"
    }
   ],
   "08761140000194-1-000251/2024-000001": [
@@ -10481,6 +10503,17 @@
     "orgao": "ESTADO DO RIO DE JANEIRO",
     "valor": 6643981.8,
     "data_assinatura": "2026-11-06"
+   },
+   {
+    "contrato": "42498600000171-2-005604/2026",
+    "fornecedor": {
+     "ni": "08270727000109",
+     "nome": "softwareone comercio e servicos de informatica ltda."
+    },
+    "fruto_adesao": false,
+    "orgao": "ESTADO DO RIO DE JANEIRO",
+    "valor": 3649993.04,
+    "data_assinatura": "2026-11-17"
    }
   ],
   "24365710000183-1-000150/2025-000005": [
@@ -12106,6 +12139,67 @@
     "valor": 5593.0,
     "data_assinatura": "2026-11-11"
    }
+  ],
+  "13950733000139-1-000070/2025-000002": [
+   {
+    "contrato": "13950733000139-2-000039/2026",
+    "fornecedor": {
+     "ni": "40432544000147",
+     "nome": "CLARO S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "DEFENSORIA PUBLICA DO ESTADO DO PARANA",
+    "valor": 161943.84,
+    "data_assinatura": "2026-04-01"
+   }
+  ],
+  "05133863000150-1-000051/2026-000001": [
+   {
+    "contrato": "05133863000150-2-000175/2026",
+    "fornecedor": {
+     "ni": "14168066000108",
+     "nome": "ABV ENGENHARIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE SOURE",
+    "valor": 360000.0,
+    "data_assinatura": "2026-09-17"
+   },
+   {
+    "contrato": "05133863000150-2-000176/2026",
+    "fornecedor": {
+     "ni": "14168066000108",
+     "nome": "ABV ENGENHARIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE SOURE",
+    "valor": 60000.0,
+    "data_assinatura": "2026-09-17"
+   },
+   {
+    "contrato": "05133863000150-2-000177/2026",
+    "fornecedor": {
+     "ni": "14168066000108",
+     "nome": "ABV ENGENHARIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE SOURE",
+    "valor": 60000.0,
+    "data_assinatura": "2026-09-17"
+   }
+  ],
+  "00508903000188-1-001073/2026-000010": [
+   {
+    "contrato": "00508903000188-2-001669/2026",
+    "fornecedor": {
+     "ni": "46263981000160",
+     "nome": "PMHMED COMERCIO E SERVICOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "JUSTICA FEDERAL DE PRIMEIRA INSTANCIA",
+    "valor": 1764.0,
+    "data_assinatura": "2026-11-18"
+   }
   ]
  },
  "propostas_abertas": {
@@ -12113,39 +12207,22 @@
   "iniciado_em": "2026-12-04"
  },
  "pca": {
-  "feitos": [
-   "158/2026",
-   "158/2027",
-   "7010/2026",
-   "7010/2027",
-   "7021/2026",
-   "7021/2027",
-   "7022/2026",
-   "7022/2027",
-   "7025/2026",
-   "7025/2027",
-   "7035/2027",
-   "7050/2027",
-   "5810/2026",
-   "5810/2027",
-   "7035/2026",
-   "7050/2026"
-  ],
-  "ultimo_snapshot": "2026-11-14"
+  "feitos": [],
+  "ultimo_snapshot": "2026-12-15"
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 1947,
+  "pagina": 1963,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
-  "total_paginas": 9949,
-  "total_registros": 497419,
-  "progresso": 19.6
+  "total_paginas": 9952,
+  "total_registros": 497588,
+  "progresso": 19.7
  },
  "backfill_contratacoes": {
   "limite": "2025-12-15",
-  "progresso": 33.7,
+  "progresso": 34.0,
   "concluido": false,
-  "proximo": "2026-08-13"
+  "proximo": "2026-08-12"
  },
  "backfill_contratos": {
   "limite": "2026-11-15",
@@ -12160,7 +12237,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 91,
-  "proximo_cnpj": "23411944000157"
+  "proximo": 277,
+  "proximo_cnpj": "14030908000152"
  }
 }
