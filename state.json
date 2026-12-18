@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-12-10"
+  "ate": "2026-12-13"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-17"
+  "ate": "2026-12-18"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-18"
+  "ate": "2026-11-22"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -1030,6 +1030,17 @@
     "orgao": "MUNICIPIO DE SANTA HELENA",
     "valor": 195460.06,
     "data_assinatura": "2026-09-16"
+   },
+   {
+    "contrato": "06226583000150-2-000180/2026",
+    "fornecedor": {
+     "ni": "59069220000114",
+     "nome": "W C PEREIRA FROES"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE SANTA HELENA",
+    "valor": 150018.97,
+    "data_assinatura": "2026-11-09"
    }
   ],
   "63606479000124-1-000730/2024-000002": [
@@ -1706,6 +1717,28 @@
     "orgao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL DE VILA VELHA - F M A S V V",
     "valor": 131040.0,
     "data_assinatura": "2026-11-16"
+   },
+   {
+    "contrato": "12157728000100-2-000015/2026",
+    "fornecedor": {
+     "ni": "05805349000114",
+     "nome": "AYKO TECHNOLOGY LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "FUNDO MUNICIPAL DE SAUDE DE VILA VELHA - F M S",
+    "valor": 1187907.12,
+    "data_assinatura": "2026-11-19"
+   },
+   {
+    "contrato": "27165554000600-2-000040/2026",
+    "fornecedor": {
+     "ni": "05805349000114",
+     "nome": "AYKO TECHNOLOGY LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE VILA VELHA",
+    "valor": 869729.04,
+    "data_assinatura": "2026-11-18"
    }
   ],
   "89834410000141-1-000050/2025-000001": [
@@ -3035,6 +3068,17 @@
     "orgao": "FUNDO DE REAPARELHAMENTO DA PROCURADORIA GERAL DO MUNICIPIO DE SAO JOSE",
     "valor": 17500.0,
     "data_assinatura": "2026-11-19"
+   },
+   {
+    "contrato": "11355483000163-2-001198/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "FUNDO MUNICIPAL DE SAUDE DE INDAIAL",
+    "valor": 12500.0,
+    "data_assinatura": "2026-11-23"
    }
   ],
   "08761140000194-1-000251/2024-000001": [
@@ -8273,6 +8317,17 @@
     "orgao": "MUNICIPIO DE INUBIA PAULISTA",
     "valor": 909.32,
     "data_assinatura": "2026-11-04"
+   },
+   {
+    "contrato": "44919611000103-2-002265/2026",
+    "fornecedor": {
+     "ni": "33932094000196",
+     "nome": "CH SOUZA PRODUTOS MEDICOS E HOSPITALARES LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE INUBIA PAULISTA",
+    "valor": 1592.28,
+    "data_assinatura": "2026-11-13"
    }
   ],
   "46068425000133-1-001742/2024-000001": [
@@ -11824,6 +11879,17 @@
     "orgao": "SECRETARIA DE ESTADO DA JUSTICA",
     "valor": 60249.0,
     "data_assinatura": "2026-11-13"
+   },
+   {
+    "contrato": "00509968000148-2-004406/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 120498.0,
+    "data_assinatura": "2026-11-05"
    }
   ],
   "04293700000172-1-000061/2025-000002": [
@@ -12145,6 +12211,17 @@
     "orgao": "MUNICIPIO DE IACRI",
     "valor": 2605.0,
     "data_assinatura": "2026-11-16"
+   },
+   {
+    "contrato": "45547395000185-2-000911/2026",
+    "fornecedor": {
+     "ni": "08784976000295",
+     "nome": "SEVENTEC COMERCIO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE IACRI",
+    "valor": 5208.0,
+    "data_assinatura": "2026-07-17"
    }
   ],
   "26989715000102-1-002578/2025-000012": [
@@ -12246,11 +12323,114 @@
     "valor": 2000885.0,
     "data_assinatura": "2026-10-09"
    }
+  ],
+  "00509968000148-1-003707/2025-000002": [
+   {
+    "contrato": "00509968000148-2-004407/2026",
+    "fornecedor": {
+     "ni": "17828223000144",
+     "nome": "ASM TECNOLOGIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 69312.0,
+    "data_assinatura": "2026-11-04"
+   }
+  ],
+  "00509968000148-1-004107/2025-000001": [
+   {
+    "contrato": "00509968000148-2-004414/2026",
+    "fornecedor": {
+     "ni": "49300396000181",
+     "nome": "LEIDE CRISTINA RODRIGUES DA ENCARNACAO"
+    },
+    "fruto_adesao": true,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 7298.0,
+    "data_assinatura": "2026-11-19"
+   }
+  ],
+  "03985113000181-1-000076/2026-000002": [
+   {
+    "contrato": "03985113000181-2-000219/2026",
+    "fornecedor": {
+     "ni": "47812320000100",
+     "nome": "CBX COMERCIAL IMPORTADORA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL REGIONAL ELEITORAL DO PARANA",
+    "valor": 5530.0,
+    "data_assinatura": "2026-11-19"
+   }
+  ],
+  "48031918000124-1-004951/2025-000001": [
+   {
+    "contrato": "48031918000124-2-007119/2026",
+    "fornecedor": {
+     "ni": "07275920000161",
+     "nome": "LENOVO TECNOLOGIA (BRASIL) LIMITADA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL PAULISTA JULIO DE MESQUITA FILHO",
+    "valor": 392350.0,
+    "data_assinatura": "2026-11-13"
+   }
+  ],
+  "46068425000133-1-002395/2025-000003": [
+   {
+    "contrato": "46068425000133-2-011254/2026",
+    "fornecedor": {
+     "ni": "43894609000750",
+     "nome": "POLITEC IMPORTACAO E COMERCIO LTDA."
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL DE CAMPINAS",
+    "valor": 37100.0,
+    "data_assinatura": "2026-11-23"
+   },
+   {
+    "contrato": "46068425000133-2-011255/2026",
+    "fornecedor": {
+     "ni": "43894609000750",
+     "nome": "POLITEC IMPORTACAO E COMERCIO LTDA."
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL DE CAMPINAS",
+    "valor": 37100.0,
+    "data_assinatura": "2026-11-23"
+   }
+  ],
+  "07891674000172-1-000110/2025-000001": [
+   {
+    "contrato": "07891674000172-2-000371/2026",
+    "fornecedor": {
+     "ni": "30607801000180",
+     "nome": "AGIL COMERCIO E DISTRIBUIDORA DE EQUIPAMENTOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 177691.29,
+    "data_assinatura": "2026-11-16"
+   }
+  ],
+  "00508903000188-1-000822/2026-000003": [
+   {
+    "contrato": "00508903000188-2-001672/2026",
+    "fornecedor": {
+     "ni": "08388921000185",
+     "nome": "MIKROSHOP COMERCIO SOLUCOES E TECNOLOGIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "JUSTICA FEDERAL DE PRIMEIRA INSTANCIA",
+    "valor": 3210.0,
+    "data_assinatura": "2026-11-19"
+   }
   ]
  },
  "propostas_abertas": {
   "ultimo_snapshot": "2026-12-11",
-  "iniciado_em": "2026-12-04"
+  "iniciado_em": "2026-12-18",
+  "pagina": 421
  },
  "pca": {
   "feitos": [],
@@ -12265,13 +12445,13 @@
   "progresso": 22.2
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-17",
-  "progresso": 40.3,
+  "limite": "2025-12-18",
+  "progresso": 40.5,
   "concluido": false,
   "proximo": "2026-07-22"
  },
  "backfill_contratos": {
-  "limite": "2026-11-17",
+  "limite": "2026-11-18",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -12283,7 +12463,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 1213,
-  "proximo_cnpj": "09548077000175"
+  "proximo": 15,
+  "proximo_cnpj": "02313673000127"
  }
 }
