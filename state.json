@@ -1,6 +1,6 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-12-09"
+  "ate": "2026-12-10"
  },
  "atas_atualizacao": {
   "ate": "2026-12-17"
@@ -1695,6 +1695,17 @@
     "orgao": "MUNICIPIO DE VILA VELHA",
     "valor": 2338348.68,
     "data_assinatura": "2026-11-04"
+   },
+   {
+    "contrato": "14870896000174-2-000014/2026",
+    "fornecedor": {
+     "ni": "05805349000114",
+     "nome": "AYKO TECHNOLOGY LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL DE VILA VELHA - F M A S V V",
+    "valor": 131040.0,
+    "data_assinatura": "2026-11-16"
    }
   ],
   "89834410000141-1-000050/2025-000001": [
@@ -3012,6 +3023,17 @@
     "fruto_adesao": false,
     "orgao": "FUNDO MUNICIPAL DE SAUDE DE ITAJAI",
     "valor": 1250.0,
+    "data_assinatura": "2026-11-19"
+   },
+   {
+    "contrato": "23228298000197-2-000052/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "FUNDO DE REAPARELHAMENTO DA PROCURADORIA GERAL DO MUNICIPIO DE SAO JOSE",
+    "valor": 17500.0,
     "data_assinatura": "2026-11-19"
    }
   ],
@@ -8414,6 +8436,17 @@
     "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
     "valor": 358862.0,
     "data_assinatura": "2026-11-12"
+   },
+   {
+    "contrato": "00509968000148-2-004403/2026",
+    "fornecedor": {
+     "ni": "08706548000325",
+     "nome": "O2 SOLUCOES EM TECNOLOGIA DIGITAL LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 934382.0,
+    "data_assinatura": "2026-11-19"
    }
   ],
   "00394494000136-1-000675/2025-000001": [
@@ -12187,6 +12220,32 @@
     "valor": 1764.0,
     "data_assinatura": "2026-11-18"
    }
+  ],
+  "27165554000103-1-000384/2026-000002": [
+   {
+    "contrato": "14870896000174-2-000015/2026",
+    "fornecedor": {
+     "ni": "03354844000129",
+     "nome": "MINDWORKS INFORMÁTICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL DE VILA VELHA - F M A S V V",
+    "valor": 32640.0,
+    "data_assinatura": "2026-11-18"
+   }
+  ],
+  "06226583000150-1-000026/2026-000001": [
+   {
+    "contrato": "06226583000150-2-000175/2026",
+    "fornecedor": {
+     "ni": "15987234000141",
+     "nome": " J D AMORIM LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE SANTA HELENA",
+    "valor": 2000885.0,
+    "data_assinatura": "2026-10-09"
+   }
   ]
  },
  "propostas_abertas": {
@@ -12199,17 +12258,17 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 2149,
+  "pagina": 2217,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
   "total_paginas": 9974,
-  "total_registros": 498651,
-  "progresso": 21.5
+  "total_registros": 498660,
+  "progresso": 22.2
  },
  "backfill_contratacoes": {
   "limite": "2025-12-17",
-  "progresso": 38.9,
+  "progresso": 40.3,
   "concluido": false,
-  "proximo": "2026-07-27"
+  "proximo": "2026-07-22"
  },
  "backfill_contratos": {
   "limite": "2026-11-17",
@@ -12224,7 +12283,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 1017,
-  "proximo_cnpj": "61189445000156"
+  "proximo": 1213,
+  "proximo_cnpj": "09548077000175"
  }
 }
