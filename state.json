@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-12-13"
+  "ate": "2026-12-15"
  },
  "atas_atualizacao": {
   "ate": "2026-12-18"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-22"
+  "ate": "2026-11-25"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -1971,6 +1971,17 @@
     "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
     "valor": 4145.0,
     "data_assinatura": "2026-10-14"
+   },
+   {
+    "contrato": "92969856000198-2-001231/2026",
+    "fornecedor": {
+     "ni": "01181242000272",
+     "nome": "COMPWIRE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL",
+    "valor": 7350.0,
+    "data_assinatura": "2026-09-22"
    }
   ],
   "03184041000173-1-000152/2025-000001": [
@@ -3079,6 +3090,17 @@
     "orgao": "FUNDO MUNICIPAL DE SAUDE DE INDAIAL",
     "valor": 12500.0,
     "data_assinatura": "2026-11-23"
+   },
+   {
+    "contrato": "82928656000133-2-000737/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE TUBARAO",
+    "valor": 1860.0,
+    "data_assinatura": "2026-11-24"
    }
   ],
   "08761140000194-1-000251/2024-000001": [
@@ -8024,6 +8046,28 @@
     "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
     "valor": 658325.84,
     "data_assinatura": "2026-11-13"
+   },
+   {
+    "contrato": "00509968000148-2-004513/2026",
+    "fornecedor": {
+     "ni": "35718160000155",
+     "nome": "A2C SOLUCOES EM TECNOLOGIA DA INFORMACAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 2562970.88,
+    "data_assinatura": "2026-11-25"
+   },
+   {
+    "contrato": "00509968000148-2-004539/2026",
+    "fornecedor": {
+     "ni": "35718160000155",
+     "nome": "A2C SOLUCOES EM TECNOLOGIA DA INFORMACAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 2664459.8,
+    "data_assinatura": "2026-11-19"
    }
   ],
   "05149726000104-1-000022/2025-000001": [
@@ -11450,6 +11494,28 @@
     "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
     "valor": 7000.0,
     "data_assinatura": "2026-11-09"
+   },
+   {
+    "contrato": "00509968000148-2-004456/2026",
+    "fornecedor": {
+     "ni": "41972339000137",
+     "nome": "ADS CONEXAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 124912.0,
+    "data_assinatura": "2026-11-23"
+   },
+   {
+    "contrato": "00509968000148-2-004530/2026",
+    "fornecedor": {
+     "ni": "41972339000137",
+     "nome": "ADS CONEXAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL SUPERIOR DO TRABALHO",
+    "valor": 20940.0,
+    "data_assinatura": "2026-11-18"
    }
   ],
   "08539710000104-1-000247/2026-000001": [
@@ -12029,6 +12095,17 @@
     "orgao": "UNIVERSIDADE ESTADUAL DE CAMPINAS",
     "valor": 1564.0,
     "data_assinatura": "2026-09-29"
+   },
+   {
+    "contrato": "46068425000133-2-011295/2026",
+    "fornecedor": {
+     "ni": "46491524000123",
+     "nome": "LEC COMERCIO DE PRODUTOS DE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL DE CAMPINAS",
+    "valor": 7820.0,
+    "data_assinatura": "2026-10-05"
    }
   ],
   "24098477000110-1-000101/2026-000001": [
@@ -12425,12 +12502,211 @@
     "valor": 3210.0,
     "data_assinatura": "2026-11-19"
    }
+  ],
+  "63025530000104-1-005024/2025-000001": [
+   {
+    "contrato": "63025530000104-2-009357/2026",
+    "fornecedor": {
+     "ni": "05816526000168",
+     "nome": "ZIVASEC TECNOLOGIA E SOLUCOES LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE DE SAO PAULO",
+    "valor": 900000.0,
+    "data_assinatura": "2026-11-13"
+   }
+  ],
+  "57264509000169-1-000043/2026-000003": [
+   {
+    "contrato": "57264509000169-2-000126/2026",
+    "fornecedor": {
+     "ni": "46314581000137",
+     "nome": "GARTEN TECNICA E COMERCIO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE ESPIRITO SANTO DO TURVO",
+    "valor": 1650.0,
+    "data_assinatura": "2026-07-14"
+   },
+   {
+    "contrato": "57264509000169-2-000127/2026",
+    "fornecedor": {
+     "ni": "46314581000137",
+     "nome": "GARTEN TECNICA E COMERCIO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE ESPIRITO SANTO DO TURVO",
+    "valor": 3300.0,
+    "data_assinatura": "2026-07-15"
+   }
+  ],
+  "07891674000172-1-000120/2026-000001": [
+   {
+    "contrato": "07891674000172-2-000374/2026",
+    "fornecedor": {
+     "ni": "09007208000107",
+     "nome": "ALIANCA LOCACOES E SERVICOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 3535654.0,
+    "data_assinatura": "2026-10-10"
+   }
+  ],
+  "77821841000194-1-000406/2025-000001": [
+   {
+    "contrato": "77821841000194-2-001278/2026",
+    "fornecedor": {
+     "ni": "47756514000135",
+     "nome": "E.L.A. DISTRIBUIDORA E COMERCIO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "PARANA TRIBUNAL DE JUSTICA",
+    "valor": 393215.56,
+    "data_assinatura": "2026-10-28"
+   }
+  ],
+  "83599191000187-1-000022/2026-000004": [
+   {
+    "contrato": "04393492000183-2-000008/2026",
+    "fornecedor": {
+     "ni": "01425676000351",
+     "nome": "ATHENAS AUTOMACAO LTDA"
+    },
+    "fruto_adesao": true,
+    "orgao": "CAMARA MUNICIPAL DE NOVA MAMORE",
+    "valor": 172563.8,
+    "data_assinatura": "2026-11-24"
+   }
+  ],
+  "01409580000138-1-001188/2026-000001": [
+   {
+    "contrato": "02292266000180-2-000280/2026",
+    "fornecedor": {
+     "ni": "05437734000156",
+     "nome": "Ntt Brasil Comercio E Serviços De Tecnologia Ltda"
+    },
+    "fruto_adesao": false,
+    "orgao": "GOIAS TRIBUNAL DE JUSTICA DO ESTADO DE GOIAS",
+    "valor": 7906432.56,
+    "data_assinatura": "2026-10-09"
+   }
+  ],
+  "07891674000172-1-000105/2026-000001": [
+   {
+    "contrato": "07891674000172-2-000377/2026",
+    "fornecedor": {
+     "ni": "06745568000118",
+     "nome": "AUTHORITY COMERCIO IMPORTACAO E EXPORTACAO E SERVICOS DE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 37110.43,
+    "data_assinatura": "2026-11-11"
+   },
+   {
+    "contrato": "07891674000172-2-000380/2026",
+    "fornecedor": {
+     "ni": "06745568000118",
+     "nome": "AUTHORITY COMERCIO IMPORTACAO E EXPORTACAO E SERVICOS DE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 27300.06,
+    "data_assinatura": "2026-11-12"
+   },
+   {
+    "contrato": "07891674000172-2-000383/2026",
+    "fornecedor": {
+     "ni": "06745568000118",
+     "nome": "AUTHORITY COMERCIO IMPORTACAO E EXPORTACAO E SERVICOS DE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE LIMOEIRO DO NORTE",
+    "valor": 17196.76,
+    "data_assinatura": "2026-11-13"
+   }
+  ],
+  "00508903000188-1-002429/2025-000007": [
+   {
+    "contrato": "00508903000188-2-001685/2026",
+    "fornecedor": {
+     "ni": "05854663000197",
+     "nome": "ELETROQUIP COMERCIO E LICITACOES LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "JUSTICA FEDERAL DE PRIMEIRA INSTANCIA",
+    "valor": 2550.0,
+    "data_assinatura": "2026-11-25"
+   }
+  ],
+  "87564381000110-1-000008/2026-000001": [
+   {
+    "contrato": "87564381000110-2-000013/2026",
+    "fornecedor": {
+     "ni": "12388471000106",
+     "nome": "COPREL TELECOM LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE IBIRUBA",
+    "valor": 292644.0,
+    "data_assinatura": "2026-02-10"
+   }
+  ],
+  "42498600000171-1-006530/2025-000002": [
+   {
+    "contrato": "42498600000171-2-005717/2026",
+    "fornecedor": {
+     "ni": "02558157000162",
+     "nome": "telefonica brasil s/a."
+    },
+    "fruto_adesao": false,
+    "orgao": "ESTADO DO RIO DE JANEIRO",
+    "valor": 627025.5,
+    "data_assinatura": "2026-11-24"
+   }
+  ],
+  "87838330000139-1-000346/2026-000003": [
+   {
+    "contrato": "87838330000139-2-001570/2026",
+    "fornecedor": {
+     "ni": "27274178000187",
+     "nome": "TJ COMERCIO DE PRODUTOS EIRELI"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE FELIZ",
+    "valor": 6681.99,
+    "data_assinatura": "2026-11-24"
+   }
+  ],
+  "07963051000168-1-000044/2026-000001": [
+   {
+    "contrato": "07963051000168-2-000319/2026",
+    "fornecedor": {
+     "ni": "11143533000149",
+     "nome": "MABECOL MATERIAL DE CONSTRUCAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE MARANGUAPE",
+    "valor": 243395.46,
+    "data_assinatura": "2026-10-02"
+   },
+   {
+    "contrato": "07963051000168-2-000363/2026",
+    "fornecedor": {
+     "ni": "11143533000149",
+     "nome": "MABECOL MATERIAL DE CONSTRUCAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE MARANGUAPE",
+    "valor": 573397.0,
+    "data_assinatura": "2026-11-25"
+   }
   ]
  },
  "propostas_abertas": {
-  "ultimo_snapshot": "2026-12-11",
-  "iniciado_em": "2026-12-18",
-  "pagina": 421
+  "ultimo_snapshot": "2026-12-18",
+  "iniciado_em": "2026-12-18"
  },
  "pca": {
   "feitos": [],
@@ -12438,17 +12714,17 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 2217,
+  "pagina": 2278,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
-  "total_paginas": 9974,
-  "total_registros": 498660,
-  "progresso": 22.2
+  "total_paginas": 9980,
+  "total_registros": 498984,
+  "progresso": 22.8
  },
  "backfill_contratacoes": {
   "limite": "2025-12-18",
-  "progresso": 40.5,
+  "progresso": 41.4,
   "concluido": false,
-  "proximo": "2026-07-22"
+  "proximo": "2026-07-19"
  },
  "backfill_contratos": {
   "limite": "2026-11-18",
@@ -12463,7 +12739,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 15,
-  "proximo_cnpj": "02313673000127"
+  "proximo": 199,
+  "proximo_cnpj": "03983541000175"
  }
 }
