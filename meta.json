@@ -1,36 +1,42 @@
 {
  "app": "Radar TLS",
  "versao": "1.0.0",
- "gerado_em": "2026-12-18T21:24:12-03:00",
- "status": "ok",
- "fontes_com_falha": [],
+ "gerado_em": "2026-12-19T15:19:16-03:00",
+ "status": "parcial",
+ "fontes_com_falha": [
+  "contratacoes_atualizacao",
+  "atas_atualizacao",
+  "contratos_atualizacao",
+  "atas_varredura",
+  "backfill_contratacoes"
+ ],
  "fontes": {
   "contratacoes_atualizacao": {
-   "ultima_execucao": "2026-12-18T21:24:12-03:00",
-   "status": "parcial",
-   "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
+   "ultima_execucao": "2026-12-19T15:19:16-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratacoes/atualizacao?dataInicial=20261214&dataFinal=20261214&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=50 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
    "ultimo_sucesso": "2026-12-18T21:24:12-03:00",
-   "registros_vistos": 29455,
-   "novos": 55,
-   "atualizados": 83
+   "registros_vistos": 0,
+   "novos": 0,
+   "atualizados": 0
   },
   "atas_atualizacao": {
-   "ultima_execucao": "2026-12-18T21:24:12-03:00",
-   "status": "ok",
-   "erro": null,
+   "ultima_execucao": "2026-12-19T15:19:16-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/atas/atualizacao?dataInicial=20261217&dataFinal=20261217&pagina=1&tamanhoPagina=50 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
    "ultimo_sucesso": "2026-12-18T21:24:12-03:00",
-   "registros_vistos": 7502,
-   "novos": 1,
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0
   },
   "contratos_atualizacao": {
-   "ultima_execucao": "2026-12-18T21:24:12-03:00",
-   "status": "parcial",
-   "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
+   "ultima_execucao": "2026-12-19T15:19:16-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos/atualizacao?dataInicial=20261124&dataFinal=20261124&pagina=1&tamanhoPagina=50 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
    "ultimo_sucesso": "2026-12-18T21:24:12-03:00",
-   "registros_vistos": 37790,
-   "novos": 112,
-   "atualizados": 1
+   "registros_vistos": 0,
+   "novos": 0,
+   "atualizados": 0
   },
   "propostas_abertas": {
    "ultima_execucao": "2026-12-18T21:24:12-03:00",
@@ -53,54 +59,54 @@
    "atualizados": 29
   },
   "atas_varredura": {
-   "ultima_execucao": "2026-12-18T21:24:12-03:00",
-   "status": "parcial",
-   "erro": null,
+   "ultima_execucao": "2026-12-19T15:19:16-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/atas?dataInicial=20261104&dataFinal=20261104&pagina=2268&tamanhoPagina=50 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
    "progresso": 22.8,
    "ultimo_sucesso": "2026-12-18T21:24:12-03:00",
-   "registros_vistos": 3550,
-   "novos": 2,
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0
   },
   "backfill_contratacoes": {
-   "ultima_execucao": "2026-12-18T21:24:12-03:00",
-   "status": "parcial",
-   "erro": null,
+   "ultima_execucao": "2026-12-19T15:19:16-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratacoes/publicacao?dataInicial=20260719&dataFinal=20260719&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=50 (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'pncp.gov.br'. (_ssl.c:1011)\")))",
    "progresso": 41.4,
    "ultimo_sucesso": "2026-12-18T21:24:12-03:00",
-   "registros_vistos": 9716,
-   "novos": 26,
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0
   },
   "backfill_contratos": {
-   "ultima_execucao": "2026-12-18T21:24:12-03:00",
+   "ultima_execucao": "2026-12-19T15:19:16-03:00",
    "status": "ok",
    "erro": null,
    "progresso": 100.0,
-   "ultimo_sucesso": "2026-12-18T21:24:12-03:00",
+   "ultimo_sucesso": "2026-12-19T15:19:16-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "enriquecimento": {
-   "ultima_execucao": "2026-12-18T21:24:12-03:00",
+   "ultima_execucao": "2026-12-19T15:19:16-03:00",
    "status": "ok",
    "erro": null,
-   "enriquecidos": 198,
+   "enriquecidos": 0,
    "pendentes": 1,
-   "ultimo_sucesso": "2026-12-18T21:24:12-03:00",
+   "ultimo_sucesso": "2026-12-19T15:19:16-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "orgaos_relevantes": {
-   "ultima_execucao": "2026-12-18T21:24:12-03:00",
+   "ultima_execucao": "2026-12-19T15:19:16-03:00",
    "status": "parcial",
-   "erro": "184 de 1380 órgãos nesta execução; continua do próximo",
-   "orgaos": 184,
-   "ultimo_sucesso": "2026-12-18T21:24:12-03:00",
-   "registros_vistos": 1129,
-   "novos": 7,
+   "erro": "79 de 1380 órgãos nesta execução; continua do próximo; 79 com erro no PNCP (refeitos na próxima volta)",
+   "orgaos": 79,
+   "ultimo_sucesso": "2026-12-19T15:19:16-03:00",
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0,
    "paralelo": 6
   }
@@ -108,13 +114,13 @@
  "carga_historica": {
   "contratacoes": {
    "proximo": "2026-07-19",
-   "limite": "2025-12-18",
+   "limite": "2025-12-19",
    "progresso": 41.4,
    "concluido": false
   },
   "contratos": {
    "proximo": "2026-10-29",
-   "limite": "2026-11-18",
+   "limite": "2026-11-19",
    "progresso": 100.0,
    "concluido": true
   },
@@ -135,19 +141,14 @@
   "atas": 701
  },
  "cliente_http": {
-  "requests": 2573,
-  "retries": 110,
-  "failures": 1,
-  "no_content": 74,
-  "limitadas_429": 110,
-  "by_status": {
-   "200": 2388,
-   "204": 74,
-   "404": 1,
-   "429": 110
-  }
+  "requests": 510,
+  "retries": 425,
+  "failures": 85,
+  "no_content": 0,
+  "limitadas_429": 0,
+  "by_status": {}
  },
- "duracao_s": 8726.5,
+ "duracao_s": 1555.5,
  "classificador": {
   "base_ofertas": "privada",
   "versao_ofertas": "2026-11-09e",
