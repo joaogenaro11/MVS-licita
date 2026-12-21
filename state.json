@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-12-15"
+  "ate": "2026-12-16"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-18"
+  "ate": "2026-12-20"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-25"
+  "ate": "2026-11-29"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -3101,6 +3101,39 @@
     "orgao": "MUNICIPIO DE TUBARAO",
     "valor": 1860.0,
     "data_assinatura": "2026-11-24"
+   },
+   {
+    "contrato": "83102293000145-2-002949/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE CAMBORIU",
+    "valor": 720.0,
+    "data_assinatura": "2026-11-26"
+   },
+   {
+    "contrato": "83102434000120-2-000895/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE PRESIDENTE GETULIO",
+    "valor": 1250.0,
+    "data_assinatura": "2026-11-27"
+   },
+   {
+    "contrato": "83102434000120-2-000896/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE PRESIDENTE GETULIO",
+    "valor": 1250.0,
+    "data_assinatura": "2026-11-27"
    }
   ],
   "08761140000194-1-000251/2024-000001": [
@@ -12132,6 +12165,17 @@
     "orgao": "JUSTICA FEDERAL DE PRIMEIRA INSTANCIA",
     "valor": 2438982.05,
     "data_assinatura": "2026-11-16"
+   },
+   {
+    "contrato": "00508903000188-2-001694/2026",
+    "fornecedor": {
+     "ni": "19877285000252",
+     "nome": "LANLINK SOLUCOES E COMERCIALIZACAO EM INFORMATICA S/A"
+    },
+    "fruto_adesao": false,
+    "orgao": "JUSTICA FEDERAL DE PRIMEIRA INSTANCIA",
+    "valor": 446998.08,
+    "data_assinatura": "2026-11-23"
    }
   ],
   "03930106000182-1-000256/2025-000002": [
@@ -12702,6 +12746,160 @@
     "valor": 573397.0,
     "data_assinatura": "2026-11-25"
    }
+  ],
+  "12075748000132-1-000143/2024-000052": [
+   {
+    "contrato": "83102343000194-2-004340/2026",
+    "fornecedor": {
+     "ni": "31851052000103",
+     "nome": "EDER BASTOS & CIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE BRUSQUE",
+    "valor": 1560.24,
+    "data_assinatura": "2026-11-26"
+   }
+  ],
+  "13698758000197-1-000020/2026-000001": [
+   {
+    "contrato": "13698758000197-2-000050/2026",
+    "fornecedor": {
+     "ni": "40967213000101",
+     "nome": "DELSON DE JESUS SANTOS"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE UAUA",
+    "valor": 78720.0,
+    "data_assinatura": "2026-09-15"
+   }
+  ],
+  "12075748000132-1-000029/2026-000017": [
+   {
+    "contrato": "83102343000194-2-004356/2026",
+    "fornecedor": {
+     "ni": "29846708000140",
+     "nome": "7DATA EQUIPAMENTOS  LTDA EIRELI"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE BRUSQUE",
+    "valor": 113.72,
+    "data_assinatura": "2026-11-26"
+   }
+  ],
+  "07963051000168-1-000091/2026-000001": [
+   {
+    "contrato": "07963051000168-2-000367/2026",
+    "fornecedor": {
+     "ni": "19603291000130",
+     "nome": "POTENCIAL DISTRIBUIDORA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE MARANGUAPE",
+    "valor": 20388.6,
+    "data_assinatura": "2026-11-25"
+   }
+  ],
+  "00509026000160-1-000049/2025-000001": [
+   {
+    "contrato": "00509026000160-2-000043/2026",
+    "fornecedor": {
+     "ni": "57142978000105",
+     "nome": "BRASOFTWARE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUTUA DE ASSISTENCIA DOS PROFISSIO DA ENG ARQ AGRONOMIA",
+    "valor": 1003250.31,
+    "data_assinatura": "2026-11-26"
+   }
+  ],
+  "01409580000138-1-001189/2026-000001": [
+   {
+    "contrato": "02292266000180-2-000278/2026",
+    "fornecedor": {
+     "ni": "09053350000190",
+     "nome": "Niva Tecnologia Da Informação Ltda-me"
+    },
+    "fruto_adesao": false,
+    "orgao": "GOIAS TRIBUNAL DE JUSTICA DO ESTADO DE GOIAS",
+    "valor": 17565000.0,
+    "data_assinatura": "2026-10-02"
+   }
+  ],
+  "07421906000129-1-000063/2025-000002": [
+   {
+    "contrato": "07421906000129-2-000084/2025",
+    "fornecedor": {
+     "ni": "03535902000110",
+     "nome": "DECISION SERVICOS DE TECNOLOGIA DA INFORMACAO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "CONSELHO NACIONAL DE JUSTICA",
+    "valor": 36600.0,
+    "data_assinatura": "2025-10-22"
+   }
+  ],
+  "75101873000190-1-000187/2026-000036": [
+   {
+    "contrato": "75101873000190-2-001679/2026",
+    "fornecedor": {
+     "ni": "09614581000126",
+     "nome": "VOLTCOM DO BRASIL LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE TECNOLOGICA FEDERAL DO PARANA",
+    "valor": 3830.0,
+    "data_assinatura": "2026-10-26"
+   }
+  ],
+  "03277610000125-1-000465/2026-000002": [
+   {
+    "contrato": "03277610000125-2-002292/2026",
+    "fornecedor": {
+     "ni": "29511026000186",
+     "nome": "IBEX COMERCIAL DE ALIMENTOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA DEFESA",
+    "valor": 14000.0,
+    "data_assinatura": "2026-11-05"
+   }
+  ],
+  "45141132000171-1-000036/2026-000001": [
+   {
+    "contrato": "45141132000171-2-001216/2026",
+    "fornecedor": {
+     "ni": "12530113000188",
+     "nome": "Solare Industria e Comercio de Equipamentos Eletri"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE JOSE BONIFACIO",
+    "valor": 3550.0,
+    "data_assinatura": "2026-08-18"
+   }
+  ],
+  "77071579000108-1-000162/2023-000006": [
+   {
+    "contrato": "01409580000138-2-002301/2026",
+    "fornecedor": {
+     "ni": "81243735000148",
+     "nome": "POSITIVO TECNOLOGIA S A"
+    },
+    "fruto_adesao": true,
+    "orgao": "ESTADO DE GOIAS",
+    "valor": 9525750.0,
+    "data_assinatura": "2026-11-27"
+   },
+   {
+    "contrato": "01409580000138-2-002303/2026",
+    "fornecedor": {
+     "ni": "81243735001977",
+     "nome": "POSITIVO TECNOLOGIA S A"
+    },
+    "fruto_adesao": true,
+    "orgao": "ESTADO DE GOIAS",
+    "valor": 50702000.0,
+    "data_assinatura": "2026-11-27"
+   }
   ]
  },
  "propostas_abertas": {
@@ -12714,17 +12912,17 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 2278,
+  "pagina": 2363,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
-  "total_paginas": 9980,
-  "total_registros": 498984,
-  "progresso": 22.8
+  "total_paginas": 9982,
+  "total_registros": 499061,
+  "progresso": 23.7
  },
  "backfill_contratacoes": {
   "limite": "2025-12-20",
-  "progresso": 41.4,
+  "progresso": 43.3,
   "concluido": false,
-  "proximo": "2026-07-19"
+  "proximo": "2026-07-14"
  },
  "backfill_contratos": {
   "limite": "2026-11-20",
@@ -12739,7 +12937,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 376,
-  "proximo_cnpj": "10918674000123"
+  "proximo": 556,
+  "proximo_cnpj": "00394601000126"
  }
 }
