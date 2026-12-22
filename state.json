@@ -1,12 +1,12 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-12-16"
+  "ate": "2026-12-17"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-20"
+  "ate": "2026-12-21"
  },
  "contratos_atualizacao": {
-  "ate": "2026-11-29"
+  "ate": "2026-12-01"
  },
  "ata_links_pendentes": {
   "01763614000198-1-000044/2026-000001": [
@@ -1870,6 +1870,17 @@
     "orgao": "FUNDO MUN. DE ASSISTENCIA SOCIAL DE JARAGUA DO SUL-FMAS",
     "valor": 8499.0,
     "data_assinatura": "2026-11-05"
+   },
+   {
+    "contrato": "83551549000100-2-000173/2026",
+    "fornecedor": {
+     "ni": "19554960000121",
+     "nome": "FULLTECH EQUIPAMENTOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "BALNEARIO CAMBORIU CAMARA DE VEREADORES",
+    "valor": 370110.0,
+    "data_assinatura": "2026-11-30"
    }
   ],
   "92969856000198-1-000058/2026-000001": [
@@ -3134,6 +3145,50 @@
     "orgao": "MUNICIPIO DE PRESIDENTE GETULIO",
     "valor": 1250.0,
     "data_assinatura": "2026-11-27"
+   },
+   {
+    "contrato": "83102434000120-2-000901/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE PRESIDENTE GETULIO",
+    "valor": 1250.0,
+    "data_assinatura": "2026-11-30"
+   },
+   {
+    "contrato": "02482295000105-2-000941/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "SECRETARIA MUNICIPAL DE EDUCACAO DE ITAPOA - SC",
+    "valor": 7500.0,
+    "data_assinatura": "2026-12-02"
+   },
+   {
+    "contrato": "09069217000122-2-000057/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "CONSORCIO PUBLICO INTERFEDERATIVO DE SAUDE E MULTIFINALITARIO DO ALTO VALE DO ITAJAI (CISAMAVI)",
+    "valor": 3750.0,
+    "data_assinatura": "2026-12-02"
+   },
+   {
+    "contrato": "11786437000119-2-000019/2026",
+    "fornecedor": {
+     "ni": "21748841000151",
+     "nome": "TECNETWORKING SERVICOS E SOLUCOES EM TI LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL DE CRICIUMA",
+    "valor": 1250.0,
+    "data_assinatura": "2026-12-01"
    }
   ],
   "08761140000194-1-000251/2024-000001": [
@@ -3403,6 +3458,28 @@
     "orgao": "MUNICIPIO DE BELO HORIZONTE",
     "valor": 944.88,
     "data_assinatura": "2026-11-09"
+   },
+   {
+    "contrato": "18715383000140-2-003421/2026",
+    "fornecedor": {
+     "ni": "57142978000105",
+     "nome": "BRASOFTWARE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE BELO HORIZONTE",
+    "valor": 1121.16,
+    "data_assinatura": "2026-11-26"
+   },
+   {
+    "contrato": "18239038000187-2-000070/2026",
+    "fornecedor": {
+     "ni": "57142978000105",
+     "nome": "BRASOFTWARE INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "EMPRESA DE INFORMATICA E INFORMACAO DO MUN.BHTE S/",
+    "valor": 20739.24,
+    "data_assinatura": "2026-10-27"
    }
   ],
   "46384111000140-1-000204/2026-000002": [
@@ -11902,6 +11979,17 @@
     "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DE SAO PAULO",
     "valor": 1710.0,
     "data_assinatura": "2026-10-01"
+   },
+   {
+    "contrato": "10882594000165-2-002272/2026",
+    "fornecedor": {
+     "ni": "27975551000399",
+     "nome": "VANGUARDA INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DE SAO PAULO",
+    "valor": 3420.0,
+    "data_assinatura": "2026-09-23"
    }
   ],
   "46068425000133-1-002448/2025-000001": [
@@ -12215,6 +12303,17 @@
     "orgao": "ESTADO DO MARANHAO - TRIBUNAL DE JUSTICA DO MARANHAO",
     "valor": 4088465.17,
     "data_assinatura": "2025-10-01"
+   },
+   {
+    "contrato": "10820882000195-2-000196/2026",
+    "fornecedor": {
+     "ni": "05202938000108",
+     "nome": "HC COMUNICACAO DE DADOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DO AMAPA",
+    "valor": 8913711.25,
+    "data_assinatura": "2026-11-13"
    }
   ],
   "10784782000150-1-000532/2024-000003": [
@@ -12254,6 +12353,17 @@
     "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
     "valor": 218800.0,
     "data_assinatura": "2026-11-18"
+   },
+   {
+    "contrato": "00394494000136-2-002510/2026",
+    "fornecedor": {
+     "ni": "81243735001977",
+     "nome": "POSITIVO TECNOLOGIA S.A."
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
+    "valor": 437600.0,
+    "data_assinatura": "2026-11-25"
    }
   ],
   "07421906000129-1-000063/2025-000001": [
@@ -12900,6 +13010,132 @@
     "valor": 50702000.0,
     "data_assinatura": "2026-11-27"
    }
+  ],
+  "10767239000145-1-000028/2026-000001": [
+   {
+    "contrato": "10767239000145-2-000235/2026",
+    "fornecedor": {
+     "ni": "04427309000113",
+     "nome": "ALERTA SERVICOS LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "INSTITUTO FEDERAL DE EDUCACAO, CIENCIA E TECNOLOGIA DE PERNAMBUCO",
+    "valor": 6640867.56,
+    "data_assinatura": "2026-09-16"
+   }
+  ],
+  "48031918000124-1-001316/2026-000002": [
+   {
+    "contrato": "48031918000124-2-007434/2026",
+    "fornecedor": {
+     "ni": "41068637000105",
+     "nome": "MARCOS ROBERTO CAPUCCI AR CONDICIONADO"
+    },
+    "fruto_adesao": false,
+    "orgao": "UNIVERSIDADE ESTADUAL PAULISTA JULIO DE MESQUITA FILHO",
+    "valor": 7695.0,
+    "data_assinatura": "2026-11-12"
+   }
+  ],
+  "00394452000103-1-011479/2025-000002": [
+   {
+    "contrato": "00394452000103-2-002989/2026",
+    "fornecedor": {
+     "ni": "41569982000114",
+     "nome": "CAMALEAO ENGENHARIA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "COMANDO DO EXERCITO",
+    "valor": 74640.0,
+    "data_assinatura": "2026-05-05"
+   }
+  ],
+  "00394494000136-1-000586/2026-000001": [
+   {
+    "contrato": "00394494000136-2-002096/2026",
+    "fornecedor": {
+     "ni": "03263975000524",
+     "nome": "SYSTECH SISTEMAS E TECNOLOGIA EM INFORMATICA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
+    "valor": 372400.0,
+    "data_assinatura": "2026-10-02"
+   }
+  ],
+  "21154554000113-1-000430/2025-000001": [
+   {
+    "contrato": "21154554000113-2-000598/2026",
+    "fornecedor": {
+     "ni": "07275920000161",
+     "nome": "LENOVO TECNOLOGIA (BRASIL) LIMITADA"
+    },
+    "fruto_adesao": false,
+    "orgao": "TRIBUNAL DE JUSTICA DO ESTADO DE MINAS GERAIS",
+    "valor": 66085140.0,
+    "data_assinatura": "2026-08-25"
+   }
+  ],
+  "08829974000194-1-000066/2025-000007": [
+   {
+    "contrato": "08829974000194-2-000143/2026",
+    "fornecedor": {
+     "ni": "08240649000191",
+     "nome": "C&B PRODUCOES, MARKETING, COMERCIO, SERVICOS E INCORPORADORA LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "INSTITUTO CHICO MENDES DE CONSERVACAO DA BIODIVERSIDADE",
+    "valor": 93451.61,
+    "data_assinatura": "2026-07-24"
+   }
+  ],
+  "03277610000125-1-000465/2026-000003": [
+   {
+    "contrato": "03277610000125-2-002313/2026",
+    "fornecedor": {
+     "ni": "63567155000124",
+     "nome": "NEXMED DISTRIBUIDORA HOSPITALAR LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MINISTERIO DA DEFESA",
+    "valor": 5929.0,
+    "data_assinatura": "2026-11-05"
+   }
+  ],
+  "05648738000183-1-000117/2025-000001": [
+   {
+    "contrato": "05648738000183-2-000056/2026",
+    "fornecedor": {
+     "ni": "23184664000153",
+     "nome": "ALMEIDA SUPERMERCADO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE VARGEM GRANDE",
+    "valor": 42241.49,
+    "data_assinatura": "2026-11-05"
+   },
+   {
+    "contrato": "05648738000183-2-000058/2026",
+    "fornecedor": {
+     "ni": "23184664000153",
+     "nome": "ALMEIDA SUPERMERCADO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE VARGEM GRANDE",
+    "valor": 25674.55,
+    "data_assinatura": "2026-10-15"
+   },
+   {
+    "contrato": "05648738000183-2-000059/2026",
+    "fornecedor": {
+     "ni": "23184664000153",
+     "nome": "ALMEIDA SUPERMERCADO LTDA"
+    },
+    "fruto_adesao": false,
+    "orgao": "MUNICIPIO DE VARGEM GRANDE",
+    "valor": 91864.05,
+    "data_assinatura": "2026-10-15"
+   }
   ]
  },
  "propostas_abertas": {
@@ -12912,20 +13148,20 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 2363,
+  "pagina": 2414,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
-  "total_paginas": 9982,
-  "total_registros": 499061,
-  "progresso": 23.7
+  "total_paginas": 9985,
+  "total_registros": 499213,
+  "progresso": 24.2
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-20",
-  "progresso": 43.3,
+  "limite": "2025-12-21",
+  "progresso": 44.9,
   "concluido": false,
-  "proximo": "2026-07-14"
+  "proximo": "2026-07-09"
  },
  "backfill_contratos": {
-  "limite": "2026-11-20",
+  "limite": "2026-11-21",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -12937,7 +13173,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 556,
-  "proximo_cnpj": "00394601000126"
+  "proximo": 743,
+  "proximo_cnpj": "50176288000128"
  }
 }
