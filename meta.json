@@ -1,34 +1,41 @@
 {
  "app": "Radar TLS",
  "versao": "1.0.0",
- "gerado_em": "2026-12-21T23:39:17-03:00",
- "status": "ok",
- "fontes_com_falha": [],
+ "gerado_em": "2026-12-22T17:22:29-03:00",
+ "status": "parcial",
+ "fontes_com_falha": [
+  "contratacoes_atualizacao",
+  "atas_atualizacao",
+  "contratos_atualizacao",
+  "pca",
+  "atas_varredura",
+  "backfill_contratacoes"
+ ],
  "fontes": {
   "contratacoes_atualizacao": {
-   "ultima_execucao": "2026-12-21T23:39:17-03:00",
-   "status": "parcial",
-   "erro": "fatia de tempo da fonte esgotada; continua na próxima execução",
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTP 503 (HTTP 503)",
    "ultimo_sucesso": "2026-12-21T23:39:17-03:00",
-   "registros_vistos": 29112,
-   "novos": 25,
-   "atualizados": 35
+   "registros_vistos": 27963,
+   "novos": 31,
+   "atualizados": 69
   },
   "atas_atualizacao": {
-   "ultima_execucao": "2026-12-21T23:39:17-03:00",
-   "status": "ok",
-   "erro": null,
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTP 503 (HTTP 503)",
    "ultimo_sucesso": "2026-12-21T23:39:17-03:00",
-   "registros_vistos": 3618,
+   "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "contratos_atualizacao": {
-   "ultima_execucao": "2026-12-21T23:39:17-03:00",
-   "status": "parcial",
-   "erro": "fatia de tempo da fonte esgotada; continua na próxima execução",
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTP 503 (HTTP 503)",
    "ultimo_sucesso": "2026-12-21T23:39:17-03:00",
-   "registros_vistos": 22631,
+   "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
@@ -44,62 +51,62 @@
    "pagina_atual": 478
   },
   "pca": {
-   "ultima_execucao": "2026-12-15T12:23:32-03:00",
-   "status": "ok",
-   "erro": null,
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
+   "status": "falha",
+   "erro": "classificação 158/2026: falha após 6 tentativas: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')); classificação 158/2027: falha após 6 tentativas: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')); classificação 7010/2026: falha após 6 tentativas: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')); classificação 7010/2027: falha após 6 tentativas: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')); classificação 7021/2026: f",
    "ultimo_sucesso": "2026-12-15T12:23:32-03:00",
-   "registros_vistos": 2191,
-   "novos": 1,
-   "atualizados": 29
+   "registros_vistos": 0,
+   "novos": 0,
+   "atualizados": 0
   },
   "atas_varredura": {
-   "ultima_execucao": "2026-12-21T23:39:17-03:00",
-   "status": "parcial",
-   "erro": null,
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "progresso": 24.6,
    "ultimo_sucesso": "2026-12-21T23:39:17-03:00",
-   "registros_vistos": 2450,
-   "novos": 7,
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0
   },
   "backfill_contratacoes": {
-   "ultima_execucao": "2026-12-21T23:39:17-03:00",
-   "status": "parcial",
-   "erro": null,
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
    "progresso": 46.0,
    "ultimo_sucesso": "2026-12-21T23:39:17-03:00",
-   "registros_vistos": 12375,
-   "novos": 43,
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0
   },
   "backfill_contratos": {
-   "ultima_execucao": "2026-12-21T23:39:17-03:00",
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
    "status": "ok",
    "erro": null,
    "progresso": 100.0,
-   "ultimo_sucesso": "2026-12-21T23:39:17-03:00",
+   "ultimo_sucesso": "2026-12-22T17:22:29-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "enriquecimento": {
-   "ultima_execucao": "2026-12-21T23:39:17-03:00",
-   "status": "ok",
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
+   "status": "parcial",
    "erro": null,
-   "enriquecidos": 99,
-   "pendentes": 1,
-   "ultimo_sucesso": "2026-12-21T23:39:17-03:00",
+   "enriquecidos": 0,
+   "pendentes": 85,
+   "ultimo_sucesso": "2026-12-22T17:22:29-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "orgaos_relevantes": {
-   "ultima_execucao": "2026-12-21T23:39:17-03:00",
+   "ultima_execucao": "2026-12-22T17:22:29-03:00",
    "status": "parcial",
-   "erro": "198 de 1380 órgãos nesta execução; continua do próximo",
-   "orgaos": 198,
-   "ultimo_sucesso": "2026-12-21T23:39:17-03:00",
-   "registros_vistos": 558,
+   "erro": "31 de 1380 órgãos nesta execução; continua do próximo; 31 com erro no PNCP (refeitos na próxima volta)",
+   "orgaos": 31,
+   "ultimo_sucesso": "2026-12-22T17:22:29-03:00",
+   "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0,
    "paralelo": 6
@@ -108,13 +115,13 @@
  "carga_historica": {
   "contratacoes": {
    "proximo": "2026-07-05",
-   "limite": "2025-12-21",
+   "limite": "2025-12-22",
    "progresso": 46.0,
    "concluido": false
   },
   "contratos": {
    "proximo": "2026-10-29",
-   "limite": "2026-11-21",
+   "limite": "2026-11-22",
    "progresso": 100.0,
    "concluido": true
   },
@@ -128,27 +135,26 @@
   }
  },
  "totais_base": {
-  "itens": 12985,
-  "contratacoes": 3235,
+  "itens": 13016,
+  "contratacoes": 3266,
   "pca": 8746,
   "contratos": 1004,
   "atas": 734
  },
  "cliente_http": {
-  "requests": 1948,
-  "retries": 107,
-  "failures": 1,
-  "no_content": 143,
-  "limitadas_429": 94,
+  "requests": 1226,
+  "retries": 544,
+  "failures": 100,
+  "no_content": 7,
+  "limitadas_429": 44,
   "by_status": {
-   "200": 1697,
-   "204": 143,
-   "404": 1,
-   "429": 94,
-   "500": 2
+   "200": 575,
+   "204": 7,
+   "429": 44,
+   "503": 204
   }
  },
- "duracao_s": 8592.6,
+ "duracao_s": 9115.6,
  "classificador": {
   "base_ofertas": "privada",
   "versao_ofertas": "2026-11-09e",

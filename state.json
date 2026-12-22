@@ -1,6 +1,6 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-12-18"
+  "ate": "2026-12-20"
  },
  "atas_atualizacao": {
   "ate": "2026-12-21"
@@ -13155,13 +13155,13 @@
   "progresso": 24.6
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-21",
+  "limite": "2025-12-22",
   "progresso": 46.0,
   "concluido": false,
   "proximo": "2026-07-05"
  },
  "backfill_contratos": {
-  "limite": "2026-11-21",
+  "limite": "2026-11-22",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -13173,7 +13173,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 942,
-  "proximo_cnpj": "07954498000170"
+  "proximo": 974,
+  "proximo_cnpj": "40738999000195"
  }
 }
