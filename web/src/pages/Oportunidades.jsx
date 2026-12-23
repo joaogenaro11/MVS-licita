@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Atalhos, Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, SEARCH_PLACEHOLDER, Select, Selos, SocBadge, Star, TIPO, ValorMinimo, BotaoExcel } from '../components/ui.jsx'
 import { daysUntil, fmtDate, money, relDays, UFS } from '../lib/format.js'
 import { exportarOportunidades } from '../lib/exportar.js'
-import { ATESTADO_OPTS, buscaSalvavel, buscaTemSoc, bySearchThen, contagemAtalhos, filterItems, FOCO_OPTS, territorioOpts, matchesPriority, portfolioCounts, SORTS, uniqueSorted, valorCard } from '../lib/filters.js'
+import { ATESTADO_OPTS, buscaSalvavel, buscaTemSoc, FILTROS_ATALHO, filtrosAtivos, bySearchThen, contagemAtalhos, filterItems, FOCO_OPTS, territorioOpts, matchesPriority, portfolioCounts, SORTS, uniqueSorted, valorCard } from '../lib/filters.js'
 
 export const EMPTY_FILTERS = {
   q: '', portfolio: 'tudo', orgao: '', uf: '', municipio: '', modalidade: '', estagio: '', oferta: '', selo: '', vmin: '', vmax: '',
@@ -32,7 +32,10 @@ export default function Oportunidades({ data, filters, setFilters, sort = 'score
   }, [items, filters, ctx, sort])
 
   const set = (k) => (v) => { setFilters({ ...filters, [k]: v }); setLimit(PAGE) }
-  const active = Object.entries(filters).filter(([k, v]) => v !== '' && v !== false && !(k === 'portfolio' && v === 'tudo')).length
+  // "Mais filtros (N)" não conta os atalhos (SOC, prioritários, favoritos): eles têm botão próprio
+  const active = filtrosAtivos(filters, EMPTY_FILTERS, FILTROS_ATALHO)
+  const total = filtrosAtivos(filters, EMPTY_FILTERS)
+  const outros = filtrosAtivos(filters, EMPTY_FILTERS, [...FILTROS_ATALHO, 'portfolio'])
 
   return (
     <div className="flex flex-col gap-4">
@@ -92,7 +95,7 @@ export default function Oportunidades({ data, filters, setFilters, sort = 'score
       <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
         <div className="text-ink-2">
           <strong className="num">{result.length.toLocaleString('pt-BR')}</strong> resultado(s) na base coletada pelo Radar
-          {active ? <button className="ml-3 text-brand hover:underline" onClick={() => setFilters({ ...EMPTY_FILTERS, portfolio: filters.portfolio })}>limpar filtros</button> : null}
+          {total ? <button className="ml-3 text-brand hover:underline" onClick={() => setFilters({ ...EMPTY_FILTERS, portfolio: filters.portfolio })}>limpar filtros</button> : null}
         </div>
         <span className="flex flex-wrap items-center gap-3">
         <BotaoExcel n={result.length} onClick={() => exportarOportunidades(result, { estagios: data.meta.lookups?.estagios, familias: ctx.familias })} />
@@ -108,7 +111,7 @@ export default function Oportunidades({ data, filters, setFilters, sort = 'score
       {result.length === 0 ? (
         <Empty>
           {filters.soc ? 'Nenhum registro SOC com esses filtros na base coletada.' : 'Nenhuma oportunidade com esses filtros na base coletada.'}
-          {filters.soc && active > 1 ? (
+          {filters.soc && outros > 0 ? (
             <button className="ml-3 text-brand hover:underline" onClick={() => setFilters({ ...EMPTY_FILTERS, portfolio: filters.portfolio, soc: true })}>limpar outros filtros</button>
           ) : null}
         </Empty>

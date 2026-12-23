@@ -64,7 +64,7 @@ FORTES: list[tuple[str, re.Pattern]] = [(r, _rx(p)) for r, p in [
     ("Orquestração e resposta de segurança (SOAR)", r"security\s+orchestration\w*|orquestracao[\s,]+automacao\s+e\s+resposta"),
     ("Detecção e resposta a incidentes", r"deteccao\s+e\s+resposta\s+(?:a|de|aos|as)\s+(?:incidentes?|ameacas?)"),
     ("Resposta a incidentes de segurança",
-     r"resposta\s+(?:a|de|aos)\s+incidentes?\s+(?:de\s+)?(?:seguranca|ciberneticos?|ciberneticas?)"),
+     r"resposta\s+(?:a|de|aos)\s+incidentes?\s+(?:de\s+)?(?:seguranca(?!\s+publica)|ciberneticos?|ciberneticas?)"),
     ("ETIR", r"etirs?"),
     ("CSIRT", r"csirts?"),
     ("Inteligência de ameaças", r"(?:cyber\s+)?threat\s+intelligence|inteligencia\s+(?:de|em|contra|sobre)\s+ameacas?\s+ciberneticas?"),
@@ -80,13 +80,13 @@ _QUALIFICA_INCIDENTE = re.compile(
 )
 _QUALIFICA_AMEACA = re.compile(
     r"ciber|cyber|seguranca\s+(?:da\s+informacao|digital|logica|de\s+(?:ti|tic|redes?|dados))|"
-    r"incidentes?\s+de\s+seguranca|seguranca\s+(?:corporativa|computacional)|"
+    r"incidentes?\s+de\s+seguranca(?!\s+publica)|seguranca\s+(?:corporativa|computacional)|"
     r"\bsoc\b|siem|malware|ransomware|phishing|intrusao|invasao|vulnerabilidade|endpoint|firewall|\bedr\b|\bxdr\b|"
     r"ataques?\s+(?:hacker|digitai|a\s+(?:redes?|sistemas?))|\bhackers?\b"
 )
 CONDICIONAIS: list[tuple[str, re.Pattern, re.Pattern]] = [
     ("Resposta a incidentes de segurança",
-     _rx(r"tratamento\s+e\s+resposta\s+(?:a|de|aos)\s+incidentes?"), _QUALIFICA_INCIDENTE),
+     _rx(r"tratamento\s+e\s+resposta\s+(?:a|de|aos)\s+incidentes?(?!\s+de\s+seguranca\s+publica)"), _QUALIFICA_INCIDENTE),
     ("Inteligência de ameaças",
      _rx(r"inteligencia\s+(?:de|em|contra|sobre)\s+ameacas?"), _QUALIFICA_AMEACA),
 ]
@@ -126,7 +126,7 @@ SIGLAS_SO_MAIUSCULAS = {"MDR", "SOAR", "MSS"}
 _MONITORA = re.compile(r"monitoramento|monitoracao|monitorar|acompanhamento\s+continuo")
 _SEG_DIGITAL = re.compile(
     r"seguranca\s+(?:da\s+informacao|cibernetica|digital|de\s+redes?|logica|de\s+ti\b|de\s+tic\b|corporativa)|"
-    r"ciberseguranca|ciberneti\w+|incidentes?\s+de\s+seguranca|eventos?\s+de\s+seguranca|ameacas?"
+    r"ciberseguranca|ciberneti\w+|incidentes?\s+de\s+seguranca(?!\s+publica)|eventos?\s+de\s+seguranca|ameacas?"
 )
 _REGIME = re.compile(
     r"24\s*x\s*7(?:\s*x\s*365)?|24\s*/\s*7|7\s*x\s*24|24\s*h(?:oras?)?\b|ininterrupt\w*|vinte\s+e\s+quatro\s+horas|"

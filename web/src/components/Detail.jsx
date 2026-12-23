@@ -32,6 +32,8 @@ export default function Detail({ r, meta, ctx, onClose }) {
   const prio = matchesPriority(r, ctx.priorityOrgs)
   const soc = socMotivo(r)
   const soSoc = c.so_soc === true
+  // termos de oferta TLS + termos de SOC (o trecho do "Por que é SOC" já usa os de SOC; aqui vale para o objeto, a informação complementar e os itens)
+  const destaque = soc ? [...(c.termos || []), ...socTermosDestaque(soc.termos)] : c.termos
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-black/40" onClick={onClose} role="dialog" aria-modal="true">
@@ -55,9 +57,9 @@ export default function Detail({ r, meta, ctx, onClose }) {
         </header>
 
         <div className="px-5 py-4">
-          <p className="whitespace-pre-line text-[15px] leading-relaxed">{r.objeto ? <Highlight text={r.objeto} terms={c.termos} /> : 'Objeto não informado'}</p>
+          <p className="whitespace-pre-line text-[15px] leading-relaxed">{r.objeto ? <Highlight text={r.objeto} terms={destaque} /> : 'Objeto não informado'}</p>
           {r.info_complementar && r.info_complementar !== r.objeto ? (
-            <p className="mt-2 whitespace-pre-line text-[13px] text-ink-2"><span className="text-muted">Informação complementar: </span><Highlight text={r.info_complementar} terms={c.termos} /></p>
+            <p className="mt-2 whitespace-pre-line text-[13px] text-ink-2"><span className="text-muted">Informação complementar: </span><Highlight text={r.info_complementar} terms={destaque} /></p>
           ) : null}
           <div className="mt-4">
             <PortalLinks links={r.links} />
@@ -113,12 +115,14 @@ export default function Detail({ r, meta, ctx, onClose }) {
               <li className="text-[11px] text-muted">Nota comercial interna (configuração da equipe).</li>
             </ul>
           ) : null}
+          {soSoc ? null : (
           <p className="mt-3 text-[11px] text-muted">
             Nota 0–100 = aderência técnica (portfólio, suporte, fabricante, evidências) + urgência comercial (valor e
             estágio), esta reduzida quando a aderência técnica é baixa. Faixas: 80+ alta prioridade · 60+ analisar ·
             40+ potencial indireto. Analisados: objeto, informação complementar{r.itens?.length ? ' e itens' : ''} publicados
             no PNCP (PDFs não são lidos). Validação humana necessária.
           </p>
+          )}
         </Section>
 
         {soc ? <PorQueSoc r={r} soc={soc} soSoc={soSoc} /> : null}
@@ -133,7 +137,7 @@ export default function Detail({ r, meta, ctx, onClose }) {
                 <tbody>
                   {r.itens.map((i) => (
                     <tr key={i.numero} className="border-t border-line align-top">
-                      <td className="py-1 pr-2 num">{i.numero}</td><td className="pr-2"><Highlight text={i.descricao} terms={c.termos} /></td>
+                      <td className="py-1 pr-2 num">{i.numero}</td><td className="pr-2"><Highlight text={i.descricao} terms={destaque} /></td>
                       <td className="num pr-2 text-right">{i.quantidade ?? '—'} {i.unidade || ''}</td>
                       <td className="num text-right">{i.sigiloso ? 'sigiloso' : money(i.valor_total) || '—'}</td>
                     </tr>

@@ -236,7 +236,7 @@ test('SOC: o filtro entra nas buscas salvas (com ou sem palavra-chave)', () => {
 })
 
 // ---- tela do filtro SOC: selo, contadores dos atalhos, busca salva, destaque e fonte ----
-import { buscaTemSoc, contagemAtalhos, socBadgeKind, socFontes, socTermosDestaque } from './filters.js'
+import { buscaTemSoc, contagemAtalhos, FILTROS_ATALHO, filtrosAtivos, socBadgeKind, socFontes, socTermosDestaque } from './filters.js'
 import { highlightParts } from './highlight.js'
 
 test('SOC: selo do card — cheio com oferta TLS, tracejado só-SOC, nenhum sem SOC', () => {
@@ -281,4 +281,21 @@ test('SOC: fonte do termo — objeto, itens (quantos) e informação complementa
   assert.deepEqual(socFontes({ objeto: 'x', info_complementar: 'x' }, ['SIEM']), { objeto: false, itens: 0, info: false })
   assert.deepEqual(socFontes({ objeto: 'SIEM', info_complementar: 'SIEM' }, ['SIEM']), { objeto: true, itens: 0, info: false })  // info igual ao objeto não duplica
   assert.deepEqual(socFontes(undefined, ['SIEM']), { objeto: false, itens: 0, info: false })
+})
+
+test('filtros ativos: os atalhos (SOC, prioritários, favoritos) não entram em "Mais filtros (N)"', () => {
+  const vazio = { q: '', portfolio: 'tudo', uf: '', soc: false, prioritarios: false, favoritos: false, ocultarSemValor: false }
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, prioritarios: true, favoritos: true }, vazio, FILTROS_ATALHO), 0)
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, uf: 'SP' }, vazio, FILTROS_ATALHO), 1)
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, uf: 'SP' }, vazio), 2)                       // com atalhos: o total de "limpar filtros"
+  assert.equal(filtrosAtivos({ ...vazio, portfolio: 'mvs' }, vazio, FILTROS_ATALHO), 1)          // portfólio ≠ tudo conta no contador
+  assert.equal(filtrosAtivos({ ...vazio, portfolio: 'mvs', soc: true }, vazio, [...FILTROS_ATALHO, 'portfolio']), 0)  // mas não habilita "limpar outros filtros"
+})
+
+test('filtros ativos: ata começa em "vigentes"; só conta quando muda (inclusive para "Todas")', () => {
+  const vazio = { q: '', portfolio: 'tudo', vigencia: 'vigentes', adesao: '', soc: false }
+  assert.equal(filtrosAtivos({ ...vazio, soc: true }, vazio, FILTROS_ATALHO), 0)                 // só SOC: nada para limpar
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, vigencia: '' }, vazio, FILTROS_ATALHO), 1)   // "Todas" é mudança
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, vigencia: 'vencidas', adesao: 'sim' }, vazio, FILTROS_ATALHO), 2)
+  assert.equal(filtrosAtivos({ ...vazio, filtroAntigo: 'x', outroBool: true }, vazio), 2)        // chave fora do padrão (busca salva antiga)
 })

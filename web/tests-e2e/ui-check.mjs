@@ -495,7 +495,7 @@ await safe('Filtro SOC: chip com contador nas duas páginas; liga, mostra o tota
     await page.waitForTimeout(200)
     const ligado = await chip.getAttribute('aria-pressed')
     const t = await page.locator('main').innerText()
-    const coerente = n === 0 ? t.includes(vazio) && /limpar outros filtros/.test(t)
+    const coerente = n === 0 ? t.includes(vazio) && !/limpar outros filtros/.test(t)   // só o SOC ligado: não há outros filtros para limpar
       : (await page.locator('main ul > li').count()) > 0 && (pagina !== 'Oportunidades' || (await countText(page)) === n)   // contador = total mostrado
     await chip.click()
     await page.waitForTimeout(200)
@@ -537,6 +537,52 @@ await safe('Filtro SOC: selo no card, só-SOC sem nota nem estrela, bloco "Por q
   await page.keyboard.press('Escape')
   await shot(page, '06-soc-lista')
   await chip.click()
+})
+
+// 5d. Atalhos não contam em "Mais filtros (N)"; "limpar outros filtros" só com outro filtro; detalhe só-SOC sem a nota 0–100
+await safe('Filtro SOC: "Mais filtros" sem o chip, "limpar outros filtros" só com outro filtro, detalhe só-SOC sem rodapé da nota', async () => {
+  const chip = page.locator('button[aria-pressed]', { hasText: /^SOC/ })
+  const ok = []
+  for (const [pagina, vazio] of [['Oportunidades', 'Nenhum registro SOC com esses filtros'], ['Radar de Atas', 'Nenhuma ata SOC com esses filtros']]) {
+    await nav(page, pagina)
+    await page.waitForSelector('main'); await page.waitForTimeout(300)
+    await page.fill('input[type="search"]', '')
+    if ((await chip.getAttribute('aria-pressed')) === 'true') await chip.click()
+    await chip.click(); await page.waitForTimeout(200)
+    const maisSoc = pagina === 'Oportunidades' ? await page.locator('button:has-text("Mais filtros")').first().innerText() : ''
+    await page.fill('input[type="search"]', 'zzzzpalavrainexistentezzzz'); await page.waitForTimeout(300)
+    const t = await page.locator('main').innerText()
+    const maisQ = pagina === 'Oportunidades' ? await page.locator('button:has-text("Mais filtros")').first().innerText() : ''
+    const botao = await page.locator('button:has-text("limpar outros filtros")').count()
+    ok.push(t.includes(vazio) && botao === 1 && (pagina !== 'Oportunidades' || (!/\(\d+\)/.test(maisSoc) && /\(1\)/.test(maisQ))))
+    await page.locator('button:has-text("limpar outros filtros")').click(); await page.waitForTimeout(300)
+    ok.push((await page.locator('input[type="search"]').first().inputValue()) === '' && (await chip.getAttribute('aria-pressed')) === 'true')
+    await chip.click(); await page.waitForTimeout(200)
+  }
+  // detalhe: só-SOC sem rodapé "Nota 0–100", com termo de SOC destacado no objeto; registro com oferta TLS mantém o rodapé
+  await nav(page, 'Oportunidades')
+  await page.waitForSelector('main'); await page.waitForTimeout(300)
+  let detalhe = 'sem registro só-SOC nesta base'
+  if (Number((await chip.innerText()).replace(/\D/g, '') || 0) > 0) {
+    await chip.click(); await page.waitForTimeout(300)
+    const so = page.locator('main ul > li').filter({ has: page.locator('[data-soc="so_soc"]') })
+    const nSo = await so.count()
+    if (nSo) {
+      let rodapes = 0, comMarca = 0   // o termo pode estar só num item: basta um registro com termo destacado no objeto
+      for (let i = 0; i < nSo; i++) {
+        await so.nth(i).locator('button:has-text("Detalhes")').click()
+        const dlg = page.locator('[role="dialog"]')
+        rodapes += await dlg.locator('text=Nota 0–100').count()
+        if ((await dlg.locator('p.whitespace-pre-line mark').count()) > 0) comMarca++
+        await page.keyboard.press('Escape')
+      }
+      ok.push(rodapes === 0 && comMarca > 0)
+      detalhe = `${nSo} só-SOC: rodapé em ${rodapes}, termo destacado no objeto em ${comMarca}`
+    }
+    await chip.click(); await page.waitForTimeout(200)
+  }
+  check('Filtro SOC: "Mais filtros" sem o chip, "limpar outros filtros" só com outro filtro, detalhe só-SOC sem rodapé da nota',
+    ok.every(Boolean), `${ok.join('/')} · ${detalhe}`)
 })
 
 // 6. Celular

@@ -328,3 +328,16 @@ export function aggregateValue(items) {
 export function uniqueSorted(values) {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 }
+
+/** Atalhos (chips) da barra: já têm botão próprio, então não entram na conta de "Mais filtros (N)". */
+export const FILTROS_ATALHO = ['soc', 'prioritarios', 'favoritos']
+
+/** Quantos filtros estão fora do valor inicial (`vazio`). `ignorar` lista chaves que não contam
+ *  (atalhos, portfólio). Uma ata começa com vigência "vigentes": só conta se mudar disso. */
+export function filtrosAtivos(filters, vazio, ignorar = []) {
+  return Object.entries(filters || {}).filter(([k, v]) => {
+    if (ignorar.includes(k)) return false
+    const base = k in vazio ? vazio[k] : (typeof v === 'boolean' ? false : '')
+    return v != null && v !== base
+  }).length
+}

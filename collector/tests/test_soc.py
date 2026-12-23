@@ -366,3 +366,27 @@ def test_dados_reais_ids_conhecidos():
     for rid in ("44365866000171-1-000010/2026", "60509015000101-1-000212/2026", "00394460000141-1-000764/2026"):
         if rid in todos:
             assert rid in achados
+
+
+# 12. "incidentes de segurança pública" (polícia, defesa civil) não é resposta a incidentes de segurança digital
+@pytest.mark.parametrize("texto", [
+    "Sistema de despacho para resposta a incidentes de segurança pública",
+    "Central de resposta a incidentes de segurança pública do município",
+    "Resposta de incidentes de Segurança Pública com monitoramento 24x7",
+    "Monitoramento 24 horas dos incidentes de segurança pública por câmeras",
+    "Tratamento e resposta a incidentes de segurança pública (firewall do batalhão)",
+    "Inteligência de ameaças a incidentes de segurança pública",
+])
+def test_incidentes_de_seguranca_publica_nao_marca(texto):
+    assert not soc(texto)["soc"], (texto, soc(texto))
+
+
+@pytest.mark.parametrize("texto", [
+    "Serviço de resposta a incidentes de segurança da informação",
+    "Resposta a incidentes de segurança",
+    "Resposta a incidentes de segurança. Segurança pública não faz parte do escopo",   # a frase seguinte não anula
+    "Resposta a incidentes cibernéticos",
+    "Monitoramento 24x7 de incidentes de segurança",
+])
+def test_resposta_a_incidentes_de_seguranca_digital_continua_marcando(texto):
+    assert soc(texto)["soc"], (texto, soc(texto))
