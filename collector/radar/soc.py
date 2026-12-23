@@ -43,12 +43,13 @@ def _rx(padrao: str) -> re.Pattern:
 
 # (rótulo mostrado no detalhe, regex sobre o texto normalizado). Ordem = ordem de exibição dos termos.
 FORTES: list[tuple[str, re.Pattern]] = [(r, _rx(p)) for r, p in [
-    ("Centro de operações de segurança", r"centros?\s+de\s+operac(?:ao|oes)\s+(?:de\s+)?seguranca"),
+    ("Centro de operações de segurança", r"centr(?:o|al)s?\s+de\s+operac(?:ao|oes)\s+(?:de\s+)?seguranca"),
     ("Security Operations Center", r"security\s+operations?\s+cent(?:er|re)s?"),
     ("Cyber Fusion Center", r"cyber\s*fusion\s*cent(?:er|re)|centro\s+de\s+fusao\s+ciberneti\w+"),
     ("NOC/SOC", r"noc\s*(?:/|e|&|\+)\s*soc|soc\s*(?:/|e|&|\+)\s*noc"),
     ("SOC como serviço", r"socaas|soc\s+as\s+a\s+service|soc\s+como\s+(?:um\s+)?servico"),
-    ("SIEM", r"siems?|security\s+information\s+(?:and|&)\s+event\s+management"),
+    ("SIEM", r"siems?|security\s+information\s+(?:and|&)\s+event\s+management|"
+     r"gerenciamento\s+de\s+(?:eventos\s+e\s+informacoes|informacoes\s+e\s+eventos)\s+de\s+seguranca"),
     ("QRadar", r"qradar"),
     ("Splunk Enterprise Security", r"splunk\s+enterprise\s+security"),
     ("Microsoft Sentinel", r"(?:microsoft|azure)\s+sentinel"),
@@ -65,7 +66,7 @@ FORTES: list[tuple[str, re.Pattern]] = [(r, _rx(p)) for r, p in [
     ("Orquestração e resposta de segurança (SOAR)", r"security\s+orchestration\w*|orquestracao[\s,]+automacao\s+e\s+resposta"),
     ("Detecção e resposta a incidentes", r"deteccao\s+e\s+resposta\s+(?:a|de|aos|as)\s+(?:incidentes?|ameacas?)"),
     ("Resposta a incidentes de segurança",
-     r"resposta\s+(?:a|de|aos)\s+incidentes?\s+(?:de\s+)?(?:seguranca(?!\s+publica)|ciberneticos?|ciberneticas?)"),
+     r"resposta\s+(?:a|de|aos)\s+incidentes?\s+(?:de\s+)?(?:seguranca|ciberneticos?|ciberneticas?)"),
     ("ETIR", r"etirs?"),
     ("CSIRT", r"csirts?"),
     ("Inteligência de ameaças", r"(?:cyber\s+)?threat\s+intelligence|inteligencia\s+(?:de|em|contra|sobre)\s+ameacas?\s+ciberneticas?"),
@@ -85,15 +86,54 @@ _QUALIFICA_AMEACA = re.compile(
     r"\bsoc\b|siem|malware|ransomware|phishing|intrusao|invasao|vulnerabilidade|endpoint|firewall|\bedr\b|\bxdr\b|"
     r"ataques?\s+(?:hacker|digitai|a\s+(?:redes?|sistemas?))|\bhackers?\b"
 )
+# Segurança que não é digital: logo depois de "segurança" (pública, patrimonial, do trânsito, hídrica...). Só anula quando a
+# mesma frase não traz um qualificador digital claro ("segurança pública e cibernética" continua valendo).
+_FISICA = (r"(?:publica|patrimonial|privada|nacional|penitenciaria|alimentar|hidrica|viaria|"
+           r"do\s+transito|no\s+transito|do\s+trabalho|contra\s+incendios?|de\s+barragens?)")
+_FISICA_APOS = re.compile(r"\s+" + _FISICA + r"(?![a-z0-9])")
+_FISICA_APOS_DE = re.compile(r"\s+de\s+seguranca\s+" + _FISICA + r"(?![a-z0-9])")
+_DIGITAL_CLARO = re.compile(
+    r"ciber|cyber|seguranca\s+(?:da\s+informacao|digital|logica|de\s+(?:ti|tic|redes?|dados))|"
+    r"tecnologia\s+da\s+informacao|\bti\b|\btic\b|siem|redes?\s+de\s+computadores"
+)
+JANELA_QUALIFICA = 100  # caracteres de cada lado, sem cruzar fim de frase
+
+
+def _seguranca_digital_na_frase(n: str, ini: int, fim: int) -> bool:
+    return bool(_DIGITAL_CLARO.search(_janela_frase(n, ini, fim, JANELA_QUALIFICA)))
+
+
+def _nao_e_seguranca_fisica(n: str, ini: int, fim: int) -> bool:
+    """O termo termina em "segurança": se vier "pública", "patrimonial"... só vale com qualificador digital na frase."""
+    return not _FISICA_APOS.match(n, fim) or _seguranca_digital_na_frase(n, ini, fim)
+
+
+_QUALIFICA_DETECCAO = re.compile(_QUALIFICA_INCIDENTE.pattern + r"|incidentes?\s+de\s+seguranca(?!\s+publica)")
+
+
+def _deteccao_com_qualificador(n: str, ini: int, fim: int) -> bool:
+    """"Detecção e resposta a incidentes" também existe em incêndio e meio ambiente: precisa de segurança digital na frase."""
+    return bool(_QUALIFICA_DETECCAO.search(_janela_frase(n, ini, fim, JANELA_QUALIFICA)))
+
+
+# Termos fortes que só valem se o validador aprovar o trecho (a primeira ocorrência aprovada conta)
+VALIDADORES = {
+    "Centro de operações de segurança": _nao_e_seguranca_fisica,
+    "Resposta a incidentes de segurança": _nao_e_seguranca_fisica,
+    "Detecção e resposta a incidentes": _deteccao_com_qualificador,
+}
+
+# Posição de cada rótulo na lista de termos fortes (ordem de exibição e de escolha do trecho)
+ORDEM_ROTULO = {r: i for i, (r, _) in enumerate(FORTES)}
+
 CONDICIONAIS: list[tuple[str, re.Pattern, re.Pattern]] = [
     ("Resposta a incidentes de segurança",
-     _rx(r"tratamento\s+e\s+resposta\s+(?:a|de|aos)\s+incidentes?(?!\s+de\s+seguranca\s+publica)"), _QUALIFICA_INCIDENTE),
+     _rx(r"tratamento\s+e\s+resposta\s+(?:a|de|aos)\s+incidentes?"), _QUALIFICA_INCIDENTE),
     ("Inteligência de ameaças",
      _rx(r"inteligencia\s+(?:de|em|contra|sobre)\s+ameacas?"), _QUALIFICA_AMEACA),
 ]
-JANELA_QUALIFICA = 100  # caracteres de cada lado, sem cruzar fim de frase
 
-# Siglas que só contam com contexto: (rótulo, regex da sigla, rótulo mostrado)
+# Siglas que só contam com contexto: (rótulo, regex da sigla)
 SIGLAS = [(r, _rx(p)) for r, p in [
     ("SOC", r"socs?"),
     ("MDR", r"mdr"),
@@ -129,6 +169,7 @@ _SEG_DIGITAL = re.compile(
     r"seguranca\s+(?:da\s+informacao|cibernetica|digital|de\s+redes?|logica|de\s+ti\b|de\s+tic\b|corporativa)|"
     r"ciberseguranca|ciberneti\w+|incidentes?\s+de\s+seguranca(?!\s+publica)|eventos?\s+de\s+seguranca|ameacas?"
 )
+_SEG_FISICA = re.compile(r"seguranca\s+" + _FISICA + r"(?![a-z0-9])")
 _REGIME = re.compile(
     r"24\s*x\s*7(?:\s*x\s*365)?|24\s*/\s*7|7\s*x\s*24|24\s*h(?:oras?)?\b|ininterrupt\w*|vinte\s+e\s+quatro\s+horas|"
     r"7\s+dias\s+(?:por|na)\s+semana|sete\s+dias\s+(?:por|na)\s+semana|\b365\b"
@@ -138,7 +179,7 @@ _REGIME = re.compile(
 _PISTA = re.compile(
     r"soc|siem|security|centro|centros|qradar|splunk|sentinel|arcsight|logrhythm|exabeam|securonix|xsiam|xsoar|wazuh|"
     r"chronicle|mssp|mdr|mss|soar|etir|csirt|deteccao|resposta|inteligencia|threat|gerenciad|managed|fusion|orquestracao|"
-    r"monitora|tratamento"
+    r"monitora|tratamento|central|gerenciamento"
 )
 
 
@@ -198,7 +239,7 @@ def _normalizar_lento(texto: str) -> tuple[str, list[int]]:
     return "".join(out), pos
 
 
-# Fim de frase: . ; | , linha em branco (parágrafo) e item de lista (quebra seguida de -, •, * ou numeração). A quebra de
+# Fim de frase: . ; | linha em branco (parágrafo) e item de lista (quebra seguida de -, •, * ou numeração). A quebra de
 # linha simples NÃO corta: os textos do PNCP vêm quebrados à força em ~70 colunas, no meio da frase.
 _FIM_FRASE = re.compile(r"[;|]|\.(?=\s|$)|\r?\n[ \t]*\r?\n|\r?\n[ \t]*(?:[-•*]\s|\d{1,2}\s*[.)]\s)")
 
@@ -249,6 +290,8 @@ def _monitoramento_seguranca(n: str) -> tuple[int, int] | None:
     for m in _MONITORA.finditer(n):
         recorte = _janela_frase(n, m.start(), m.end(), JANELA_REGIME)
         if _SEG_DIGITAL.search(recorte) and _REGIME.search(recorte):
+            if _SEG_FISICA.search(recorte) and not _DIGITAL_CLARO.search(recorte):
+                continue          # "centro integrado de segurança pública: monitoramento 24 horas de ameaças"
             return m.start(), m.end()
     return None
 
@@ -287,14 +330,17 @@ def detectar_soc(textos: Iterable[str | None]) -> dict:
             continue
         achados: list[tuple[int, str, int, int]] = []   # (ordem do rótulo, rótulo, início, fim)
         for ordem, (rotulo, rx) in enumerate(FORTES):
-            m = rx.search(n)
-            if m:
-                achados.append((ordem, rotulo, m.start(), m.end()))
-        ordem_de = {r: i for i, (r, _) in enumerate(FORTES)}
+            valida = VALIDADORES.get(rotulo)
+            for m in rx.finditer(n):
+                if valida is None or valida(n, m.start(), m.end()):
+                    achados.append((ordem, rotulo, m.start(), m.end()))
+                    break
         for rotulo, rx, qualifica in CONDICIONAIS:
             for m in rx.finditer(n):
+                if _FISICA_APOS_DE.match(n, m.end()) and not _seguranca_digital_na_frase(n, m.start(), m.end()):
+                    continue      # "tratamento e resposta a incidentes de segurança pública"
                 if qualifica.search(_janela_frase(n, m.start(), m.end(), JANELA_QUALIFICA)):
-                    achados.append((ordem_de[rotulo], rotulo, m.start(), m.end()))
+                    achados.append((ORDEM_ROTULO[rotulo], rotulo, m.start(), m.end()))
                     break
         for rotulo, rx in SIGLAS:
             for m in rx.finditer(n):
@@ -307,12 +353,11 @@ def detectar_soc(textos: Iterable[str | None]) -> dict:
             achados.append((len(FORTES), "Monitoramento de segurança 24x7", mon[0], mon[1]))
         if _so_firewall_gerenciado(n, achados):
             continue
-        for ordem, rotulo, ini, fim in sorted(achados):
+        for _ordem, rotulo, _ini, _fim in sorted(achados):
             termos.setdefault(rotulo, None)
         if achados:
             ordem, _rot, ini, fim = min(achados, key=lambda a: (a[0], a[2]))
             if ordem < melhor_ordem:
                 melhor_ordem, trecho = ordem, _trecho(original, pos, ini, fim)
-    ordem_exibicao = {r: i for i, (r, _) in enumerate(FORTES)}
-    lista = sorted(termos, key=lambda r: (ordem_exibicao.get(r, len(FORTES) + 1), r))
+    lista = sorted(termos, key=lambda r: (ORDEM_ROTULO.get(r, len(FORTES) + 1), r))
     return {"soc": bool(lista), "termos": lista, "trecho": trecho if lista else None}

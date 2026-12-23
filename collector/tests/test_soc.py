@@ -156,7 +156,7 @@ def test_mdr_mss_soar_exigem_contexto():
     assert not soc("Equipamento para soar o alarme de incêndio com segurança")["soc"]
 
 
-# ---------- correções da revisão (23/12): um bloco por caso, positivos e negativos ----------
+# ---------- correções da revisão: um bloco por caso, positivos e negativos ----------
 
 # 1. "Ltda", "S/A", sociedade, associação e cooperativa na vizinhança NÃO anulam a sigla SOC
 @pytest.mark.parametrize("texto", [
@@ -348,27 +348,40 @@ def _textos(r):
     return t
 
 
+def _registros_reais(base):
+    """Todos os registros de items.json e atas.json (cada arquivo é {"items": [...]} ou uma lista)."""
+    recs = []
+    for nome in ("items.json", "atas.json"):
+        arq = base / nome
+        assert arq.exists(), f"{nome} não existe em {base}"
+        d = json.loads(arq.read_text())
+        recs += [r for r in (d if isinstance(d, list) else d.get("items") or []) if isinstance(r, dict)]
+    return recs
+
+
+# ids que o detector precisa marcar (positivos) e que nunca podem entrar (chipset SoC; MDR de cartão e de repasse;
+# firewall gerenciado das atas)
+REAIS_IDS_POSITIVOS = ("44365866000171-1-000010/2026", "60509015000101-1-000212/2026", "00394460000141-1-000764/2026")
+REAIS_IDS_NEGATIVOS = ("37344413000101-1-000011/2026", "02366047000107-1-000037/2026", "39223581000166-2-000290/2026",
+                       "03238755000117-1-000026/2024-000001", "00497560000101-1-000210/2025-000001")
+
+
 def test_dados_reais_ids_conhecidos():
     base = _dados_reais()
     if base is None:
         pytest.skip("dados reais da branch data indisponíveis (RADAR_DADOS_REAIS)")
-    d = json.loads((base / "items.json").read_text())
-    recs = d if isinstance(d, list) else d.get("items") or []
-    achados = {r["id"] for r in recs if isinstance(r, dict) and detectar_soc(_textos(r))["soc"]}
-    if not achados and not recs:
-        pytest.skip("branch data sem registros")
-    # falsos positivos conhecidos da sigla (chipset SoC; MDR de cartão e de repasse) nunca entram
-    for rid in ("37344413000101-1-000011/2026", "02366047000107-1-000037/2026", "39223581000166-2-000290/2026",
-                "03238755000117-1-000026/2024-000001", "00497560000101-1-000210/2025-000001"):
-        assert rid not in achados
-    # se o registro conhecido ainda estiver na base, o SOC dele é detectado
-    todos = {r["id"] for r in recs if isinstance(r, dict)}
-    for rid in ("44365866000171-1-000010/2026", "60509015000101-1-000212/2026", "00394460000141-1-000764/2026"):
-        if rid in todos:
-            assert rid in achados
+    recs = _registros_reais(base)
+    por_id = {r["id"]: r for r in recs if r.get("id")}
+    # com os dados reais montados, um id esperado que sumiu é falha (não pula): o teste não pode passar vazio
+    faltando = [i for i in REAIS_IDS_POSITIVOS + REAIS_IDS_NEGATIVOS if i not in por_id]
+    assert not faltando, f"ids esperados ausentes em items.json/atas.json: {faltando}"
+    for rid in REAIS_IDS_POSITIVOS:
+        assert detectar_soc(_textos(por_id[rid]))["soc"], rid
+    for rid in REAIS_IDS_NEGATIVOS:
+        assert not detectar_soc(_textos(por_id[rid]))["soc"], rid
 
 
-# 12. "incidentes de segurança pública" (polícia, defesa civil) não é resposta a incidentes de segurança digital
+# 8. "incidentes de segurança pública" (polícia, defesa civil) não é resposta a incidentes de segurança digital
 @pytest.mark.parametrize("texto", [
     "Sistema de despacho para resposta a incidentes de segurança pública",
     "Central de resposta a incidentes de segurança pública do município",
@@ -392,7 +405,7 @@ def test_resposta_a_incidentes_de_seguranca_digital_continua_marcando(texto):
     assert soc(texto)["soc"], (texto, soc(texto))
 
 
-# 13. MSS sozinho também é firewall gerenciado puro (antes só "serviços gerenciados de segurança" era tratado assim)
+# 9. MSS sozinho também é firewall gerenciado puro (antes só "serviços gerenciados de segurança" era tratado assim)
 @pytest.mark.parametrize("texto", [
     "Serviços de MSS com firewall",
     "Serviços de MSS (managed security) com firewall NGFW",
@@ -406,7 +419,7 @@ def test_mss_com_siem_ou_monitoramento_continua_marcando():
     assert "MSS" in soc("Serviços de MSS com firewall e monitoramento dos eventos")["termos"]
 
 
-# 14. LIMITES CONHECIDOS, fixados de propósito (não são o comportamento ideal; mudar a regra exige decisão do João)
+# 10. LIMITES CONHECIDOS, fixados de propósito (não são o comportamento ideal; mudar a regra exige decisão do João)
 def test_limite_lista_sem_marcador_junta_itens_e_marca_monitoramento_24x7():
     """Texto do PNCP vem quebrado em ~70 colunas, então uma quebra de linha simples não corta a frase. Uma lista com
     um item por linha, sem marcador nem ponto, junta os itens e marca monitoramento 24x7."""
@@ -422,7 +435,7 @@ def test_limite_soc_lite_sem_termo_de_soc_fica_de_fora():
     assert not soc("Serviços gerenciados de segurança, NGFW, gestão de logs e correlação de eventos")["soc"]
 
 
-# 15. cada texto é limitado a MAX_TEXTO caracteres antes de normalizar
+# 11. cada texto é limitado a MAX_TEXTO caracteres antes de normalizar
 def test_texto_gigante_so_analisa_os_primeiros_50_mil_caracteres():
     from radar.soc import MAX_TEXTO
     assert MAX_TEXTO == 50_000
@@ -438,3 +451,91 @@ def test_texto_gigante_so_analisa_os_primeiros_50_mil_caracteres():
 def test_nao_ha_mais_tem_soc():
     import radar.soc as m
     assert not hasattr(m, "tem_soc")
+
+
+# 12. segurança que não é digital (pública, patrimonial, trânsito, hídrica...) só anula quando a frase não traz qualificador digital
+@pytest.mark.parametrize("texto", [
+    "Centro de operações de segurança pública do estado",
+    "Contratação de Centro de Operações de Segurança Patrimonial 24x7",
+    "Central de operações de segurança do trânsito municipal",
+    "Centro de operações de segurança hídrica de barragens",
+    "Detecção e resposta a incidentes de incêndio na floresta",
+    "Detecção e resposta a incidentes ambientais",
+    "Tratamento e resposta a incidentes de segurança pública (firewall do batalhão)",
+    "Centro integrado de segurança pública: monitoramento 24 horas de ameaças",
+    "Centro de comando: segurança patrimonial, monitoramento ininterrupto de ameaças",
+])
+def test_seguranca_nao_digital_nao_marca(texto):
+    assert not soc(texto)["soc"], (texto, soc(texto))
+
+
+@pytest.mark.parametrize("texto, termo", [
+    ("Centro de operações de segurança pública e cibernética", "Centro de operações de segurança"),
+    ("Centro de operações de segurança pública, com SIEM", "Centro de operações de segurança"),
+    ("Centro de operações de segurança da informação", "Centro de operações de segurança"),
+    ("Centro de operações de segurança pública. Outro item: centro de operações de segurança cibernética",
+     "Centro de operações de segurança"),            # a primeira ocorrência é física, a segunda vale
+    ("Detecção e resposta a incidentes de segurança da informação", "Detecção e resposta a incidentes"),
+    ("Detecção e resposta a incidentes em endpoints", "Detecção e resposta a incidentes"),
+    ("Detecção e resposta a incidentes de segurança", "Detecção e resposta a incidentes"),
+    ("Resposta a incidentes de segurança pública e cibernética", "Resposta a incidentes de segurança"),
+    ("Tratamento e resposta a incidentes de segurança pública e cibernética (ETIR)", "Resposta a incidentes de segurança"),
+    ("Segurança pública e cibernética: monitoramento 24 horas de ameaças", "Monitoramento de segurança 24x7"),
+])
+def test_seguranca_digital_junto_da_fisica_continua_marcando(texto, termo):
+    assert termo in soc(texto)["termos"], (texto, soc(texto))
+
+
+# 13. formas por extenso: central de operações de segurança (COS) e gerenciamento de eventos e informações de segurança
+@pytest.mark.parametrize("texto, termo", [
+    ("Central de Operações de Segurança (COS) 24x7", "Centro de operações de segurança"),
+    ("Contratação de central de operações de segurança para o tribunal", "Centro de operações de segurança"),
+    ("Solução de gerenciamento de eventos e informações de segurança", "SIEM"),
+    ("Plataforma de gerenciamento de informações e eventos de segurança", "SIEM"),
+])
+def test_formas_por_extenso_marcam(texto, termo):
+    assert termo in soc(texto)["termos"], (texto, soc(texto))
+
+
+def test_gerenciamento_de_eventos_sem_seguranca_nao_marca():
+    assert not soc("Gerenciamento de eventos e informações culturais do município")["soc"]
+    assert not soc("Central de operações logísticas")["soc"]
+
+
+# 14. consistência: cada termo forte e cada condicional é detectado a partir de um exemplo (a pré-checagem _PISTA não o corta)
+EXEMPLOS = {
+    "Centro de operações de segurança": "Centro de Operações de Segurança",
+    "Security Operations Center": "Security Operations Center",
+    "Cyber Fusion Center": "Cyber Fusion Center",
+    "NOC/SOC": "NOC/SOC",
+    "SOC como serviço": "SOCaaS",
+    "SIEM": "plataforma SIEM",
+    "QRadar": "QRadar",
+    "Splunk Enterprise Security": "Splunk Enterprise Security",
+    "Microsoft Sentinel": "Microsoft Sentinel",
+    "Google Chronicle": "Google Chronicle",
+    "ArcSight": "ArcSight",
+    "LogRhythm": "LogRhythm",
+    "Exabeam": "Exabeam",
+    "Securonix": "Securonix",
+    "Cortex XSIAM/XSOAR": "XSIAM",
+    "Wazuh": "Wazuh",
+    "MSSP": "MSSP",
+    "Serviços gerenciados de segurança": "Serviços gerenciados de segurança com monitoramento",
+    "MDR (detecção e resposta gerenciada)": "Managed Detection and Response",
+    "Orquestração e resposta de segurança (SOAR)": "Security Orchestration",
+    "Detecção e resposta a incidentes": "Detecção e resposta a incidentes cibernéticos",
+    "Resposta a incidentes de segurança": "Resposta a incidentes de segurança",
+    "ETIR": "ETIR",
+    "CSIRT": "CSIRT",
+    "Inteligência de ameaças": "Cyber Threat Intelligence",
+}
+
+
+def test_todo_termo_forte_tem_exemplo_e_e_detectado():
+    import radar.soc as m
+    assert set(EXEMPLOS) == {r for r, _ in m.FORTES}, "termo novo em FORTES sem exemplo (ou exemplo de termo que saiu)"
+    for rotulo, texto in EXEMPLOS.items():
+        assert rotulo in soc(texto)["termos"], (rotulo, soc(texto))
+    assert {r for r, _, _ in m.CONDICIONAIS} <= set(m.ORDEM_ROTULO)       # todo condicional tem posição de exibição
+    assert set(m.VALIDADORES) <= set(m.ORDEM_ROTULO)

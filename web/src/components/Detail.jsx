@@ -318,7 +318,6 @@ function AtestadosSection({ c, L }) {
   )
 }
 
-/** Copia o endereço próprio da oportunidade (abre direto o detalhe; exige login). */
 /** "Por que é SOC": termos que o detector achou, o trecho do texto com eles destacados e onde aparecem. */
 export function PorQueSoc({ r, soc, soSoc }) {
   const destaque = socTermosDestaque(soc.termos)
@@ -350,6 +349,7 @@ export function PorQueSoc({ r, soc, soSoc }) {
   )
 }
 
+/** Copia o endereço próprio da oportunidade (abre direto o detalhe; exige login). */
 function CopiarLink({ r }) {
   const [estado, setEstado] = useState('')
   const link = linkDe(r)

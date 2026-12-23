@@ -1,6 +1,5 @@
 """Filtro SOC no pipeline: coleta (pré-filtro), classificação, exportação e CRM. Base de ofertas SINTÉTICA."""
 import json
-from pathlib import Path
 
 from radar.pipeline import Runner, classificar_registro, export_site
 from radar.store import Store
@@ -108,3 +107,63 @@ def test_so_soc_nunca_vai_para_o_crm_automatico():
              {"id": "b", "classificacao": {"score": 90, "territorio": terr, "soc": True, "so_soc": False}},
              {"id": "c", "classificacao": {"score": None, "territorio": terr, "so_soc": True}}]
     assert [x["item_id"] for x in candidatos_crm(items, 80)] == ["b"]
+
+
+# ---------- as 3 portas de coleta (ata, contrato, PCA): registro só-SOC entra; sem SOC nem TLS continua fora ----------
+# Cada teste falha se a porta voltar a exigir só a oferta TLS (`_interessa` sem o SOC).
+
+ATA_SOC = {"numeroControlePNCPAta": "00394460000141-1-000321/2026-000001", "numeroAtaRegistroPreco": "SOC-01", "anoAta": 2026,
+           "numeroControlePNCPCompra": "00394460000141-1-000321/2026", "cancelado": False,
+           "dataAssinatura": "2026-03-01", "vigenciaInicio": "2026-03-01", "vigenciaFim": "2027-03-01",
+           "dataPublicacaoPncp": "2026-03-02", "cnpjOrgao": "00394460000141", "nomeOrgao": "ORGAO SINTETICO",
+           "codigoUnidadeOrgao": "1", "nomeUnidadeOrgao": "Unidade sintética",
+           "objetoContratacao": "Registro de preços de serviços de Centro de Operações de Segurança (SOC) com SIEM"}
+ATA_FORA = dict(ATA_SOC, numeroControlePNCPAta="00394460000141-1-000322/2026-000001",
+                numeroControlePNCPCompra="00394460000141-1-000322/2026",
+                objetoContratacao="Registro de preços de cadeiras de escritório")
+
+CONTRATO_SOC = {"numeroControlePNCP": "00394460000141-2-000411/2026", "numeroContratoEmpenho": "11/2026", "processo": "1/2026",
+                "dataAssinatura": "2026-03-01", "dataVigenciaInicio": "2026-03-01", "dataVigenciaFim": "2027-03-01",
+                "dataPublicacaoPncp": "2026-03-02", "valorGlobal": 500000.0, "niFornecedor": "00000000000191",
+                "nomeRazaoSocialFornecedor": "FORNECEDOR SINTETICO", "orgaoEntidade": {"razaoSocial": "ORGAO SINTETICO"},
+                "unidadeOrgao": {"ufSigla": "DF", "nomeUnidade": "Unidade sintética"},
+                "objetoContrato": "Contratação de serviço gerenciado de SOC com monitoramento de incidentes de segurança 24x7"}
+CONTRATO_FORA = dict(CONTRATO_SOC, numeroControlePNCP="00394460000141-2-000412/2026",
+                     objetoContrato="Contratação de serviço de limpeza predial")
+
+PCA_SOC = {"idPcaPncp": "PCA-SINT-1", "anoPca": 2026, "orgaoEntidadeCnpj": "00394460000141", "codigoUnidade": "1",
+           "itens": [{"numeroItem": 1, "descricaoItem": "Serviço de SOC com SIEM e monitoramento de incidentes de segurança 24x7"},
+                     {"numeroItem": 2, "descricaoItem": "Cadeira giratória"}]}
+
+
+def _runner(tmp_path):
+    return Runner(tmp_path, CONFIG, budget_min=1, backfill=False)
+
+
+def test_porta_da_ata_aceita_so_soc_e_recusa_o_resto(tmp_path):
+    r = _runner(tmp_path)
+    r.ingest_ata(ATA_FORA)
+    assert not r.store.atas
+    r.ingest_ata(ATA_SOC)
+    assert list(r.store.atas) == [ATA_SOC["numeroControlePNCPAta"]]
+    c = r.store.atas[ATA_SOC["numeroControlePNCPAta"]]["classificacao"]
+    assert c["soc"] and not c["tls"]
+
+
+def test_porta_do_contrato_aceita_so_soc_e_recusa_o_resto(tmp_path):
+    r = _runner(tmp_path)
+    r.ingest_contrato(CONTRATO_FORA)
+    assert not r.store.items
+    r.ingest_contrato(CONTRATO_SOC)
+    assert list(r.store.items) == [CONTRATO_SOC["numeroControlePNCP"]]
+    c = r.store.items[CONTRATO_SOC["numeroControlePNCP"]]["classificacao"]
+    assert c["soc"] and not c["tls"]
+
+
+def test_porta_do_pca_aceita_so_o_item_de_soc(tmp_path):
+    r = _runner(tmp_path)
+    r.ingest_pca(PCA_SOC, {2026})
+    assert len(r.store.items) == 1                                   # o item de cadeira fica de fora
+    it = next(iter(r.store.items.values()))
+    assert it["tipo"] == "pca" and it["classificacao"]["soc"] and not it["classificacao"]["tls"]
+

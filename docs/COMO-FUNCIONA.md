@@ -186,6 +186,15 @@ também a contratação de origem; no PCA, o item como um texto só) e devolve `
 - **Só com qualificador de segurança digital na mesma frase:** "tratamento e resposta a incidentes" (defesa civil,
   trânsito e saúde não contam) e "inteligência de ameaças" (ameaça biológica ou natural não conta; vale com
   cibernética, segurança da informação, SIEM, vulnerabilidades, malware etc.).
+- **Segurança que não é digital:** "centro (ou central) de operações de segurança", "resposta a incidentes de segurança",
+  "tratamento e resposta a incidentes de segurança" e "detecção e resposta a incidentes" **não contam** quando o que vem
+  depois de "segurança" é pública, patrimonial, privada, nacional, penitenciária, alimentar, hídrica, viária, do trânsito, do
+  trabalho, contra incêndio ou de barragens, e a mesma frase não traz qualificador digital claro (cibernética, segurança da
+  informação, TI/TIC, SIEM, redes de computadores). "Segurança pública e cibernética" continua valendo. "Detecção e
+  resposta a incidentes" (que existe em incêndio e meio ambiente) exige segurança digital na frase. O monitoramento 24x7
+  também não conta em "segurança pública/patrimonial" sem qualificador digital ("centro integrado de segurança pública:
+  monitoramento 24 horas de ameaças"). Formas por extenso reconhecidas: "central de operações de segurança (COS)" e
+  "gerenciamento de eventos e informações de segurança" (SIEM por extenso).
 - **Serviços gerenciados de segurança** (ou a sigla **MSS**) sozinho, em texto que fala de firewall/NGFW/UTM e **não** de SOC, SIEM,
   monitoramento ou resposta a incidentes, **não conta**: firewall gerenciado puro não é SOC.
 - **Monitoramento de segurança em regime contínuo:** "monitoramento" + segurança digital (da informação, cibernética,
