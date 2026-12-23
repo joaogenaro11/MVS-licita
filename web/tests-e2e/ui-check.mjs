@@ -447,8 +447,7 @@ await safe('Configuração comercial privada: órgão prioritário marca e filtr
   await page.click('button:has-text("Salvar configuração")')
   await page.waitForSelector('text=Configuração salva.')
   await nav(page, 'Oportunidades')
-  await page.click('text=Mais filtros')
-  await page.locator('label:has-text("Órgãos prioritários") input').check()
+  await page.locator('button[aria-pressed]', { hasText: 'Órgãos prioritários' }).click()   // atalho (chip) ao lado de SOC e Favoritos
   await page.waitForTimeout(200)
   const n = await countText(page)
   const badge = await page.locator('main ul > li >> text=Órgão prioritário').count()
@@ -480,6 +479,64 @@ await safe('Radar de Atas: aviso de adesão indicativa e filtros', async () => {
       (await page.locator('text=Nenhuma ata com esses filtros').count()) > 0, 'base sem atas nesta execução')
   }
   await shot(page, '04-atas')
+})
+
+// 5b. Filtro SOC: chip com contador em Oportunidades e Atas (a base pode não ter nenhum registro SOC: o
+// teste vale com 0 ou N; a marca de SOC só existe na classificação privada)
+await safe('Filtro SOC: chip com contador nas duas páginas; liga, mostra o total ou o aviso de zero; desliga', async () => {
+  for (const [pagina, vazio] of [['Oportunidades', 'Nenhum registro SOC com esses filtros'], ['Radar de Atas', 'Nenhuma ata SOC com esses filtros']]) {
+    await nav(page, pagina)
+    await page.waitForSelector('main'); await page.waitForTimeout(300)
+    const chip = page.locator('button[aria-pressed]', { hasText: /^SOC/ })
+    const atalhos = await page.locator('[aria-label="Atalhos de filtro"] button').allInnerTexts()
+    const n = Number((await chip.innerText()).replace(/\D/g, '') || 0)
+    const antes = await chip.getAttribute('aria-pressed')
+    await chip.click()
+    await page.waitForTimeout(200)
+    const ligado = await chip.getAttribute('aria-pressed')
+    const t = await page.locator('main').innerText()
+    const coerente = n === 0 ? t.includes(vazio) && /limpar outros filtros/.test(t)
+      : (await page.locator('main ul > li').count()) > 0 && (pagina !== 'Oportunidades' || (await countText(page)) === n)   // contador = total mostrado
+    await chip.click()
+    await page.waitForTimeout(200)
+    const depois = await chip.getAttribute('aria-pressed')
+    check(`Filtro SOC (${pagina}): chip ao lado de Órgãos prioritários e Favoritos, liga e desliga`,
+      atalhos.length === 3 && /^SOC/.test(atalhos[0]) && antes === 'false' && ligado === 'true' && depois === 'false' && coerente,
+      `contador ${n}; atalhos: ${atalhos.map((x) => x.replace(/\s+/g, ' ')).join(' | ')}`)
+  }
+})
+
+// 5c. Selos e "Por que é SOC" (só quando a base tem registro SOC; o teste anterior cobre o caso zero)
+await safe('Filtro SOC: selo no card, só-SOC sem nota nem estrela, bloco "Por que é SOC" no detalhe', async () => {
+  await nav(page, 'Oportunidades')
+  await page.waitForSelector('main')
+  await page.waitForTimeout(300)
+  const chip = page.locator('button[aria-pressed]', { hasText: /^SOC/ })
+  if (Number((await chip.innerText()).replace(/\D/g, '') || 0) === 0) { check('Filtro SOC: selos e bloco "Por que é SOC" (base sem registro SOC nesta execução)', true); return }
+  await chip.click()
+  await page.waitForTimeout(300)
+  const cards = page.locator('main ul > li')
+  const todos = await cards.count()
+  const comSelo = await cards.filter({ hasText: /SOC/ }).count()
+  const soSoc = cards.filter({ has: page.locator('[data-soc="so_soc"]') })
+  const nSo = await soSoc.count()
+  let semNota = true
+  if (nSo) {
+    const t = await soSoc.first().innerText()
+    semNota = !/Aderência TLS/.test(t) && (await soSoc.first().locator('button[aria-pressed]').count()) === 0 && /fora do portfólio TLS/.test(t)
+  }
+  await cards.filter({ hasText: /SOC/ }).first().locator('button:has-text("Detalhes")').click()
+  const dlg = page.locator('[role="dialog"]')
+  const bloco = dlg.locator('[data-bloco="por-que-soc"]')
+  const txt = (await bloco.innerText()).replace(/\s+/g, ' ')
+  const ordem = await dlg.evaluate((d) => { const h = [...d.querySelectorAll('section h3')].map((x) => x.textContent.trim()); return h.indexOf('Por que é SOC') - h.indexOf('Por que apareceu') })
+  await shot(page, '06-soc-detalhe')
+  check('Filtro SOC: selo no card, só-SOC sem nota nem estrela, bloco "Por que é SOC" no detalhe',
+    comSelo === todos && semNota && /Termos encontrados/.test(txt) && /Fonte:/.test(txt) && ordem === 1,
+    `${todos} cards com SOC (${nSo} só-SOC) · bloco: ${txt.slice(0, 110)}`)
+  await page.keyboard.press('Escape')
+  await shot(page, '06-soc-lista')
+  await chip.click()
 })
 
 // 6. Celular

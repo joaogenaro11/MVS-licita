@@ -32,6 +32,7 @@ export default function Dashboard({ data, ctx, go, onOpen, filtroValor = {} }) {
   // registros só-SOC (sem oferta TLS) só aparecem com o filtro SOC: ficam fora dos totais e dos destaques
   const items = useMemo(() => semSoSoc(data.items), [data.items])
   const atas = useMemo(() => semSoSoc(data.atas), [data.atas])
+  const soSoc = useMemo(() => data.items.length - items.length + data.atas.length - atas.length, [data.items, data.atas, items, atas])
   const k = useMemo(() => {
     const abertas = items.filter((i) => i.estagio === 'propostas_abertas')
     const atasVig = atas.filter((a) => ['vigente', 'vence_em_breve'].includes(a.vigencia_status))
@@ -93,6 +94,12 @@ export default function Dashboard({ data, ctx, go, onOpen, filtroValor = {} }) {
         <Kpi label="Valor estimado agregado" value={moneyCompact(k.valor.total)} hint={`contratações + PCA, sem duplicidade (${k.valor.n.toLocaleString('pt-BR')} registros com valor)`} />
         <Kpi label="Foco DF + órgãos federais" value={k.dfFed.toLocaleString('pt-BR')} onClick={() => go('oportunidades', { foco: 'df_federal' })} />
       </div>
+      {soSoc > 0 ? (
+        <p className="text-[12px] text-muted">
+          +{soSoc.toLocaleString('pt-BR')} registro(s) só-SOC fora destes números{' '}
+          <button className="text-brand hover:underline" onClick={() => go('oportunidades', { soc: true })}>(ligue o filtro SOC)</button>
+        </p>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="flex flex-col gap-2 lg:col-span-2">

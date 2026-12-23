@@ -1,4 +1,5 @@
 import { norm } from './format.js'
+import { highlightRanges } from './highlight.js'
 import { matchQuery, parseQuery, searchText } from './search.js'
 
 /** Índice de busca textual (calculado uma vez por registro). */
@@ -45,6 +46,45 @@ export function socMotivo(r) {
 
 /** A busca pode ser salva quando tem palavra-chave ou o filtro SOC ligado (os filtros vão junto). */
 export const buscaSalvavel = (f) => Boolean((f?.q || '').trim()) || Boolean(f?.soc)
+
+/** Qual selo de SOC o card leva: 'soc' (SOC com oferta TLS), 'so_soc' (fora do portfólio TLS) ou null. */
+export const socBadgeKind = (r) => (!isSoc(r) ? null : isSoSoc(r) ? 'so_soc' : 'soc')
+
+/** Busca salva com o filtro SOC ligado ganha o selo SOC. */
+export const buscaTemSoc = (b) => b?.filtros?.soc === true
+
+/** Contadores dos atalhos (SOC, órgãos prioritários, favoritos): cada um conta o resultado com os OUTROS
+ *  filtros atuais e o atalho ligado — com ele ligado, é o total mostrado. `filtrar` = filterItems ou filterAtas. */
+export function contagemAtalhos(filtrar, registros, f, ctx) {
+  const n = (k) => filtrar(registros, { ...f, [k]: true }, ctx).length
+  return { soc: n('soc'), prioritarios: n('prioritarios'), favoritos: n('favoritos') }
+}
+
+/** Os termos do SOC são rótulos ("Serviços gerenciados de segurança"); o texto do órgão pode trazer outra
+ *  forma ("serviço gerenciado de segurança"). Para destacar, vale o rótulo, o que está entre parênteses e
+ *  o rótulo no singular. */
+export function socTermosDestaque(termos = []) {
+  const out = new Set()
+  const sing = (t) => t.split(/\s+/).map((w) => (w.length > 4 && /s$/i.test(w) ? w.slice(0, -1) : w)).join(' ')
+  for (const t of termos) {
+    out.add(t)
+    out.add(sing(t))
+    const m = t.match(/^(.*?)\s*\((.+)\)\s*$/)
+    if (m) for (const p of [m[1], m[2]]) { out.add(p); out.add(sing(p)) }
+  }
+  return [...out].filter(Boolean)
+}
+
+/** Onde o termo de SOC aparece no texto atual do registro: objeto, itens (quantos) e informação complementar. */
+export function socFontes(r, termos = []) {
+  const t = socTermosDestaque(termos)
+  const acha = (txt) => highlightRanges(txt || '', t).length > 0
+  return {
+    objeto: acha(r?.objeto),
+    itens: (r?.itens || []).filter((i) => acha(i.descricao)).length,
+    info: acha(r?.info_complementar) && r?.info_complementar !== r?.objeto,
+  }
+}
 
 export function portfolioCounts(records) {
   const n = { tudo: records.length, logo: 0, mvs: 0 }

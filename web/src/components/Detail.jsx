@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { ESFERAS, fmtDate, money } from '../lib/format.js'
-import { matchesPartner, matchesPriority } from '../lib/filters.js'
+import { matchesPartner, matchesPriority, socFontes, socMotivo, socTermosDestaque } from '../lib/filters.js'
 import CRMSection from './CRMSection.jsx'
 import { linkDe } from '../lib/link.js'
-import { ADESAO, Badge, dateOrNA, ExtLink, FAIXA, FamiliaChips, Highlight, inputCls, KV, PortalLinks, PortfolioBadge, RELACAO, ScoreBadge, Selos, SemDono, Star, TIPO, valueOrNA, VIGENCIA } from './ui.jsx'
+import { ADESAO, Badge, dateOrNA, ExtLink, FAIXA, FamiliaChips, Highlight, inputCls, KV, PortalLinks, PortfolioBadge, RELACAO, ScoreBadge, Selos, SemDono, SocBadge, Star, TIPO, valueOrNA, VIGENCIA } from './ui.jsx'
 
 function Section({ title, children, right }) {
   return (
@@ -30,6 +30,8 @@ export default function Detail({ r, meta, ctx, onClose }) {
   const notes = Object.entries(ctx.config?.vendor_notes || {}).filter(([v]) => (c.termos || []).some((t) => t.toLowerCase() === v.toLowerCase()))
   const partners = matchesPartner(r, ctx.config?.partners)
   const prio = matchesPriority(r, ctx.priorityOrgs)
+  const soc = socMotivo(r)
+  const soSoc = c.so_soc === true
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-black/40" onClick={onClose} role="dialog" aria-modal="true">
@@ -41,13 +43,14 @@ export default function Detail({ r, meta, ctx, onClose }) {
               <Badge>{(L.estagios || {})[r.estagio] || r.estagio}</Badge>
               {isAta && VIGENCIA[r.vigencia_status] ? <Badge className={VIGENCIA[r.vigencia_status].cls}>{VIGENCIA[r.vigencia_status].label}</Badge> : null}
               {isAta && ADESAO[r.adesao_status] ? <Badge className={ADESAO[r.adesao_status].cls}>{ADESAO[r.adesao_status].label}</Badge> : null}
+              <SocBadge r={r} />
               {prio ? <Badge className="bg-[#f6f2ff] text-[#6929c4] ring-[#d4bbff]">Órgão prioritário</Badge> : null}
             </div>
             <div className="text-[13px] font-medium">{r.orgao?.nome}</div>
             <div className="font-mono text-[11px] text-muted">{r.id}</div>
           </div>
           <CopiarLink r={r} />
-          <Star on={ctx.isFav(r.id)} onClick={() => ctx.toggleFav(r)} />
+          {soSoc ? null : <Star on={ctx.isFav(r.id)} onClick={() => ctx.toggleFav(r)} />}
           <button onClick={onClose} className="px-2 text-[22px] leading-none text-ink-2 hover:text-ink" aria-label="Fechar">×</button>
         </header>
 
@@ -101,7 +104,8 @@ export default function Detail({ r, meta, ctx, onClose }) {
               ))}
             </ul>
           ) : null}
-          {!c.tls ? <p className="mt-2 text-[13px] text-muted">Nenhuma oferta nem família da base casou com o texto atual deste registro (mantido no Radar até vencer).</p> : null}
+          {soSoc ? <p className="mt-2 text-[13px] text-ink-2">Sem oferta TLS casada. Este registro só aparece com o filtro SOC ligado.</p>
+            : !c.tls ? <p className="mt-2 text-[13px] text-muted">Nenhuma oferta nem família da base casou com o texto atual deste registro (mantido no Radar até vencer).</p> : null}
           {(c.selos || []).length ? <div className="mt-3"><Selos c={c} detalhe /></div> : null}
           {notes.length ? (
             <ul className="mt-3 border-l-2 border-purple bg-[#f6f2ff] px-3 py-2 text-[12px]">
@@ -116,6 +120,8 @@ export default function Detail({ r, meta, ctx, onClose }) {
             no PNCP (PDFs não são lidos). Validação humana necessária.
           </p>
         </Section>
+
+        {soc ? <PorQueSoc r={r} soc={soc} soSoc={soSoc} /> : null}
 
         {isAta ? <AtaSection r={r} partners={partners} /> : <DadosSection r={r} />}
 
@@ -309,6 +315,37 @@ function AtestadosSection({ c, L }) {
 }
 
 /** Copia o endereço próprio da oportunidade (abre direto o detalhe; exige login). */
+/** "Por que é SOC": termos que o detector achou, o trecho do texto com eles destacados e onde aparecem. */
+export function PorQueSoc({ r, soc, soSoc }) {
+  const destaque = socTermosDestaque(soc.termos)
+  const f = socFontes(r, soc.termos)
+  const fontes = [f.objeto ? 'objeto' : null, f.itens ? `itens (${f.itens})` : null, f.info ? 'informação complementar' : null].filter(Boolean)
+  return (
+    <section aria-label="Por que é SOC" data-bloco="por-que-soc" className="border-t border-line bg-[#e5f6ff] px-5 py-4">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="text-[14px] font-semibold">Por que é SOC</h3><SocBadge r={r} />
+      </div>
+      <div className="text-[11px] text-ink-2">Termos encontrados</div>
+      <div className="mt-1 flex flex-wrap gap-1.5">
+        {soc.termos.length ? soc.termos.map((t) => <Badge key={t} className="bg-brand text-white ring-brand">{t}</Badge>)
+          : <span className="text-[13px] text-muted">Nenhum termo registrado.</span>}
+      </div>
+      {soc.trecho ? (
+        <>
+          <div className="mt-3 text-[11px] text-ink-2">Trecho do texto</div>
+          <blockquote className="mt-1 border-l-4 border-brand bg-white px-3 py-2 text-[13px] italic text-ink">
+            “<Highlight text={soc.trecho} terms={destaque} />”
+          </blockquote>
+        </>
+      ) : null}
+      <p className="mt-2 text-[12px] text-ink-2">
+        {fontes.length ? `Fonte: ${fontes.join(' · ')}.` : 'Fonte: não localizada no texto atual do registro (a marca vem da coleta).'}
+        {soSoc ? ' Sem aderência TLS: não entra em CRM automático nem nas contagens do portfólio.' : ''}
+      </p>
+    </section>
+  )
+}
+
 function CopiarLink({ r }) {
   const [estado, setEstado] = useState('')
   const link = linkDe(r)

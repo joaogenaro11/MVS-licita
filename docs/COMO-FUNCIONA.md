@@ -207,6 +207,19 @@ para o Supabase, nunca para a branch `data`.
   uma busca só com o filtro SOC, sem palavra-chave).
 - O vencimento é o mesmo dos demais registros.
 
+**Na tela** (desenho do Designer de Produto).
+
+- **Chip "SOC" com contador** na fileira de atalhos (junto de "Órgãos prioritários" e "Favoritos"), em Oportunidades e em
+  Atas. Azul cheio = ligado. O contador respeita os outros filtros; com zero resultados aparece "Nenhum registro SOC com
+  esses filtros na base coletada." e o link "limpar outros filtros".
+- **Card:** selo azul "SOC" quando também casa oferta TLS; só-SOC leva o selo tracejado "SOC · fora do portfólio TLS",
+  sem nota e sem estrela (não vira favorito nem entra no CRM automático).
+- **Buscas salvas:** "Salvar esta busca" guarda o SOC ligado; a busca salva com SOC mostra o selo SOC.
+- **Detalhe:** bloco "Por que é SOC" logo depois de "Por que apareceu": termos encontrados, trecho do texto com os
+  termos destacados e a fonte (objeto, itens, informação complementar). Os termos são rótulos do detector; o destaque
+  também reconhece a forma no singular e a sigla entre parênteses.
+- **Dashboard:** o só-SOC fica fora dos KPIs; uma linha discreta diz quantos são e leva ao filtro SOC.
+
 **Limitações.**
 
 - **O histórico anterior a esta mudança não tem os registros só-SOC** que o pré-filtro antigo descartou na coleta

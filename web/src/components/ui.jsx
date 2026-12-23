@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { fmtDate, money } from '../lib/format.js'
-import { portfolioLabel } from '../lib/filters.js'
+import { portfolioLabel, socBadgeKind } from '../lib/filters.js'
 import { highlightParts } from '../lib/highlight.js'
 
 export const ADESAO = {
@@ -46,6 +46,36 @@ export function PortfolioBadge({ c }) {
   const label = portfolioLabel(c?.portfolio)
   if (!label) return null
   return <Badge className={PORTFOLIO_CLS[label]}>{label}</Badge>
+}
+
+/** Selo de SOC. Com oferta TLS: azul cheio "SOC". Só-SOC: azul tracejado, deixa claro que está fora do portfólio. */
+export function SocBadge({ r }) {
+  const kind = socBadgeKind(r)
+  if (!kind) return null
+  if (kind === 'soc') {
+    return <Badge className="bg-brand text-white ring-brand" title="Security Operations Center: o texto fala de centro de operações de segurança ou serviço afim">SOC</Badge>
+  }
+  return (
+    <span data-soc="so_soc" title="Fala de SOC, mas nenhuma oferta TLS casou: sem nota, fora do CRM automático e das contagens do portfólio"
+      className="inline-flex items-center gap-1 rounded-sm border border-dashed border-brand bg-white px-1.5 py-0.5 text-[11px] font-medium leading-4 text-brand-dark">
+      SOC · fora do portfólio TLS
+    </span>
+  )
+}
+
+/** Atalhos de filtro (chips com contador): SOC, órgãos prioritários, favoritos. Ligado = azul cheio. */
+export function Atalhos({ itens }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-[13px]" role="group" aria-label="Atalhos de filtro">
+      <span className="text-muted">Atalhos:</span>
+      {itens.map((a) => (
+        <button key={a.key} type="button" aria-pressed={a.on} title={a.title} onClick={() => a.onChange(!a.on)}
+          className={`inline-flex h-8 items-center gap-1.5 px-3 ring-1 ring-inset ${a.on ? 'bg-brand text-white ring-brand' : 'bg-white text-ink-2 ring-line hover:bg-brand-soft'}`}>
+          {a.label} <small className={`num text-[12px] ${a.on ? 'text-[#d0e2ff]' : 'text-muted'}`}>{(a.n ?? 0).toLocaleString('pt-BR')}</small>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 /** Nota de aderência 0–100 e faixas — iguais à versão anterior do Radar (b524406). */

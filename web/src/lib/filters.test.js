@@ -234,3 +234,51 @@ test('SOC: o filtro entra nas buscas salvas (com ou sem palavra-chave)', () => {
   const salva = JSON.parse(JSON.stringify({ nome: 'SOC DF', filtros: { q: '', portfolio: 'tudo', soc: true, uf: 'DF' } }))
   assert.deepEqual(filterItems(registros, salva.filtros).map((r) => r.id), ['tls-soc', 'so-soc', 'so-soc-ata'])
 })
+
+// ---- tela do filtro SOC: selo, contadores dos atalhos, busca salva, destaque e fonte ----
+import { buscaTemSoc, contagemAtalhos, socBadgeKind, socFontes, socTermosDestaque } from './filters.js'
+import { highlightParts } from './highlight.js'
+
+test('SOC: selo do card — cheio com oferta TLS, tracejado só-SOC, nenhum sem SOC', () => {
+  assert.deepEqual(registros.map(socBadgeKind), [null, 'soc', 'so_soc', 'so_soc', null])
+  assert.equal(socBadgeKind(undefined), null)
+})
+
+test('SOC: contadores dos atalhos respeitam os outros filtros e não contam só-SOC com o atalho desligado', () => {
+  const f = { portfolio: 'tudo' }
+  assert.equal(contagemAtalhos(filterItems, registros, f, {}).soc, 3)             // tls-soc, so-soc, so-soc-ata
+  assert.equal(contagemAtalhos(filterItems, registros, { ...f, tipo: 'ata' }, {}).soc, 1)
+  assert.equal(contagemAtalhos(filterItems, registros, { ...f, portfolio: 'mvs' }, {}).soc, 1)   // só tls-soc é MVS
+  assert.equal(contagemAtalhos(filterItems, registros, { ...f, q: 'inexistente-xyz' }, {}).soc, 0)
+  // ligado = o mesmo total que a lista mostra
+  assert.equal(contagemAtalhos(filterItems, registros, { ...f, soc: true }, {}).soc, filterItems(registros, { ...f, soc: true }).length)
+  const ctx = { isFav: (id) => id === 'tls', priorityOrgs: [] }
+  assert.equal(contagemAtalhos(filterItems, registros, f, ctx).favoritos, 1)
+  assert.equal(contagemAtalhos(filterAtas, registros, f, ctx).soc, 3)
+})
+
+test('SOC: busca salva com SOC ligado ganha selo; as demais não', () => {
+  assert.equal(buscaTemSoc({ nome: 'x', filtros: { q: '', soc: true } }), true)
+  assert.equal(buscaTemSoc({ nome: 'x', filtros: { q: 'cisco', soc: false } }), false)
+  assert.equal(buscaTemSoc({ nome: 'antiga', filtros: { q: 'cisco' } }), false)
+  assert.equal(buscaTemSoc({}), false)
+})
+
+test('SOC: destaque cobre rótulo no singular e o que vem entre parênteses', () => {
+  const t = socTermosDestaque(['Serviços gerenciados de segurança', 'MDR (detecção e resposta gerenciada)', 'SIEM'])
+  const marcado = (txt) => highlightParts(txt, t).filter((p) => p.hit).map((p) => p.text)
+  assert.deepEqual(marcado('contratar serviço gerenciado de segurança com SIEM'), ['serviço gerenciado de segurança', 'SIEM'])
+  assert.deepEqual(marcado('serviços gerenciados de segurança'), ['serviços gerenciados de segurança'])
+  assert.deepEqual(marcado('MDR 24x7 e detecção e resposta gerenciada'), ['MDR', 'detecção e resposta gerenciada'])
+  assert.deepEqual(socTermosDestaque([]), [])
+})
+
+test('SOC: fonte do termo — objeto, itens (quantos) e informação complementar', () => {
+  const r = { objeto: 'Contratação de SIEM', info_complementar: 'Inclui centro de operações de segurança',
+    itens: [{ descricao: 'Licença SIEM' }, { descricao: 'Switch' }, { descricao: 'Coletor de SIEM' }] }
+  assert.deepEqual(socFontes(r, ['SIEM']), { objeto: true, itens: 2, info: false })
+  assert.deepEqual(socFontes(r, ['Centro de operações de segurança']), { objeto: false, itens: 0, info: true })
+  assert.deepEqual(socFontes({ objeto: 'x', info_complementar: 'x' }, ['SIEM']), { objeto: false, itens: 0, info: false })
+  assert.deepEqual(socFontes({ objeto: 'SIEM', info_complementar: 'SIEM' }, ['SIEM']), { objeto: true, itens: 0, info: false })  // info igual ao objeto não duplica
+  assert.deepEqual(socFontes(undefined, ['SIEM']), { objeto: false, itens: 0, info: false })
+})

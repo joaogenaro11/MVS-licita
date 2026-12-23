@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, SEARCH_PLACEHOLDER, Select, Selos, Star, TIPO, ValorMinimo, BotaoExcel } from '../components/ui.jsx'
+import { Atalhos, Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, SEARCH_PLACEHOLDER, Select, Selos, SocBadge, Star, TIPO, ValorMinimo, BotaoExcel } from '../components/ui.jsx'
 import { daysUntil, fmtDate, money, relDays, UFS } from '../lib/format.js'
 import { exportarOportunidades } from '../lib/exportar.js'
-import { ATESTADO_OPTS, buscaSalvavel, bySearchThen, filterItems, FOCO_OPTS, territorioOpts, matchesPriority, portfolioCounts, SORTS, uniqueSorted, valorCard } from '../lib/filters.js'
+import { ATESTADO_OPTS, buscaSalvavel, buscaTemSoc, bySearchThen, contagemAtalhos, filterItems, FOCO_OPTS, territorioOpts, matchesPriority, portfolioCounts, SORTS, uniqueSorted, valorCard } from '../lib/filters.js'
 
 export const EMPTY_FILTERS = {
   q: '', portfolio: 'tudo', orgao: '', uf: '', municipio: '', modalidade: '', estagio: '', oferta: '', selo: '', vmin: '', vmax: '',
@@ -24,11 +24,11 @@ export default function Oportunidades({ data, filters, setFilters, sort = 'score
     ofertas: uniqueSorted(items.flatMap((i) => i.classificacao?.ofertas || [])),
   }), [items])
 
-  const { result, counts } = useMemo(() => {
+  const { result, counts, atalhos } = useMemo(() => {
     const semPortfolio = filterItems(items, { ...filters, portfolio: 'tudo' }, ctx)
     const counts = portfolioCounts(semPortfolio)
     const r = filterItems(items, filters, ctx)
-    return { result: r.sort(bySearchThen(SORTS[sort] || SORTS.score)), counts }
+    return { result: r.sort(bySearchThen(SORTS[sort] || SORTS.score)), counts, atalhos: contagemAtalhos(filterItems, items, filters, ctx) }
   }, [items, filters, ctx, sort])
 
   const set = (k) => (v) => { setFilters({ ...filters, [k]: v }); setLimit(PAGE) }
@@ -55,6 +55,13 @@ export default function Oportunidades({ data, filters, setFilters, sort = 'score
             {more ? 'Menos filtros' : 'Mais filtros'}{active ? ` (${active})` : ''}
           </button>
         </div>
+        <div className="mt-3">
+          <Atalhos itens={[
+            { key: 'soc', label: 'SOC', n: atalhos.soc, on: filters.soc, onChange: set('soc'), title: 'Security Operations Center: centro de operações de segurança, SIEM, MDR/MSSP, resposta a incidentes. Inclui registros fora do portfólio TLS.' },
+            { key: 'prioritarios', label: 'Órgãos prioritários', n: atalhos.prioritarios, on: filters.prioritarios, onChange: set('prioritarios') },
+            { key: 'favoritos', label: 'Favoritos', n: atalhos.favoritos, on: filters.favoritos, onChange: set('favoritos') },
+          ]} />
+        </div>
         {more && (
           <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
             <Field label="Aderência mínima"><Select value={filters.scoreMin} onChange={set('scoreMin')} placeholder="Qualquer" options={SCORE_MIN_OPTS} /></Field>
@@ -74,8 +81,6 @@ export default function Oportunidades({ data, filters, setFilters, sort = 'score
             <Field label="Região"><Select value={filters.foco} onChange={set('foco')} placeholder="Nacional" options={FOCO_OPTS} /></Field>
             <Field label="Atestados"><Select value={filters.atestado} onChange={set('atestado')} placeholder="Qualquer" options={ATESTADO_OPTS} /></Field>
             <Field label="Território (vendedor)"><Select value={filters.territorio} onChange={set('territorio')} options={territorioOpts(meta, ctx.auth?.perfil?.nome)} /></Field>
-            <label className="flex items-end gap-2 pb-2 text-[13px]"><input type="checkbox" checked={filters.prioritarios} onChange={(e) => set('prioritarios')(e.target.checked)} /> Órgãos prioritários</label>
-            <label className="flex items-end gap-2 pb-2 text-[13px]"><input type="checkbox" checked={filters.favoritos} onChange={(e) => set('favoritos')(e.target.checked)} /> Somente favoritos</label>
             <div className="col-span-2 flex flex-col gap-1 md:col-span-4 lg:col-span-6">
               <span className="text-[11px] text-ink-2">Buscas salvas</span>
               <BuscasSalvas filters={filters} setFilters={setFilters} ctx={ctx} />
@@ -100,7 +105,14 @@ export default function Oportunidades({ data, filters, setFilters, sort = 'score
         </span>
       </div>
 
-      {result.length === 0 ? <Empty>Nenhuma oportunidade com esses filtros na base coletada.</Empty> : (
+      {result.length === 0 ? (
+        <Empty>
+          {filters.soc ? 'Nenhum registro SOC com esses filtros na base coletada.' : 'Nenhuma oportunidade com esses filtros na base coletada.'}
+          {filters.soc && active > 1 ? (
+            <button className="ml-3 text-brand hover:underline" onClick={() => setFilters({ ...EMPTY_FILTERS, portfolio: filters.portfolio, soc: true })}>limpar outros filtros</button>
+          ) : null}
+        </Empty>
+      ) : (
         <ul className="flex flex-col gap-px bg-line">
           {result.slice(0, limit).map((r) => (
             <OppCard key={r.id} r={r} L={L} ctx={ctx} onOpen={onOpen} />
@@ -121,6 +133,7 @@ export function OppCard({ r, L, ctx, onOpen }) {
   const prazo = r.data_encerramento_proposta
   const dias = daysUntil(prazo)
   const prio = matchesPriority(r, ctx.priorityOrgs)
+  const soSoc = c.so_soc === true   // fora do portfólio TLS: sem nota e sem estrela
   return (
     <li className="bg-white p-4 hover:bg-[#fafafa]">
       <div className="flex gap-4">
@@ -131,6 +144,7 @@ export function OppCard({ r, L, ctx, onOpen }) {
             {r.modalidade?.nome ? <Badge>{r.modalidade.nome}</Badge> : null}
             <FamiliaChips c={c} familias={ctx.familias} />
             <PortfolioBadge c={c} />
+            <SocBadge r={r} />
             {prio ? <Badge className="bg-[#f6f2ff] text-[#6929c4] ring-[#d4bbff]">Órgão prioritário</Badge> : null}
             <ComercialBadges c={c} />
           </div>
@@ -159,8 +173,8 @@ export function OppCard({ r, L, ctx, onOpen }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <ScoreBadge c={c} />
-          <Star on={ctx.isFav(r.id)} onClick={() => ctx.toggleFav(r)} />
+          {soSoc ? null : <ScoreBadge c={c} />}
+          {soSoc ? null : <Star on={ctx.isFav(r.id)} onClick={() => ctx.toggleFav(r)} />}
         </div>
       </div>
     </li>
@@ -182,11 +196,12 @@ function BuscasSalvas({ filters, setFilters, ctx }) {
   if (!ctx.prefs) return null
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-      {!salvas.length && !buscaSalvavel(filters) ? <span className="text-muted">Nenhuma. Digite uma palavra-chave para salvar a busca.</span> : null}
+      {!salvas.length && !buscaSalvavel(filters) ? <span className="text-muted">Nenhuma. Digite uma palavra-chave ou ligue o filtro SOC para salvar a busca.</span> : null}
       {buscaSalvavel(filters) ? <button type="button" onClick={salvar} className="text-brand hover:underline">Salvar esta busca</button> : null}
       {salvas.map((b) => (
         <span key={b.nome} className="inline-flex items-center bg-field ring-1 ring-line">
           <button type="button" className="px-2 py-0.5 hover:text-brand" title={b.filtros?.q} onClick={() => setFilters({ ...EMPTY_FILTERS, ...b.filtros })}>{b.nome}</button>
+          {buscaTemSoc(b) ? <span className="mr-1"><Badge className="bg-brand text-white ring-brand" title="Esta busca guarda o filtro SOC ligado">SOC</Badge></span> : null}
           <button type="button" className="px-1.5 text-muted hover:text-bad" aria-label={`Remover busca ${b.nome}`} onClick={() => remover(b.nome)}>×</button>
         </span>
       ))}
