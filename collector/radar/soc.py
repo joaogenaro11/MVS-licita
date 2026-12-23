@@ -264,7 +264,7 @@ def _so_firewall_gerenciado(n: str, achados: list[tuple[int, str, int, int]]) ->
     """Firewall gerenciado puro não é SOC: o único termo é "serviços gerenciados de segurança" (ou sua sigla MSS) e o
     texto fala de firewall/NGFW sem SOC, SIEM, monitoramento ou resposta a incidentes."""
     rotulos = {r for _o, r, _i, _f in achados}
-    if not rotulos or not rotulos <= _SO_GERENCIADO or "Serviços gerenciados de segurança" not in rotulos:
+    if not rotulos or not rotulos <= _SO_GERENCIADO:
         return False
     return bool(_FIREWALL.search(n)) and not _SINAL_SOC.search(n)
 

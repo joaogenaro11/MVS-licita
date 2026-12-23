@@ -186,13 +186,16 @@ também a contratação de origem; no PCA, o item como um texto só) e devolve `
 - **Só com qualificador de segurança digital na mesma frase:** "tratamento e resposta a incidentes" (defesa civil,
   trânsito e saúde não contam) e "inteligência de ameaças" (ameaça biológica ou natural não conta; vale com
   cibernética, segurança da informação, SIEM, vulnerabilidades, malware etc.).
-- **Serviços gerenciados de segurança** sozinho, em texto que fala de firewall/NGFW/UTM e **não** de SOC, SIEM,
+- **Serviços gerenciados de segurança** (ou a sigla **MSS**) sozinho, em texto que fala de firewall/NGFW/UTM e **não** de SOC, SIEM,
   monitoramento ou resposta a incidentes, **não conta**: firewall gerenciado puro não é SOC.
 - **Monitoramento de segurança em regime contínuo:** "monitoramento" + segurança digital (da informação, cibernética,
   de redes, incidentes, ameaças) + regime contínuo (24x7, 24 horas, ininterrupto) **na mesma frase**: a janela não cruza
   ponto final, ponto e vírgula, barra vertical, parágrafo (linha em branco) nem item de lista. A quebra de linha simples
   não corta, porque os textos do PNCP vêm quebrados à força em cerca de 70 colunas, no meio da frase. Segurança
   patrimonial, vigilância e CFTV não contam.
+- **Limites conhecidos** (fixados em teste; não são o comportamento ideal, mudar exige decisão):
+  - Uma lista com **um item por linha, sem marcador, ponto nem ponto e vírgula** ("Monitoramento de câmeras 24 horas⏎Treinamento em segurança da informação") junta os itens numa frase só e ainda marca monitoramento 24x7. O corte por quebra de linha simples foi descartado de propósito: marcaria falso negativo em texto quebrado em 70 colunas.
+  - **SOC-lite** fica de fora: "Serviços gerenciados de segurança, NGFW, gestão de logs e correlação de eventos", sem SOC, SIEM, monitoramento ou incidente no texto, não marca.
 - **Siglas ambíguas (SOC, MDR, SOAR, MSS):** só contam com **contexto de segurança** por perto (segurança, cibernética,
   incidentes, ameaças, monitoramento, SIEM, 24x7...) e **sem contexto que as anule**: "SoC" / System on Chip,
   "Soc." de Sociedade (pela grafia e pelo ponto; "Ltda", "S/A", sociedade, associação ou cooperativa por perto **não**

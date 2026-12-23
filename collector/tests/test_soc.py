@@ -390,3 +390,33 @@ def test_incidentes_de_seguranca_publica_nao_marca(texto):
 ])
 def test_resposta_a_incidentes_de_seguranca_digital_continua_marcando(texto):
     assert soc(texto)["soc"], (texto, soc(texto))
+
+
+# 13. MSS sozinho também é firewall gerenciado puro (antes só "serviços gerenciados de segurança" era tratado assim)
+@pytest.mark.parametrize("texto", [
+    "Serviços de MSS com firewall",
+    "Serviços de MSS (managed security) com firewall NGFW",
+])
+def test_mss_sozinho_com_firewall_nao_e_soc(texto):
+    assert not soc(texto)["soc"], (texto, soc(texto))
+
+
+def test_mss_com_siem_ou_monitoramento_continua_marcando():
+    assert soc("Serviços de MSS com firewall e SIEM")["soc"]
+    assert "MSS" in soc("Serviços de MSS com firewall e monitoramento dos eventos")["termos"]
+
+
+# 14. LIMITES CONHECIDOS, fixados de propósito (não são o comportamento ideal; mudar a regra exige decisão do João)
+def test_limite_lista_sem_marcador_junta_itens_e_marca_monitoramento_24x7():
+    """Texto do PNCP vem quebrado em ~70 colunas, então uma quebra de linha simples não corta a frase. Uma lista com
+    um item por linha, sem marcador nem ponto, junta os itens e marca monitoramento 24x7."""
+    r = soc("Monitoramento de câmeras 24 horas\nTreinamento em segurança da informação")
+    assert r["soc"] and r["termos"] == ["Monitoramento de segurança 24x7"], r
+    # com ponto, marcador ou ponto e vírgula entre os itens, a frase é cortada e não marca
+    for sep in [".\n", ";\n", "\n- ", "\n\n"]:
+        assert not soc(f"Monitoramento de câmeras 24 horas{sep}Treinamento em segurança da informação")["soc"], sep
+
+
+def test_limite_soc_lite_sem_termo_de_soc_fica_de_fora():
+    """Gerenciado + NGFW + logs + correlação de eventos, sem SOC/SIEM/monitoramento/incidente, não marca (SOC-lite)."""
+    assert not soc("Serviços gerenciados de segurança, NGFW, gestão de logs e correlação de eventos")["soc"]
