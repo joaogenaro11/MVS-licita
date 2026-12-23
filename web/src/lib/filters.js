@@ -7,7 +7,7 @@ export function indexRecord(r) {
   const parts = [
     r.id, r.numero, r.processo, r.objeto, r.info_complementar,
     r.orgao?.nome, r.unidade?.nome, r.unidade?.municipio, r.orgao_subrogado,
-    (c.ofertas || []).join(' '), (c.termos || []).join(' '),
+    (c.ofertas || []).join(' '), (c.termos || []).join(' '), (c.soc_termos || []).join(' '),
     (r.itens || []).map((i) => i.descricao).join(' '),
     (r.fornecedores || []).map((f) => f.nome).join(' '),
     r.fornecedor?.nome,
@@ -25,6 +25,26 @@ export function matchesPortfolio(r, p) {
   if (!p || p === 'tudo') return true
   return portfolioOf(r).includes(p)
 }
+
+/** Filtro SOC (Security Operations Center). A marca vem da classificação (privada, só no Supabase):
+ *  `soc` = o detector da coleta achou termo de SOC; `so_soc` = é SOC e NÃO casa nenhuma oferta TLS.
+ *  Registro só-SOC só aparece quando o filtro SOC está ligado: fora dele não entra nas listas, nos
+ *  contadores (Tudo/Logo/MVS, Dashboard) nem no CRM automático. */
+export const isSoc = (r) => r?.classificacao?.soc === true
+export const isSoSoc = (r) => r?.classificacao?.so_soc === true
+export const passaSoc = (r, f) => (f?.soc ? isSoc(r) : !isSoSoc(r))
+/** Remove os só-SOC (para contadores e totais que não têm o filtro SOC). */
+export const semSoSoc = (records) => records.filter((r) => !isSoSoc(r))
+
+/** "Por que é SOC": termos que casaram e o trecho do texto; null quando o registro não é SOC. */
+export function socMotivo(r) {
+  const c = r?.classificacao
+  if (!c?.soc) return null
+  return { termos: c.soc_termos || [], trecho: c.soc_trecho || '' }
+}
+
+/** A busca pode ser salva quando tem palavra-chave ou o filtro SOC ligado (os filtros vão junto). */
+export const buscaSalvavel = (f) => Boolean((f?.q || '').trim()) || Boolean(f?.soc)
 
 export function portfolioCounts(records) {
   const n = { tudo: records.length, logo: 0, mvs: 0 }
@@ -164,6 +184,7 @@ export function filterItems(items, f, ctx = {}) {
   const mun = norm(f.municipio)
   return applySearch(items, f.q).filter((r) => {
     const c = r.classificacao || {}
+    if (!passaSoc(r, f)) return false
     if (!matchesPortfolio(r, f.portfolio)) return false
     if (org && !r._org.includes(org)) return false
     if (f.uf && r.unidade?.uf !== f.uf) return false
@@ -195,6 +216,7 @@ export function filterAtas(atas, f, ctx = {}) {
   const org = norm(f.orgao)
   return applySearch(atas, f.q).filter((a) => {
     const c = a.classificacao || {}
+    if (!passaSoc(a, f)) return false
     if (!matchesPortfolio(a, f.portfolio)) return false
     if (org && !a._org.includes(org)) return false
     if (f.vigencia === 'vigentes' && !['vigente', 'vence_em_breve'].includes(a.vigencia_status)) return false

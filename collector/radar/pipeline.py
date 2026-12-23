@@ -30,6 +30,7 @@ from .normalize import (STAGE_LABELS, adesao_assessment, compra_ids, normalize_a
                         normalize_contrato, normalize_pca_items, portal_name, refresh_ata_vigencia,
                         restage, safe_url, vencimento)
 from .pncp import CONSULTA_BASE, PNCPClient, SourceError
+from .soc import detectar_soc
 from .store import Store, write_json_atomic
 
 log = logging.getLogger("radar")
@@ -113,7 +114,11 @@ class Runner:
         return self.ofertas.prefiltro()
 
     def relevant_text(self, *texts: str | None) -> bool:
-        return bool(self._prefilter.search(norm_ofertas(" ".join(t for t in texts if t))))
+        """Pré-filtro da coleta: cita algum termo/marca da base de ofertas OU é um texto de SOC.
+        (O dado bruto é público do PNCP; a marca de SOC só existe na classificação, que é privada.)"""
+        if self._prefilter.search(norm_ofertas(" ".join(t for t in texts if t))):
+            return True
+        return detectar_soc(texts)["soc"]
 
     def _build_ti_generico(self) -> re.Pattern | None:
         termos = {norm_ofertas(t) for t in self.cobertura.get("termos_ti_genericos") or [] if norm_ofertas(t)}
@@ -184,7 +189,7 @@ class Runner:
         if not item:
             return
         if not known:
-            if not self.classify_item(item)["tls"]:
+            if not _interessa(self.classify_item(item)):
                 # candidato só enquanto ainda dá para participar; não é publicado até os itens casarem
                 if not motivo or item.get("estagio") not in ESTAGIOS_ABERTOS:
                     return
@@ -201,7 +206,7 @@ class Runner:
         if not ata:
             return
         if not known:
-            if not self.classify_item(ata)["tls"]:
+            if not _interessa(self.classify_item(ata)):
                 return
         self._count(self.store.upsert(self.store.atas, ata, self.now_iso))
         self._apply_pending_links(ata["id"])
@@ -220,7 +225,7 @@ class Runner:
         if ata_id:
             self._link_contract_to_ata(ata_id, ct)
         if not known:
-            if not self.classify_item(ct)["tls"]:
+            if not _interessa(self.classify_item(ct)):
                 return
         self._count(self.store.upsert(self.store.items, ct, self.now_iso))
 
@@ -525,7 +530,7 @@ class Runner:
             if not known:
                 if not self.relevant_text(item["objeto"], item.get("info_complementar")):
                     continue
-                if not self.classify_item(item)["tls"]:
+                if not _interessa(self.classify_item(item)):
                     continue
             self._count(self.store.upsert(self.store.items, item, self.now_iso))
 
@@ -611,7 +616,7 @@ class Runner:
         def candidato(x: dict) -> bool:
             c = x.get("classificacao") or {}
             # casou oferta, cita uma marca, ou é edital genérico de TI de valor alto/órgão relevante
-            return bool(c.get("tls") or c.get("sinais") or x.get("candidato_itens"))
+            return bool(c.get("tls") or c.get("soc") or c.get("sinais") or x.get("candidato_itens"))
 
         def prioridade(x: dict) -> tuple:
             # propostas abertas primeiro e, dentro delas, os editais de maior valor
@@ -771,17 +776,10 @@ def _compact(item: dict) -> dict:
     return out
 
 
-def classificar_registro(base: BaseOfertas, item: dict) -> dict:
-    """Textos analisados: objeto/descrição, informação complementar, cada item (isolado),
-    descrição do item de PCA e, para atas, o objeto/informação da contratação de origem.
-
-    Item de PCA é UM item só: a ficha técnica (objeto) e a classe/nome/descrição
-    (info_complementar) viram um único texto, para que um "excluir" de um lado valha para o
-    outro (ex.: "SWITCH" na classe e "TIPO: NÃO GERENCIÁVEL" na ficha). Contratação, ata e
-    contrato continuam texto a texto: edital com lotes mistos não cai por causa de um lote."""
-    ctx = {"estagio": item.get("estagio"), "valor": valor_registro(item)}
+def textos_do_registro(item: dict) -> tuple[list[str | None], bool]:
+    """Textos analisados (a base de ofertas e o detector de SOC leem os mesmos) e se há itens."""
     if item.get("tipo") == "pca":
-        return base.classificar([" | ".join(t for t in (item.get("objeto"), item.get("info_complementar")) if t)], **ctx)
+        return [" | ".join(t for t in (item.get("objeto"), item.get("info_complementar")) if t)], True
     compra = item.get("compra") or {}
     textos = [item.get("objeto"), item.get("info_complementar")]
     if item.get("tipo") == "ata":
@@ -791,7 +789,36 @@ def classificar_registro(base: BaseOfertas, item: dict) -> dict:
         textos += [i.get("descricao") for i in itens]
     elif item.get("itens_texto"):
         textos += item["itens_texto"].split(" | ")
-    return base.classificar(textos, tem_itens=bool(itens or item.get("itens_texto")), **ctx)
+    return textos, bool(itens or item.get("itens_texto"))
+
+
+def classificar_registro(base: BaseOfertas, item: dict) -> dict:
+    """Textos analisados: objeto/descrição, informação complementar, cada item (isolado),
+    descrição do item de PCA e, para atas, o objeto/informação da contratação de origem.
+
+    Item de PCA é UM item só: a ficha técnica (objeto) e a classe/nome/descrição
+    (info_complementar) viram um único texto, para que um "excluir" de um lado valha para o
+    outro (ex.: "SWITCH" na classe e "TIPO: NÃO GERENCIÁVEL" na ficha). Contratação, ata e
+    contrato continuam texto a texto: edital com lotes mistos não cai por causa de um lote.
+
+    A marca de SOC (`soc`, `soc_termos`, `soc_trecho`) vem do detector sobre os mesmos textos e fica
+    DENTRO da classificação: é privada (vai ao Supabase, nunca à branch `data`)."""
+    ctx = {"estagio": item.get("estagio"), "valor": valor_registro(item)}
+    textos, tem_itens = textos_do_registro(item)
+    if item.get("tipo") == "pca":
+        c = base.classificar(textos, **ctx)
+    else:
+        c = base.classificar(textos, tem_itens=tem_itens, **ctx)
+    s = detectar_soc(textos)
+    c["soc"] = s["soc"]
+    if s["soc"]:
+        c["soc_termos"], c["soc_trecho"] = s["termos"], s["trecho"]
+    return c
+
+
+def _interessa(c: dict) -> bool:
+    """Guarda o registro na coleta: casou oferta TLS ou é de SOC."""
+    return bool(c.get("tls") or c.get("soc"))
 
 
 ESTAGIOS_ABERTOS = {"propostas_abertas", "publicada", "preparacao"}
@@ -885,9 +912,13 @@ def export_site(data_dir: Path, out_dir: Path, config_dir: Path, ofertas: BaseOf
     def keep(r: dict) -> bool:
         """Fica no site enquanto não vencer. Entra quando casa alguma oferta TLS e, depois
         disso, só sai ao vencer (a base histórica mantém tudo, inclusive os vencidos)."""
-        publicado = r.get("publicado_em") or (r.get("classificacao") or {}).get("tls")
-        if not publicado:
+        c = r.get("classificacao") or {}
+        publicado = r.get("publicado_em") or c.get("tls")
+        # SOC sem oferta TLS: só entra no site para quem liga o filtro SOC (`so_soc`); não conta nas listas,
+        # nos contadores nem no CRM automático
+        if not publicado and not c.get("soc"):
             return False
+        c["so_soc"] = bool(c.get("soc") and not publicado)
         vence_em, vencido, motivo = vencimento(r, now, venc_cfg)
         r["vence_em"], r["vence_motivo"] = vence_em, motivo
         if vencido:
@@ -908,8 +939,10 @@ def export_site(data_dir: Path, out_dir: Path, config_dir: Path, ofertas: BaseOf
     write_json_atomic(out / "opportunities.json", {"gerado_em": store.meta.get("gerado_em"), "items": items}, compact=True)
     write_json_atomic(out / "atas.json", {"gerado_em": store.meta.get("gerado_em"), "items": atas}, compact=True)
     meta = dict(store.meta)
-    meta["publicado"] = {"oportunidades": len(items), "atas": len(atas), "criterio": "casou ao menos uma oferta TLS",
-                         "vencidos_fora_do_site": removidos["vencidos"]}
+    so_soc = sum(1 for r in items + atas if (r.get("classificacao") or {}).get("so_soc"))
+    meta["publicado"] = {"oportunidades": len(items), "atas": len(atas),
+                         "criterio": "casou ao menos uma oferta TLS, ou é de SOC (só aparece com o filtro SOC ligado)",
+                         "so_soc": so_soc, "vencidos_fora_do_site": removidos["vencidos"]}
     meta["lookups"] = lookups
     write_json_atomic(out / "meta.json", meta)
     return {"oportunidades": len(items), "atas": len(atas)}

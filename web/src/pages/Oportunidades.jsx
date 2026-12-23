@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react'
 import { Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, SEARCH_PLACEHOLDER, Select, Selos, Star, TIPO, ValorMinimo, BotaoExcel } from '../components/ui.jsx'
 import { daysUntil, fmtDate, money, relDays, UFS } from '../lib/format.js'
 import { exportarOportunidades } from '../lib/exportar.js'
-import { ATESTADO_OPTS, bySearchThen, filterItems, FOCO_OPTS, territorioOpts, matchesPriority, portfolioCounts, SORTS, uniqueSorted, valorCard } from '../lib/filters.js'
+import { ATESTADO_OPTS, buscaSalvavel, bySearchThen, filterItems, FOCO_OPTS, territorioOpts, matchesPriority, portfolioCounts, SORTS, uniqueSorted, valorCard } from '../lib/filters.js'
 
 export const EMPTY_FILTERS = {
   q: '', portfolio: 'tudo', orgao: '', uf: '', municipio: '', modalidade: '', estagio: '', oferta: '', selo: '', vmin: '', vmax: '',
-  pubDe: '', pubAte: '', prazoAte: '', scoreMin: '', familia: '', tipo: '', foco: '', atestado: '', territorio: '', prioritarios: false, favoritos: false, ocultarSemValor: false,
+  pubDe: '', pubAte: '', prazoAte: '', scoreMin: '', familia: '', tipo: '', foco: '', atestado: '', territorio: '', prioritarios: false, favoritos: false, ocultarSemValor: false, soc: false,
 }
 export const familiaOpts = (meta) => (meta.lookups?.familias || []).map((f) => ({ value: f.id, label: f.nome }))
 export const SELO_OPTS = [{ value: 'falso_positivo', label: 'Possível falso positivo' }]
@@ -172,8 +172,8 @@ function BuscasSalvas({ filters, setFilters, ctx }) {
   const salvas = ctx.prefs?.prefs?.buscas_salvas || []
   const salvar = () => {
     const q = (filters.q || '').trim()
-    if (!q) return
-    const nome = window.prompt('Nome para esta busca:', q.slice(0, 40))
+    if (!buscaSalvavel(filters)) return
+    const nome = window.prompt('Nome para esta busca:', (q || 'SOC').slice(0, 40))
     if (!nome) return
     const next = [...salvas.filter((b) => b.nome !== nome), { nome, filtros: filters }]
     ctx.prefs.update({ buscas_salvas: next.slice(-15) })
@@ -182,8 +182,8 @@ function BuscasSalvas({ filters, setFilters, ctx }) {
   if (!ctx.prefs) return null
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-      {!salvas.length && !filters.q?.trim() ? <span className="text-muted">Nenhuma. Digite uma palavra-chave para salvar a busca.</span> : null}
-      {filters.q?.trim() ? <button type="button" onClick={salvar} className="text-brand hover:underline">Salvar esta busca</button> : null}
+      {!salvas.length && !buscaSalvavel(filters) ? <span className="text-muted">Nenhuma. Digite uma palavra-chave para salvar a busca.</span> : null}
+      {buscaSalvavel(filters) ? <button type="button" onClick={salvar} className="text-brand hover:underline">Salvar esta busca</button> : null}
       {salvas.map((b) => (
         <span key={b.nome} className="inline-flex items-center bg-field ring-1 ring-line">
           <button type="button" className="px-2 py-0.5 hover:text-brand" title={b.filtros?.q} onClick={() => setFilters({ ...EMPTY_FILTERS, ...b.filtros })}>{b.nome}</button>

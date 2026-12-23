@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Kpi } from '../components/ui.jsx'
 import { fmtDate, moneyCompact } from '../lib/format.js'
-import { aggregateValue, passaValor, SEM_TERRITORIO, semDono, SORTS } from '../lib/filters.js'
+import { aggregateValue, passaValor, SEM_TERRITORIO, semDono, semSoSoc, SORTS } from '../lib/filters.js'
 import { OppCard } from './Oportunidades.jsx'
 import { AtaCard } from './Atas.jsx'
 
@@ -28,7 +28,10 @@ export function NovaBusca({ className = '' }) {
 }
 
 export default function Dashboard({ data, ctx, go, onOpen, filtroValor = {} }) {
-  const { items, atas, meta } = data
+  const { meta } = data
+  // registros só-SOC (sem oferta TLS) só aparecem com o filtro SOC: ficam fora dos totais e dos destaques
+  const items = useMemo(() => semSoSoc(data.items), [data.items])
+  const atas = useMemo(() => semSoSoc(data.atas), [data.atas])
   const k = useMemo(() => {
     const abertas = items.filter((i) => i.estagio === 'propostas_abertas')
     const atasVig = atas.filter((a) => ['vigente', 'vence_em_breve'].includes(a.vigencia_status))

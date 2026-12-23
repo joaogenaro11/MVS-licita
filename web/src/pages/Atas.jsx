@@ -7,7 +7,7 @@ import { familiaOpts, SELO_OPTS } from './Oportunidades.jsx'
 
 export const EMPTY_ATA_FILTERS = {
   q: '', portfolio: 'tudo', orgao: '', vigencia: 'vigentes', adesao: '', oferta: '', selo: '', vmin: '', vmax: '', scoreMin: '', familia: '', uf: '', foco: '', atestado: '', territorio: '', ocultarSemValor: false,
-  prioritarios: false, favoritos: false,
+  prioritarios: false, favoritos: false, soc: false,
 }
 
 const PAGE = 50
