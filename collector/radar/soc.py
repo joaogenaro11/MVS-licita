@@ -7,12 +7,18 @@ Regras (sem acento e sem diferenciar maiúsculas; palavra inteira):
   * **Termos fortes** bastam sozinhos: nomes por extenso ("centro de operações de segurança", "security
     operations center", "managed security services", "detecção e resposta a incidentes"), ferramentas de SIEM
     (SIEM, QRadar, Splunk Enterprise Security, Microsoft Sentinel...) e siglas sem outro uso (ETIR, CSIRT, MSSP).
+  * **Termos condicionais** (precisam de qualificador de segurança digital na mesma frase): "tratamento e resposta a
+    incidentes" (defesa civil, trânsito e saúde não contam) e "inteligência de ameaças" (ameaça biológica não conta).
   * **Siglas ambíguas** (SOC, MDR, SOAR, MSS) só contam com **contexto de segurança** por perto (segurança,
     cibernética, incidentes, ameaças, monitoramento, SIEM, 24x7...) e **sem contexto que as anule**:
     "SoC"/system on chip, "Soc." de Sociedade, SOC 2 (relatório de auditoria), saúde ocupacional, "taxa de
-    administração (MDR)" de cartão, repasse do MDR (Ministério do Desenvolvimento Regional), "soar" o alarme...
+    administração (MDR)" de cartão, repasse do MDR (Ministério do Desenvolvimento Regional), alarme...
+    MDR, SOAR e MSS só valem na grafia original em maiúsculas ("soar" do verbo não conta).
+  * **Serviços gerenciados de segurança** sozinho, em texto que fala de firewall/NGFW e não de SOC, SIEM,
+    monitoramento ou resposta a incidentes, não conta: firewall gerenciado puro não é SOC.
   * **Monitoramento de segurança 24x7**: monitoramento + segurança digital (informação, cibernética, incidentes,
-    ameaças) + regime contínuo (24x7, 24 horas, ininterrupto) no mesmo trecho. Segurança patrimonial/CFTV não conta.
+    ameaças) + regime contínuo (24x7, 24 horas, ininterrupto) na mesma frase (a janela não cruza . ; | nem parágrafo/item de
+    lista). Segurança patrimonial/CFTV não conta.
 
 A marca fica só na classificação privada (Supabase): o branch `data` público não recebe a classificação.
 """
@@ -58,12 +64,33 @@ FORTES: list[tuple[str, re.Pattern]] = [(r, _rx(p)) for r, p in [
     ("Orquestração e resposta de segurança (SOAR)", r"security\s+orchestration\w*|orquestracao[\s,]+automacao\s+e\s+resposta"),
     ("Detecção e resposta a incidentes", r"deteccao\s+e\s+resposta\s+(?:a|de|aos|as)\s+(?:incidentes?|ameacas?)"),
     ("Resposta a incidentes de segurança",
-     r"resposta\s+(?:a|de|aos)\s+incidentes?\s+(?:de\s+)?(?:seguranca|ciberneticos?|ciberneticas?)"
-     r"|tratamento\s+e\s+resposta\s+(?:a|de|aos)\s+incidentes?"),
+     r"resposta\s+(?:a|de|aos)\s+incidentes?\s+(?:de\s+)?(?:seguranca|ciberneticos?|ciberneticas?)"),
     ("ETIR", r"etirs?"),
     ("CSIRT", r"csirts?"),
-    ("Inteligência de ameaças", r"inteligencia\s+(?:de|em|contra|sobre)\s+ameacas?(?:\s+ciberneticas?)?|(?:cyber\s+)?threat\s+intelligence"),
+    ("Inteligência de ameaças", r"(?:cyber\s+)?threat\s+intelligence|inteligencia\s+(?:de|em|contra|sobre)\s+ameacas?\s+ciberneticas?"),
 ]]
+
+# Termos que só valem com um qualificador de segurança digital na mesma frase: (rótulo, regex, qualificador).
+# Contam sob o mesmo rótulo (e a mesma ordem) do termo forte correspondente.
+_QUALIFICA_INCIDENTE = re.compile(
+    r"ciber|cyber|seguranca\s+(?:da\s+informacao|digital|logica|de\s+(?:ti|tic|redes?|dados))|"
+    r"tecnologia\s+da\s+informacao|computacion|redes?\s+de\s+computadores|\bti\b|\btic\b|\bsic\b|"
+    r"\bcsirt\b|\betir\b|\bsoc\b|siem|"
+    r"vulnerabilidade|malware|ransomware|intrusao|invasao|phishing|endpoint|firewall"
+)
+_QUALIFICA_AMEACA = re.compile(
+    r"ciber|cyber|seguranca\s+(?:da\s+informacao|digital|logica|de\s+(?:ti|tic|redes?|dados))|"
+    r"incidentes?\s+de\s+seguranca|seguranca\s+(?:corporativa|computacional)|"
+    r"\bsoc\b|siem|malware|ransomware|phishing|intrusao|invasao|vulnerabilidade|endpoint|firewall|\bedr\b|\bxdr\b|"
+    r"ataques?\s+(?:hacker|digitai|a\s+(?:redes?|sistemas?))|\bhackers?\b"
+)
+CONDICIONAIS: list[tuple[str, re.Pattern, re.Pattern]] = [
+    ("Resposta a incidentes de segurança",
+     _rx(r"tratamento\s+e\s+resposta\s+(?:a|de|aos)\s+incidentes?"), _QUALIFICA_INCIDENTE),
+    ("Inteligência de ameaças",
+     _rx(r"inteligencia\s+(?:de|em|contra|sobre)\s+ameacas?"), _QUALIFICA_AMEACA),
+]
+JANELA_QUALIFICA = 100  # caracteres de cada lado, sem cruzar fim de frase
 
 # Siglas que só contam com contexto: (rótulo, regex da sigla, rótulo mostrado)
 SIGLAS = [(r, _rx(p)) for r, p in [
@@ -89,9 +116,11 @@ CTX_ANULA = re.compile(
     r"estado\s+de\s+carga|state\s+of\s+charge|bateria|nobreak|"
     r"cartao|taxa\s+de\s+administracao|desenvolvimento\s+regional|contrato\s+de\s+repasse|"
     r"alarme|sirene|campainha|"
-    r"vigilancia|patrimonial|portaria|cftv|"
-    r"sociedade|associacao|cooperativa|\bltda\b|\bs\s*/\s*a\b"
-)
+    r"vigilancia|patrimonial|portaria|cftv"
+)   # "Soc." de Sociedade é tratado em _sigla_valida (pela grafia e pelo ponto), não por palavras da vizinhança
+
+# siglas que só valem na grafia original em maiúsculas (como SoC): "soar" é verbo, "mdr"/"mss" minúsculos são ruído
+SIGLAS_SO_MAIUSCULAS = {"MDR", "SOAR", "MSS"}
 
 # monitoramento de segurança digital + regime contínuo
 _MONITORA = re.compile(r"monitoramento|monitoracao|monitorar|acompanhamento\s+continuo")
@@ -112,13 +141,50 @@ _PISTA = re.compile(
 )
 
 
-def _ascii_minusculo(texto: str) -> str:
-    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("ascii").lower()
+def _montar_tabela() -> tuple[dict[int, str], re.Pattern]:
+    """Tabela de str.translate que tira o acento mantendo 1 caractere por caractere (então as posições do texto
+    normalizado são as do original), e o padrão dos poucos caracteres que não cabem nisso (ligaduras, ½...)."""
+    tabela: dict[int, str] = {}
+    especiais: list[str] = []
+    for cp in range(0x80, 0x10000):
+        ch = chr(cp)
+        if not ch.isprintable() and not ch.isspace():
+            continue
+        base = "".join(c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c)).lower()
+        if base == ch:
+            continue
+        if len(base) == 1:
+            tabela[cp] = base
+        else:
+            especiais.append(re.escape(ch))
+    return tabela, re.compile("[" + "".join(especiais) + "]") if especiais else re.compile(r"(?!x)x")
 
 
-def _normalizar(texto: str) -> tuple[str, list[int]]:
+_TABELA, _ESPECIAIS = _montar_tabela()
+_NAO_ASCII = re.compile(r"[^\x00-\x7f]+")
+
+
+def _sem_acento(m: re.Match) -> str:
+    return m.group().translate(_TABELA)
+
+
+def _normalizar(texto: str) -> tuple[str, "range | list[int]"]:
     """Sem acento e em minúsculas, mantendo a pontuação e o tamanho dos espaços; devolve também, para cada
-    caractere normalizado, a posição do caractere original (para montar o trecho com o texto publicado)."""
+    caractere normalizado, a posição do caractere original (para montar o trecho com o texto publicado).
+
+    Caminho rápido (o normal): o texto inteiro de uma vez, com str.translate/str.lower, em que a posição é a
+    identidade (`range`, sem lista). O caminho lento, caractere a caractere, só roda se o texto tiver algum caractere
+    que muda de tamanho ao normalizar."""
+    if texto.isascii():
+        return texto.lower(), range(len(texto))
+    if not _ESPECIAIS.search(texto):
+        n = _NAO_ASCII.sub(_sem_acento, texto).lower()   # só as sequências com acento passam pela tabela
+        if len(n) == len(texto):
+            return n, range(len(n))
+    return _normalizar_lento(texto)
+
+
+def _normalizar_lento(texto: str) -> tuple[str, list[int]]:
     out: list[str] = []
     pos: list[int] = []
     for i, ch in enumerate(texto):
@@ -131,17 +197,35 @@ def _normalizar(texto: str) -> tuple[str, list[int]]:
     return "".join(out), pos
 
 
+# Fim de frase: . ; | , linha em branco (parágrafo) e item de lista (quebra seguida de -, •, * ou numeração). A quebra de
+# linha simples NÃO corta: os textos do PNCP vêm quebrados à força em ~70 colunas, no meio da frase.
+_FIM_FRASE = re.compile(r"[;|]|\.(?=\s|$)|\r?\n[ \t]*\r?\n|\r?\n[ \t]*(?:[-•*]\s|\d{1,2}\s*[.)]\s)")
+
+
+def _janela_frase(n: str, ini: int, fim: int, tam: int) -> str:
+    """Janela de `tam` caracteres de cada lado, cortada no fim de frase mais próximo de cada lado."""
+    a0 = max(0, ini - tam)
+    a = a0
+    for m in _FIM_FRASE.finditer(n, a0, ini):
+        a = m.end()
+    b = min(len(n), fim + tam)
+    m = _FIM_FRASE.search(n, fim, b)
+    return n[a:(m.start() if m else b)]
+
+
 def _janela(n: str, ini: int, fim: int, tam: int) -> str:
     return n[max(0, ini - tam):fim + tam]
 
 
-def _sigla_valida(rotulo: str, n: str, ini: int, fim: int, original: str, pos: list[int]) -> bool:
+def _sigla_valida(rotulo: str, n: str, ini: int, fim: int, original: str, pos) -> bool:
     """Contexto de segurança por perto e nenhum contexto que anule a sigla."""
     if not CTX_SEGURANCA.search(_janela(n, ini, fim, JANELA_CONTEXTO).replace(n[ini:fim], " ", 1)):
         return False
     if CTX_ANULA.search(_janela(n, ini, fim, JANELA_ANULA)):
         return False
     bruto = original[pos[ini]:pos[fim - 1] + 1]
+    if rotulo in SIGLAS_SO_MAIUSCULAS and bruto != bruto.upper():
+        return False                                      # "soar" (verbo), "mdr"/"Mss" minúsculos
     if rotulo == "SOC":
         if bruto.lower() == "soc" and bruto not in ("SOC", "soc", "Soc"):
             return False                                  # "SoC" (system on chip) e outras grafias mistas
@@ -152,7 +236,7 @@ def _sigla_valida(rotulo: str, n: str, ini: int, fim: int, original: str, pos: l
     return True
 
 
-def _trecho(original: str, pos: list[int], ini: int, fim: int) -> str:
+def _trecho(original: str, pos, ini: int, fim: int) -> str:
     a = max(0, pos[ini] - TAM_TRECHO[0])
     b = min(len(original), pos[fim - 1] + 1 + TAM_TRECHO[1])
     t = " ".join(original[a:b].split())
@@ -160,14 +244,29 @@ def _trecho(original: str, pos: list[int], ini: int, fim: int) -> str:
 
 
 def _monitoramento_seguranca(n: str) -> tuple[int, int] | None:
-    """Primeiro trecho com monitoramento + segurança digital + regime contínuo bem próximos."""
+    """Primeiro trecho com monitoramento + segurança digital + regime contínuo bem próximos, na mesma frase."""
     for m in _MONITORA.finditer(n):
-        ini = max(0, m.start() - JANELA_REGIME)
-        fim = m.end() + JANELA_REGIME
-        recorte = n[ini:fim]
+        recorte = _janela_frase(n, m.start(), m.end(), JANELA_REGIME)
         if _SEG_DIGITAL.search(recorte) and _REGIME.search(recorte):
             return m.start(), m.end()
     return None
+
+
+_FIREWALL = re.compile(r"firewall|\bngfw\b|\butm\b")
+_SINAL_SOC = re.compile(
+    r"\bsoc\b|\bsiem\b|monitoramento|monitoracao|monitorar|incidente|"
+    r"centro\s+de\s+operac|operations?\s+cent|\bnoc\b|resposta\s+a\s+ameaca|deteccao"
+)
+_SO_GERENCIADO = {"Serviços gerenciados de segurança", "MSS"}
+
+
+def _so_firewall_gerenciado(n: str, achados: list[tuple[int, str, int, int]]) -> bool:
+    """Firewall gerenciado puro não é SOC: o único termo é "serviços gerenciados de segurança" (ou sua sigla MSS) e o
+    texto fala de firewall/NGFW sem SOC, SIEM, monitoramento ou resposta a incidentes."""
+    rotulos = {r for _o, r, _i, _f in achados}
+    if not rotulos or not rotulos <= _SO_GERENCIADO or "Serviços gerenciados de segurança" not in rotulos:
+        return False
+    return bool(_FIREWALL.search(n)) and not _SINAL_SOC.search(n)
 
 
 def detectar_soc(textos: Iterable[str | None]) -> dict:
@@ -181,14 +280,20 @@ def detectar_soc(textos: Iterable[str | None]) -> dict:
     for original in textos:
         if not original or not isinstance(original, str):
             continue
-        if not _PISTA.search(_ascii_minusculo(original)):
-            continue
         n, pos = _normalizar(original)
+        if not _PISTA.search(n):
+            continue
         achados: list[tuple[int, str, int, int]] = []   # (ordem do rótulo, rótulo, início, fim)
         for ordem, (rotulo, rx) in enumerate(FORTES):
             m = rx.search(n)
             if m:
                 achados.append((ordem, rotulo, m.start(), m.end()))
+        ordem_de = {r: i for i, (r, _) in enumerate(FORTES)}
+        for rotulo, rx, qualifica in CONDICIONAIS:
+            for m in rx.finditer(n):
+                if qualifica.search(_janela_frase(n, m.start(), m.end(), JANELA_QUALIFICA)):
+                    achados.append((ordem_de[rotulo], rotulo, m.start(), m.end()))
+                    break
         for rotulo, rx in SIGLAS:
             for m in rx.finditer(n):
                 if _sigla_valida(rotulo, n, m.start(), m.end(), original, pos):
@@ -198,6 +303,8 @@ def detectar_soc(textos: Iterable[str | None]) -> dict:
         mon = _monitoramento_seguranca(n)
         if mon:
             achados.append((len(FORTES), "Monitoramento de segurança 24x7", mon[0], mon[1]))
+        if _so_firewall_gerenciado(n, achados):
+            continue
         for ordem, rotulo, ini, fim in sorted(achados):
             termos.setdefault(rotulo, None)
         if achados:

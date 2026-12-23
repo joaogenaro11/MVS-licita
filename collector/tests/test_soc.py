@@ -61,6 +61,12 @@ REAIS_NEGATIVOS = [
      "Administração - Cobrança Taxa de administração (MDR) para transações realizadas por cartão de crédito à vista"),
     ("39223581000166-2-000290/2026",   # MDR = Ministério do Desenvolvimento Regional
      "além das unidades adjacentes no município de Rio das Ostras, RJ, conforme Contrato de Repasse n° 913411/2021/MDR/CAIXA"),
+    ("03238755000117-1-000026/2024-000001",   # firewall gerenciado puro (atas): não é SOC
+     "Contratação de empresa para prestação de serviço gerenciado de segurança de perímetro (firewall) na estrutura de "
+     "rede da câmara municipal de sorriso pelo período de 36 meses."),
+    ("00497560000101-1-000210/2025-000001",   # NGFW com SD-WAN, "Serviço Gerenciado de Segurança da Informação"
+     "Contratação de empresa especializada em segurança cibernética para prestação de Serviço Gerenciado de Segurança da "
+     "Informação, composta por equipamento para proteção de perímetro do tipo NGFW com SD-WAN, suporte e garantia."),
 ]
 
 
@@ -150,6 +156,166 @@ def test_mdr_mss_soar_exigem_contexto():
     assert not soc("Equipamento para soar o alarme de incêndio com segurança")["soc"]
 
 
+# ---------- correções da revisão (23/12): um bloco por caso, positivos e negativos ----------
+
+# 1. "Ltda", "S/A", sociedade, associação e cooperativa na vizinhança NÃO anulam a sigla SOC
+@pytest.mark.parametrize("texto", [
+    "SOC de segurança cibernética prestado pela Empresa X Ltda",
+    "Serviço de SOC com monitoramento de incidentes pela Segurança Digital S/A",
+    "Contratação de SOC para detecção de ameaças junto à Cooperativa de Tecnologia",
+    "Serviço de SOC e resposta a incidentes fornecido por associação de municípios",
+    "SOC (monitoramento de segurança) da Sociedade de Tecnologia da Informação",
+])
+def test_soc_com_ltda_sa_cooperativa_por_perto_continua_valendo(texto):
+    assert soc(texto)["soc"], texto
+
+
+def test_soc_abreviacao_de_sociedade_continua_anulada():
+    assert not soc("Soc. Anônima de Segurança e Monitoramento 24 horas")["soc"]
+    assert not soc("Soc. Civil de Segurança cibernética ltda")["soc"]
+    assert not soc("Soc. Coop. de monitoramento de incidentes")["soc"]
+
+
+# 2. SOAR, MDR e MSS só na grafia original em maiúsculas
+@pytest.mark.parametrize("texto", [
+    "Para soar o alerta de incidente de segurança",
+    "Equipamento para soar o alarme de incêndio com monitoramento de segurança",
+    "A sirene vai Soar no incidente de ameaça",
+    "taxa mdr de incidente de segurança com cartão",
+    "serviço mss de segurança e monitoramento",
+    "Serviço Mdr de segurança 24x7",
+])
+def test_soar_mdr_mss_em_minusculas_nao_contam(texto):
+    assert not soc(texto)["soc"], texto
+
+
+@pytest.mark.parametrize("texto,termo", [
+    ("Plataforma SOAR para automação da resposta a incidentes de segurança", "SOAR"),
+    ("SERVIÇO DE MDR COM MONITORAMENTO 24X7 DE ENDPOINTS", "MDR"),
+    ("Serviço de MSS para monitoramento de segurança e vulnerabilidades", "MSS"),
+])
+def test_soar_mdr_mss_em_maiusculas_contam(texto, termo):
+    assert termo in soc(texto)["termos"], (texto, soc(texto))
+
+
+# 3. "tratamento e resposta a incidentes" exige qualificador de segurança digital por perto
+@pytest.mark.parametrize("texto", [
+    "Equipe de tratamento e resposta a incidentes da Defesa Civil municipal",
+    "Capacitação em tratamento e resposta a incidentes de trânsito e acidentes viários",
+    "Protocolo de tratamento e resposta a incidentes na saúde, com atendimento de urgência",
+    "Tratamento e resposta a incidentes no sistema de informação em saúde do município",   # informação sem ser de segurança
+    "Tratamento e resposta a incidentes ambientais; segurança da informação em outro item",   # qualificador em outra frase
+])
+def test_tratamento_e_resposta_sem_qualificador_nao_marca(texto):
+    assert not soc(texto)["soc"], texto
+
+
+@pytest.mark.parametrize("texto", [
+    "Equipe de Prevenção, Tratamento e Resposta a Incidentes Cibernéticos",
+    "Tratamento e resposta a incidentes de segurança da informação",
+    "Equipe de tratamento e resposta a incidentes em redes de computadores da instituição",
+    "Capacitação da equipe de tratamento e resposta a incidentes (segurança da informação)",
+    "Curso de tratamento e resposta a incidentes para a ETIR do órgão",
+])
+def test_tratamento_e_resposta_com_qualificador_marca(texto):
+    r = soc(texto)
+    assert r["soc"] and ("Resposta a incidentes de segurança" in r["termos"] or "ETIR" in r["termos"]), (texto, r)
+
+
+# 4. a janela do monitoramento 24x7 não cruza fim de frase
+@pytest.mark.parametrize("texto", [
+    "Monitoramento de câmeras 24 horas; treinamento em segurança da informação",
+    "Monitoramento de câmeras 24 horas. Treinamento em segurança da informação",
+    "Monitoramento de câmeras 24 horas | treinamento em segurança da informação",
+    "Monitoramento de câmeras 24 horas\n\nTreinamento em segurança da informação",
+    "Monitoramento de câmeras 24 horas\n- Treinamento em segurança da informação",
+    "Treinamento em segurança da informação; Monitoramento de câmeras 24 horas",     # e para o outro lado
+])
+def test_monitoramento_nao_cruza_fim_de_frase(texto):
+    assert "Monitoramento de segurança 24x7" not in soc(texto)["termos"], texto
+
+
+@pytest.mark.parametrize("texto", [
+    "Monitoramento de segurança da informação 24x7 da rede",
+    "Monitoramento da segurança da\ninformação em regime\n24x7",   # quebra de linha simples do PNCP, no meio da frase
+    "Itens: cadeiras; monitoramento de incidentes de segurança em regime ininterrupto",
+])
+def test_monitoramento_na_mesma_frase_marca(texto):
+    assert "Monitoramento de segurança 24x7" in soc(texto)["termos"], texto
+
+
+# 5. inteligência de ameaças exige contexto de segurança digital
+@pytest.mark.parametrize("texto", [
+    "Inteligência de ameaças biológicas à lavoura de soja",
+    "Serviço de inteligência de ameaças a plantações e pragas",
+    "Curso sobre inteligência em ameaças naturais e defesa civil",
+    "Inteligência de ameaças",
+])
+def test_inteligencia_de_ameacas_sem_contexto_nao_marca(texto):
+    assert not soc(texto)["soc"], texto
+
+
+@pytest.mark.parametrize("texto", [
+    "Serviço de inteligência de ameaças cibernéticas",
+    "Inteligência de ameaças para a segurança da informação do órgão",
+    "Plataforma XDR com gestão de vulnerabilidades e inteligência de ameaças",
+    "Threat Intelligence feed",
+    "Cyber Threat Intelligence",
+])
+def test_inteligencia_de_ameacas_com_contexto_marca(texto):
+    assert "Inteligência de ameaças" in soc(texto)["termos"], (texto, soc(texto))
+
+
+# 6. serviços gerenciados de segurança: firewall gerenciado puro não é SOC
+@pytest.mark.parametrize("texto", [
+    "Serviço gerenciado de segurança de perímetro (firewall) para a rede da câmara",
+    "Serviços Gerenciados de Segurança com NGFW e SD-WAN, suporte e garantia",
+    "Managed Security Services de firewall UTM",
+    "Serviços gerenciados de segurança (MSS) para firewall",
+])
+def test_firewall_gerenciado_puro_nao_e_soc(texto):
+    assert not soc(texto)["soc"], (texto, soc(texto))
+
+
+@pytest.mark.parametrize("texto", [
+    "Serviços gerenciados de segurança de firewall com SOC 24x7",
+    "Serviços gerenciados de segurança de firewall, com SIEM",
+    "Serviços gerenciados de segurança de firewall, incluindo monitoramento dos eventos",
+    "Serviços gerenciados de segurança de firewall com resposta a incidentes",
+    "Contratação de serviços gerenciados de segurança, abrangendo gestão de vulnerabilidades",      # sem firewall
+])
+def test_servicos_gerenciados_com_soc_siem_monitoramento_ou_sem_firewall_marca(texto):
+    assert "Serviços gerenciados de segurança" in soc(texto)["termos"], (texto, soc(texto))
+
+
+# 7. normalização rápida: texto inteiro de uma vez; mesmo resultado do caminho lento, posições e trecho no original
+@pytest.mark.parametrize("texto", [
+    "Contratação de serviço de SIEM", "Serviço de SIEM — coleta e correlação de logs ﬁnanceiros",
+    "SEGURANÇA DA INFORMAÇÃO: MONITORAMENTO ININTERRUPTO", "Çñü ½ º ª İstanbul ﬁta", "e\u0301 acento combinado",
+    "", "texto simples sem acento",
+])
+def test_normalizacao_rapida_igual_a_lenta(texto):
+    from radar.soc import _normalizar, _normalizar_lento
+    n, pos = _normalizar(texto)
+    n2, pos2 = _normalizar_lento(texto)
+    assert n == n2 and list(pos) == pos2
+
+
+def test_trecho_usa_o_texto_publicado_com_acentos():
+    r = soc("AQUISIÇÃO DE LICENÇAS — contratação de serviço de SIEM e correlação de eventos de segurança, informação ao órgão")
+    assert r["soc"] and "AQUISIÇÃO" in r["trecho"] and "SIEM" in r["trecho"]
+    r = soc("Pregão nº 12/2026 — Aquisição de licença QRadar (SIEM) para o órgão, inclusive manutenção e atualização")
+    assert "Aquisição" in r["trecho"]
+
+
+def test_texto_sem_pista_nao_e_analisado(monkeypatch):
+    import radar.soc as m
+    chamadas = []
+    monkeypatch.setattr(m, "_monitoramento_seguranca", lambda n: chamadas.append(n) or None)
+    assert not m.detectar_soc(["Aquisição de cadeiras e mesas de escritório", "Café, açúcar e água mineral"])["soc"]
+    assert chamadas == []
+
+
 # ---------- retorno ----------
 
 def test_formato_do_retorno_e_trecho():
@@ -192,7 +358,8 @@ def test_dados_reais_ids_conhecidos():
     if not achados and not recs:
         pytest.skip("branch data sem registros")
     # falsos positivos conhecidos da sigla (chipset SoC; MDR de cartão e de repasse) nunca entram
-    for rid in ("37344413000101-1-000011/2026", "02366047000107-1-000037/2026", "39223581000166-2-000290/2026"):
+    for rid in ("37344413000101-1-000011/2026", "02366047000107-1-000037/2026", "39223581000166-2-000290/2026",
+                "03238755000117-1-000026/2024-000001", "00497560000101-1-000210/2025-000001"):
         assert rid not in achados
     # se o registro conhecido ainda estiver na base, o SOC dele é detectado
     todos = {r["id"] for r in recs if isinstance(r, dict)}

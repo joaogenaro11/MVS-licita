@@ -182,18 +182,33 @@ também a contratação de origem; no PCA, o item como um texto só) e devolve `
   NOC/SOC, SOC como serviço, SIEM, QRadar, Splunk Enterprise Security, Microsoft/Azure Sentinel, ArcSight, LogRhythm,
   Exabeam, Securonix, XSIAM/XSOAR, Wazuh, MSSP, serviços gerenciados de segurança (managed security services),
   detecção e resposta gerenciada (MDR por extenso), detecção e resposta a incidentes, resposta a incidentes de
-  segurança (ou cibernéticos), ETIR, CSIRT, inteligência de ameaças / threat intelligence.
+  segurança (ou cibernéticos), ETIR, CSIRT, threat intelligence.
+- **Só com qualificador de segurança digital na mesma frase:** "tratamento e resposta a incidentes" (defesa civil,
+  trânsito e saúde não contam) e "inteligência de ameaças" (ameaça biológica ou natural não conta; vale com
+  cibernética, segurança da informação, SIEM, vulnerabilidades, malware etc.).
+- **Serviços gerenciados de segurança** sozinho, em texto que fala de firewall/NGFW/UTM e **não** de SOC, SIEM,
+  monitoramento ou resposta a incidentes, **não conta**: firewall gerenciado puro não é SOC.
 - **Monitoramento de segurança em regime contínuo:** "monitoramento" + segurança digital (da informação, cibernética,
-  de redes, incidentes, ameaças) + regime contínuo (24x7, 24 horas, ininterrupto) no mesmo trecho. Segurança
+  de redes, incidentes, ameaças) + regime contínuo (24x7, 24 horas, ininterrupto) **na mesma frase**: a janela não cruza
+  ponto final, ponto e vírgula, barra vertical, parágrafo (linha em branco) nem item de lista. A quebra de linha simples
+  não corta, porque os textos do PNCP vêm quebrados à força em cerca de 70 colunas, no meio da frase. Segurança
   patrimonial, vigilância e CFTV não contam.
 - **Siglas ambíguas (SOC, MDR, SOAR, MSS):** só contam com **contexto de segurança** por perto (segurança, cibernética,
   incidentes, ameaças, monitoramento, SIEM, 24x7...) e **sem contexto que as anule**: "SoC" / System on Chip,
-  "Soc." de Sociedade, SOC 2 (relatório de auditoria), saúde ocupacional, "taxa de administração (MDR)" de cartão,
-  contrato de repasse do MDR (Ministério do Desenvolvimento Regional), bateria (state of charge) etc.
+  "Soc." de Sociedade (pela grafia e pelo ponto; "Ltda", "S/A", sociedade, associação ou cooperativa por perto **não**
+  anulam), SOC 2 (relatório de auditoria), saúde ocupacional, "taxa de administração (MDR)" de cartão, contrato de
+  repasse do MDR (Ministério do Desenvolvimento Regional), bateria (state of charge) etc. **MDR, SOAR e MSS só valem na
+  grafia original em maiúsculas** (como o SoC): "para soar o alerta" não marca.
 
 **Onde a marca fica.** O dado bruto continua público (PNCP) e vai para a branch `data` como sempre. A marca de SOC
 (`classificacao.soc`, `soc_termos`, `soc_trecho`, `so_soc`) é calculada na classificação, que é **privada**: vai só
 para o Supabase, nunca para a branch `data`.
+
+**A branch `data` pública passa a guardar também os registros só-SOC.** Antes, a coleta só guardava o que citava termo
+da base de ofertas TLS; agora guarda também o que o detector reconhece como SOC, mesmo sem oferta TLS. Isso não expõe
+nada novo: o objeto da contratação é público do PNCP. O que continua só no Supabase é a **marca** (`classificacao.soc`,
+`soc_termos`, `soc_trecho`, `so_soc`), que é a classificação privada. Quem lê a branch `data` vê um registro público do
+PNCP a mais, sem saber que é "SOC" nem qual oferta casaria.
 
 **Como aparece no site.**
 
@@ -227,7 +242,9 @@ para o Supabase, nunca para a branch `data`.
   na base é reclassificado com o detector na próxima reclassificação. Para recuperar o passado é preciso uma nova carga
   histórica (não feita aqui).
 - O detector é por texto: não lê PDFs de edital/TR. "Serviço gerenciado de segurança" amplo pode trazer firewall
-  gerenciado (NGFW) que não é SOC de fato; o card mostra os termos e o trecho para o vendedor julgar.
+  gerenciado (NGFW) que não é SOC de fato: o detector já descarta o caso em que esse é o único termo e o texto fala
+  de firewall sem SOC, SIEM, monitoramento ou resposta a incidentes; fora disso o card mostra os termos e o trecho para
+  o vendedor julgar.
 - No **PCA**, só são consultadas as classes configuradas em `config/fontes.yml > pncp.pca.classificacoes`. Itens de
   serviço de segurança fora dessas classes não são coletados. `python -m radar probe --pca` agora lista também as classes
   com itens de SOC, para decidir quais incluir.
