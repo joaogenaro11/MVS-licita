@@ -1,9 +1,9 @@
 {
  "contratacoes_atualizacao": {
-  "ate": "2026-12-20"
+  "ate": "2026-12-22"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-21"
+  "ate": "2026-12-22"
  },
  "contratos_atualizacao": {
   "ate": "2026-12-01"
@@ -10359,19 +10359,6 @@
     "data_assinatura": "2026-10-27"
    }
   ],
-  "00394494000136-1-001119/2025-000002": [
-   {
-    "contrato": "00394494000136-2-002022/2026",
-    "fornecedor": {
-     "ni": "02558157000162",
-     "nome": "TELEFONICA BRASIL S.A."
-    },
-    "fruto_adesao": false,
-    "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
-    "valor": 2378355.3,
-    "data_assinatura": "2026-09-25"
-   }
-  ],
   "00489828000155-1-000329/2025-000001": [
    {
     "contrato": "00489828000155-2-000141/2025",
@@ -12005,19 +11992,6 @@
     "data_assinatura": "2026-10-23"
    }
   ],
-  "00394494000136-1-001119/2025-000004": [
-   {
-    "contrato": "00394494000136-2-001542/2026",
-    "fornecedor": {
-     "ni": "11408142000109",
-     "nome": "MEGA TELEINFORMATICA LTDA"
-    },
-    "fruto_adesao": false,
-    "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
-    "valor": 465000.0,
-    "data_assinatura": "2026-08-07"
-   }
-  ],
   "46068425000133-1-000774/2026-000004": [
    {
     "contrato": "46068425000133-2-010980/2026",
@@ -13148,17 +13122,17 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 2453,
+  "pagina": 2466,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
-  "total_paginas": 9985,
-  "total_registros": 499215,
-  "progresso": 24.6
+  "total_paginas": 9988,
+  "total_registros": 499373,
+  "progresso": 24.7
  },
  "backfill_contratacoes": {
   "limite": "2025-12-22",
-  "progresso": 46.0,
+  "progresso": 47.4,
   "concluido": false,
-  "proximo": "2026-07-05"
+  "proximo": "2026-07-01"
  },
  "backfill_contratos": {
   "limite": "2026-11-22",
@@ -13173,7 +13147,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 974,
-  "proximo_cnpj": "40738999000195"
+  "proximo": 1170,
+  "proximo_cnpj": "09646443000129"
  }
 }
