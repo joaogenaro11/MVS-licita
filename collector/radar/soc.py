@@ -28,6 +28,7 @@ import re
 import unicodedata
 from typing import Iterable
 
+MAX_TEXTO = 50_000    # caracteres analisados por texto (o resto é ignorado)
 JANELA_CONTEXTO = 120   # caracteres de cada lado do termo ambíguo onde se procura contexto de segurança
 JANELA_ANULA = 60       # caracteres de cada lado onde um contexto que anula invalida a sigla
 JANELA_REGIME = 100     # monitoramento de segurança e regime contínuo precisam estar neste intervalo
@@ -280,6 +281,7 @@ def detectar_soc(textos: Iterable[str | None]) -> dict:
     for original in textos:
         if not original or not isinstance(original, str):
             continue
+        original = original[:MAX_TEXTO]   # texto gigante (edital colado inteiro) não trava a coleta; o resto fica sem análise
         n, pos = _normalizar(original)
         if not _PISTA.search(n):
             continue
@@ -314,8 +316,3 @@ def detectar_soc(textos: Iterable[str | None]) -> dict:
     ordem_exibicao = {r: i for i, (r, _) in enumerate(FORTES)}
     lista = sorted(termos, key=lambda r: (ordem_exibicao.get(r, len(FORTES) + 1), r))
     return {"soc": bool(lista), "termos": lista, "trecho": trecho if lista else None}
-
-
-def tem_soc(*textos: str | None) -> bool:
-    """Versão curta para o pré-filtro da coleta (descarta rápido a grande maioria dos registros)."""
-    return detectar_soc(textos)["soc"]

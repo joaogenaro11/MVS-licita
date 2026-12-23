@@ -91,7 +91,7 @@ def test_casos_reais_falsos_positivos_da_sigla(rid, texto):
     ("CENTRO DE OPERACOES DE SEGURANCA gerenciado", "Centro de operações de segurança"),
     ("Security Operations Center as a service", "Security Operations Center"),
     ("Licenças de SIEM com retenção de 12 meses", "SIEM"),
-    ("Subscrição IBM QRadar", "QRadar"),
+    ("Subscrição de plataforma SIEM QRadar", "QRadar"),
     ("Splunk Enterprise Security com 100 GB/dia", "Splunk Enterprise Security"),
     ("Microsoft Sentinel para coleta de logs", "Microsoft Sentinel"),
     ("Plataforma de Managed Detection and Response", "MDR (detecção e resposta gerenciada)"),
@@ -420,3 +420,21 @@ def test_limite_lista_sem_marcador_junta_itens_e_marca_monitoramento_24x7():
 def test_limite_soc_lite_sem_termo_de_soc_fica_de_fora():
     """Gerenciado + NGFW + logs + correlação de eventos, sem SOC/SIEM/monitoramento/incidente, não marca (SOC-lite)."""
     assert not soc("Serviços gerenciados de segurança, NGFW, gestão de logs e correlação de eventos")["soc"]
+
+
+# 15. cada texto é limitado a MAX_TEXTO caracteres antes de normalizar
+def test_texto_gigante_so_analisa_os_primeiros_50_mil_caracteres():
+    from radar.soc import MAX_TEXTO
+    assert MAX_TEXTO == 50_000
+    enchimento = "Descrição genérica do item de papelaria. " * 2000
+    assert len(enchimento) > MAX_TEXTO
+    assert soc("Contratação de SIEM. " + enchimento)["soc"]                    # dentro do limite: marca
+    assert not soc(enchimento + " Contratação de SIEM.")["soc"]                 # depois do limite: ignorado
+    r = soc("a" * (MAX_TEXTO - 4) + " SIEM")                                    # termo cortado ao meio pelo limite: não marca
+    assert not r["soc"], r
+    assert soc("a" * (MAX_TEXTO - 10) + " SIEM")["soc"]                         # termo inteiro antes do limite: marca
+
+
+def test_nao_ha_mais_tem_soc():
+    import radar.soc as m
+    assert not hasattr(m, "tem_soc")

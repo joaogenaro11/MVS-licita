@@ -203,15 +203,16 @@ também a contratação de origem; no PCA, o item como um texto só) e devolve `
   repasse do MDR (Ministério do Desenvolvimento Regional), bateria (state of charge) etc. **MDR, SOAR e MSS só valem na
   grafia original em maiúsculas** (como o SoC): "para soar o alerta" não marca.
 
-**Onde a marca fica.** O dado bruto continua público (PNCP) e vai para a branch `data` como sempre. A marca de SOC
-(`classificacao.soc`, `soc_termos`, `soc_trecho`, `so_soc`) é calculada na classificação, que é **privada**: vai só
-para o Supabase, nunca para a branch `data`.
+**Onde a marca fica.** A marca de SOC (`classificacao.soc`, `soc_termos`, `soc_trecho`, `so_soc`) é calculada na
+classificação e vai só para o Supabase, nunca para a branch `data`. Mas ela **não é um segredo**: o detector
+(`collector/radar/soc.py`) e os textos do PNCP são públicos, então qualquer pessoa pode rodar o detector sobre a branch
+`data` e recalcular quais registros são SOC. O que continua **privado** é a classificação TLS: a oferta casada, a nota
+e o que isso diz sobre o interesse comercial.
 
 **A branch `data` pública passa a guardar também os registros só-SOC.** Antes, a coleta só guardava o que citava termo
-da base de ofertas TLS; agora guarda também o que o detector reconhece como SOC, mesmo sem oferta TLS. Isso não expõe
-nada novo: o objeto da contratação é público do PNCP. O que continua só no Supabase é a **marca** (`classificacao.soc`,
-`soc_termos`, `soc_trecho`, `so_soc`), que é a classificação privada. Quem lê a branch `data` vê um registro público do
-PNCP a mais, sem saber que é "SOC" nem qual oferta casaria.
+da base de ofertas TLS; agora guarda também o que o detector reconhece como SOC, mesmo sem oferta TLS. O objeto da
+contratação é público do PNCP, mas essa seleção é nova e revela o que o Radar considera SOC (qualquer um recalcula com o
+detector). Não revela oferta, nota nem prioridade.
 
 **Como aparece no site.**
 
