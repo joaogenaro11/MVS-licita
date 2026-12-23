@@ -487,6 +487,10 @@ await safe('Filtro SOC: chip com contador nas duas páginas; liga, mostra o tota
   for (const [pagina, vazio] of [['Oportunidades', 'Nenhum registro SOC com esses filtros'], ['Radar de Atas', 'Nenhuma ata SOC com esses filtros']]) {
     await nav(page, pagina)
     await page.waitForSelector('main'); await page.waitForTimeout(300)
+    // testes anteriores deixam filtros ligados (ex.: Vigência "Todas" em Atas): volta ao padrão para que
+    // "só o SOC ligado" seja verdade quando a base não tem registro SOC
+    const restaurar = page.locator('main button:has-text("restaurar filtros")')
+    if (await restaurar.count()) { await restaurar.first().click(); await page.waitForTimeout(200) }
     const chip = page.locator('button[aria-pressed]', { hasText: /^SOC/ })
     const atalhos = await page.locator('[aria-label="Atalhos de filtro"] button').allInnerTexts()
     const n = Number((await chip.innerText()).replace(/\D/g, '') || 0)
