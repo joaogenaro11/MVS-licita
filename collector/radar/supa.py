@@ -107,6 +107,8 @@ def candidatos_crm(items: list[dict], score_minimo: float = 80) -> list[dict]:
         vendedor = (c.get("territorio") or {}).get("bsb")
         if not vendedor or (c.get("score") is None) or c["score"] < score_minimo:
             continue
+        if c.get("so_soc"):   # SOC sem oferta TLS nunca vai para o CRM automático
+            continue
         out.append({"item_id": r["id"], "tipo": r.get("tipo"), "vendedor": vendedor, "snapshot": snapshot_crm(r)})
     return out
 

@@ -15,6 +15,7 @@ Networking, Security, MVS (multivendor), Data Center, Hardware Refresh e suporte
 - **Acesso individual com login** (Supabase Auth + RLS, gratuito): cada pessoa tem usuário e senha; favoritos, filtros e buscas
   salvas são pessoais; status, responsável e observações são da equipe. Nenhum dado aparece sem login.
 - **Busca:** vírgula = qualquer um dos termos; aspas = frase exata. Filtro **Tudo / Logo / MVS** com contadores.
+- **Filtro SOC:** compras de centro de operações de segurança (SIEM, MDR, ETIR/CSIRT etc.); o registro só-SOC aparece apenas com o filtro ligado ([critério](docs/COMO-FUNCIONA.md#filtro-soc-security-operations-center)).
 
 > **Guia da equipe (como funciona, quando busca, quando um item sai do site):** [docs/COMO-FUNCIONA.md](docs/COMO-FUNCIONA.md)
 > Escopo do MVP, limitações e contrato validado da API: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).

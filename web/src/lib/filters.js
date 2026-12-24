@@ -1,4 +1,5 @@
 import { norm } from './format.js'
+import { highlightRanges } from './highlight.js'
 import { matchQuery, parseQuery, searchText } from './search.js'
 
 /** Índice de busca textual (calculado uma vez por registro). */
@@ -7,7 +8,7 @@ export function indexRecord(r) {
   const parts = [
     r.id, r.numero, r.processo, r.objeto, r.info_complementar,
     r.orgao?.nome, r.unidade?.nome, r.unidade?.municipio, r.orgao_subrogado,
-    (c.ofertas || []).join(' '), (c.termos || []).join(' '),
+    (c.ofertas || []).join(' '), (c.termos || []).join(' '), (c.soc_termos || []).join(' '),
     (r.itens || []).map((i) => i.descricao).join(' '),
     (r.fornecedores || []).map((f) => f.nome).join(' '),
     r.fornecedor?.nome,
@@ -24,6 +25,65 @@ export const portfolioOf = (r) => r.classificacao?.portfolio || []
 export function matchesPortfolio(r, p) {
   if (!p || p === 'tudo') return true
   return portfolioOf(r).includes(p)
+}
+
+/** Filtro SOC (Security Operations Center). A marca vem da classificação (privada, só no Supabase):
+ *  `soc` = o detector da coleta achou termo de SOC; `so_soc` = é SOC e NÃO casa nenhuma oferta TLS.
+ *  Registro só-SOC só aparece quando o filtro SOC está ligado: fora dele não entra nas listas, nos
+ *  contadores (Tudo/Logo/MVS, Dashboard) nem no CRM automático. */
+export const isSoc = (r) => r?.classificacao?.soc === true
+export const isSoSoc = (r) => r?.classificacao?.so_soc === true
+export const passaSoc = (r, f) => (f?.soc ? isSoc(r) : !isSoSoc(r))
+/** Remove os só-SOC (para contadores e totais que não têm o filtro SOC). */
+export const semSoSoc = (records) => records.filter((r) => !isSoSoc(r))
+
+/** "Por que é SOC": termos que casaram e o trecho do texto; null quando o registro não é SOC. */
+export function socMotivo(r) {
+  const c = r?.classificacao
+  if (!c?.soc) return null
+  return { termos: c.soc_termos || [], trecho: c.soc_trecho || '' }
+}
+
+/** A busca pode ser salva quando tem palavra-chave ou o filtro SOC ligado (os filtros vão junto). */
+export const buscaSalvavel = (f) => Boolean((f?.q || '').trim()) || Boolean(f?.soc)
+
+/** Qual selo de SOC o card leva: 'soc' (SOC com oferta TLS), 'so_soc' (fora do portfólio TLS) ou null. */
+export const socBadgeKind = (r) => (!isSoc(r) ? null : isSoSoc(r) ? 'so_soc' : 'soc')
+
+/** Busca salva com o filtro SOC ligado ganha o selo SOC. */
+export const buscaTemSoc = (b) => b?.filtros?.soc === true
+
+/** Contadores dos atalhos (SOC, órgãos prioritários, favoritos): cada um conta o resultado com os OUTROS
+ *  filtros atuais e o atalho ligado — com ele ligado, é o total mostrado. `filtrar` = filterItems ou filterAtas. */
+export function contagemAtalhos(filtrar, registros, f, ctx) {
+  const n = (k) => filtrar(registros, { ...f, [k]: true }, ctx).length
+  return { soc: n('soc'), prioritarios: n('prioritarios'), favoritos: n('favoritos') }
+}
+
+/** Os termos do SOC são rótulos ("Serviços gerenciados de segurança"); o texto do órgão pode trazer outra
+ *  forma ("serviço gerenciado de segurança"). Para destacar, vale o rótulo, o que está entre parênteses e
+ *  o rótulo no singular. */
+export function socTermosDestaque(termos = []) {
+  const out = new Set()
+  const sing = (t) => t.split(/\s+/).map((w) => (w.length > 4 && /s$/i.test(w) ? w.slice(0, -1) : w)).join(' ')
+  for (const t of termos) {
+    out.add(t)
+    out.add(sing(t))
+    const m = t.match(/^(.*?)\s*\((.+)\)\s*$/)
+    if (m) for (const p of [m[1], m[2]]) { out.add(p); out.add(sing(p)) }
+  }
+  return [...out].filter(Boolean)
+}
+
+/** Onde o termo de SOC aparece no texto atual do registro: objeto, itens (quantos) e informação complementar. */
+export function socFontes(r, termos = []) {
+  const t = socTermosDestaque(termos)
+  const acha = (txt) => highlightRanges(txt || '', t).length > 0
+  return {
+    objeto: acha(r?.objeto),
+    itens: (r?.itens || []).filter((i) => acha(i.descricao)).length,
+    info: acha(r?.info_complementar) && r?.info_complementar !== r?.objeto,
+  }
 }
 
 export function portfolioCounts(records) {
@@ -164,6 +224,7 @@ export function filterItems(items, f, ctx = {}) {
   const mun = norm(f.municipio)
   return applySearch(items, f.q).filter((r) => {
     const c = r.classificacao || {}
+    if (!passaSoc(r, f)) return false
     if (!matchesPortfolio(r, f.portfolio)) return false
     if (org && !r._org.includes(org)) return false
     if (f.uf && r.unidade?.uf !== f.uf) return false
@@ -195,6 +256,7 @@ export function filterAtas(atas, f, ctx = {}) {
   const org = norm(f.orgao)
   return applySearch(atas, f.q).filter((a) => {
     const c = a.classificacao || {}
+    if (!passaSoc(a, f)) return false
     if (!matchesPortfolio(a, f.portfolio)) return false
     if (org && !a._org.includes(org)) return false
     if (f.vigencia === 'vigentes' && !['vigente', 'vence_em_breve'].includes(a.vigencia_status)) return false
@@ -265,4 +327,17 @@ export function aggregateValue(items) {
 
 export function uniqueSorted(values) {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}
+
+/** Atalhos (chips) da barra: já têm botão próprio, então não entram na conta de "Mais filtros (N)". */
+export const FILTROS_ATALHO = ['soc', 'prioritarios', 'favoritos']
+
+/** Quantos filtros estão fora do valor inicial (`vazio`). `ignorar` lista chaves que não contam
+ *  (atalhos, portfólio). Uma ata começa com vigência "vigentes": só conta se mudar disso. */
+export function filtrosAtivos(filters, vazio, ignorar = []) {
+  return Object.entries(filters || {}).filter(([k, v]) => {
+    if (ignorar.includes(k)) return false
+    const base = k in vazio ? vazio[k] : (typeof v === 'boolean' ? false : '')
+    return v != null && v !== base
+  }).length
 }

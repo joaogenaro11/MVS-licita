@@ -154,6 +154,7 @@ para guardar (fica só para você).
 ## Quando um registro aparece e quando some do site
 
 **Aparece** quando casa ao menos uma oferta ou família da base de ofertas e não está vencido.
+Também aparece, **só com o filtro SOC ligado**, o registro de SOC que não casa nenhuma oferta TLS (veja abaixo).
 
 **Depois que aparece, só sai do site quando VENCE.** Mudanças de pontuação não tiram ninguém do site.
 
@@ -168,6 +169,98 @@ para guardar (fica só para você).
 - **Nada é apagado:** o registro vencido continua na base histórica (branch `data`). Só deixa de aparecer no site.
 - Os prazos são ajustáveis em `config/fontes.yml > vencimento`. Por exemplo, para manter licitações por alguns dias
   após o encerramento das propostas: `contratacoes_dias_apos_encerramento: 15`.
+
+## Filtro SOC (Security Operations Center)
+
+O filtro SOC separa as compras de **centro de operações de segurança** e serviços afins. O detector
+(`collector/radar/soc.py`) lê os **mesmos textos** que a classificação (objeto, informação complementar, itens; na ata,
+também a contratação de origem; no PCA, o item como um texto só) e devolve `{soc, termos, trecho}`.
+
+**Critério** (sem acento e sem diferenciar maiúsculas; sempre palavra inteira):
+
+- **Termos que bastam sozinhos:** centro de operações de segurança, security operations center, Cyber Fusion Center,
+  NOC/SOC, SOC como serviço, SIEM, QRadar, Splunk Enterprise Security, Microsoft/Azure Sentinel, ArcSight, LogRhythm,
+  Exabeam, Securonix, XSIAM/XSOAR, Wazuh, MSSP, serviços gerenciados de segurança (managed security services),
+  detecção e resposta gerenciada (MDR por extenso), detecção e resposta a incidentes, resposta a incidentes de
+  segurança (ou cibernéticos), ETIR, CSIRT, threat intelligence.
+- **Só com qualificador de segurança digital na mesma frase:** "tratamento e resposta a incidentes" (defesa civil,
+  trânsito e saúde não contam) e "inteligência de ameaças" (ameaça biológica ou natural não conta; vale com
+  cibernética, segurança da informação, SIEM, vulnerabilidades, malware etc.).
+- **Segurança que não é digital:** "centro (ou central) de operações de segurança", "resposta a incidentes de segurança",
+  "tratamento e resposta a incidentes de segurança" e "detecção e resposta a incidentes" **não contam** quando o que vem
+  depois de "segurança" é pública, patrimonial, privada, nacional, penitenciária, alimentar, hídrica, viária, do trânsito, do
+  trabalho, contra incêndio ou de barragens, e a mesma frase não traz qualificador digital claro (cibernética, segurança da
+  informação, TI/TIC, SIEM, redes de computadores). "Segurança pública e cibernética" continua valendo. "Detecção e
+  resposta a incidentes" (que existe em incêndio e meio ambiente) exige segurança digital na frase. O monitoramento 24x7
+  também não conta em "segurança pública/patrimonial" sem qualificador digital ("centro integrado de segurança pública:
+  monitoramento 24 horas de ameaças"). Formas por extenso reconhecidas: "central de operações de segurança (COS)" e
+  "gerenciamento de eventos e informações de segurança" (SIEM por extenso).
+- **Serviços gerenciados de segurança** (ou a sigla **MSS**) sozinho, em texto que fala de firewall/NGFW/UTM e **não** de SOC, SIEM,
+  monitoramento ou resposta a incidentes, **não conta**: firewall gerenciado puro não é SOC.
+- **Monitoramento de segurança em regime contínuo:** "monitoramento" + segurança digital (da informação, cibernética,
+  de redes, incidentes, ameaças) + regime contínuo (24x7, 24 horas, ininterrupto) **na mesma frase**: a janela não cruza
+  ponto final, ponto e vírgula, barra vertical, parágrafo (linha em branco) nem item de lista. A quebra de linha simples
+  não corta, porque os textos do PNCP vêm quebrados à força em cerca de 70 colunas, no meio da frase. Segurança
+  patrimonial, vigilância e CFTV não contam.
+- **Limites conhecidos** (fixados em teste; não são o comportamento ideal, mudar exige decisão):
+  - Uma lista com **um item por linha, sem marcador, ponto nem ponto e vírgula** ("Monitoramento de câmeras 24 horas⏎Treinamento em segurança da informação") junta os itens numa frase só e ainda marca monitoramento 24x7. O corte por quebra de linha simples foi descartado de propósito: marcaria falso negativo em texto quebrado em 70 colunas.
+  - **SOC-lite** fica de fora: "Serviços gerenciados de segurança, NGFW, gestão de logs e correlação de eventos", sem SOC, SIEM, monitoramento ou incidente no texto, não marca.
+- **Siglas ambíguas (SOC, MDR, SOAR, MSS):** só contam com **contexto de segurança** por perto (segurança, cibernética,
+  incidentes, ameaças, monitoramento, SIEM, 24x7...) e **sem contexto que as anule**: "SoC" / System on Chip,
+  "Soc." de Sociedade (pela grafia e pelo ponto; "Ltda", "S/A", sociedade, associação ou cooperativa por perto **não**
+  anulam), SOC 2 (relatório de auditoria), saúde ocupacional, "taxa de administração (MDR)" de cartão, contrato de
+  repasse do MDR (Ministério do Desenvolvimento Regional), bateria (state of charge) etc. **MDR, SOAR e MSS só valem na
+  grafia original em maiúsculas** (como o SoC): "para soar o alerta" não marca.
+
+**Onde a marca fica.** A marca de SOC (`classificacao.soc`, `soc_termos`, `soc_trecho`, `so_soc`) é calculada na
+classificação e vai só para o Supabase, nunca para a branch `data`. Mas ela **não é um segredo**: o detector
+(`collector/radar/soc.py`) e os textos do PNCP são públicos, então qualquer pessoa pode rodar o detector sobre a branch
+`data` e recalcular quais registros são SOC. O que continua **privado** é a classificação TLS: a oferta casada, a nota
+e o que isso diz sobre o interesse comercial.
+
+**A branch `data` pública passa a guardar também os registros só-SOC.** Antes, a coleta só guardava o que citava termo
+da base de ofertas TLS; agora guarda também o que o detector reconhece como SOC, mesmo sem oferta TLS. O objeto da
+contratação é público do PNCP, mas essa seleção é nova e revela o que o Radar considera SOC (qualquer um recalcula com o
+detector). Não revela oferta, nota nem prioridade.
+
+**Como aparece no site.**
+
+- `keep()` publica o registro se casa oferta TLS **ou** é SOC. A marca vai em `classificacao.soc`.
+- Registro **só-SOC** (`classificacao.so_soc`: é SOC e não casa nenhuma oferta TLS) só aparece quando o filtro SOC
+  está ligado. Com o filtro desligado ele **não entra nas listas, nos contadores (Tudo/Logo/MVS, Dashboard) nem no CRM
+  automático** (que também exige nota 80+, e o só-SOC não tem nota).
+- Registro que casa oferta TLS **e** é SOC aparece normalmente e também no filtro SOC.
+- O filtro SOC vale em Oportunidades e em Atas, combina com os demais filtros e com a busca (os termos de SOC entram
+  na busca), e fica nas preferências pessoais e nas buscas salvas (que guardam todos os filtros; também dá para salvar
+  uma busca só com o filtro SOC, sem palavra-chave).
+- O vencimento é o mesmo dos demais registros.
+
+**Na tela** (desenho do Designer de Produto).
+
+- **Chip "SOC" com contador** na fileira de atalhos (junto de "Órgãos prioritários" e "Favoritos"), em Oportunidades e em
+  Atas. Azul cheio = ligado. O contador respeita os outros filtros; com zero resultados aparece "Nenhum registro SOC com
+  esses filtros na base coletada." e o link "limpar outros filtros".
+- **Card:** selo azul "SOC" quando também casa oferta TLS; só-SOC leva o selo tracejado "SOC · fora do portfólio TLS",
+  sem nota e sem estrela (não vira favorito nem entra no CRM automático).
+- **Buscas salvas:** "Salvar esta busca" guarda o SOC ligado; a busca salva com SOC mostra o selo SOC.
+- **Detalhe:** bloco "Por que é SOC" logo depois de "Por que apareceu": termos encontrados, trecho do texto com os
+  termos destacados e a fonte (objeto, itens, informação complementar). Os termos são rótulos do detector; o destaque
+  também reconhece a forma no singular e a sigla entre parênteses.
+- **Dashboard:** o só-SOC fica fora dos KPIs; uma linha discreta diz quantos são e leva ao filtro SOC.
+
+**Limitações.**
+
+- **O histórico anterior a esta mudança não tem os registros só-SOC** que o pré-filtro antigo descartou na coleta
+  (só guardava o que citava termo da base de ofertas). Eles passam a ser coletados daqui para a frente; o que já está
+  na base é reclassificado com o detector na próxima reclassificação. Para recuperar o passado é preciso uma nova carga
+  histórica (não feita aqui).
+- O detector é por texto: não lê PDFs de edital/TR. "Serviço gerenciado de segurança" amplo pode trazer firewall
+  gerenciado (NGFW) que não é SOC de fato: o detector já descarta o caso em que esse é o único termo e o texto fala
+  de firewall sem SOC, SIEM, monitoramento ou resposta a incidentes; fora disso o card mostra os termos e o trecho para
+  o vendedor julgar.
+- No **PCA**, só são consultadas as classes configuradas em `config/fontes.yml > pncp.pca.classificacoes`. Itens de
+  serviço de segurança fora dessas classes não são coletados. `python -m radar probe --pca` agora lista também as classes
+  com itens de SOC, para decidir quais incluir.
 
 ## Se uma busca falhar
 

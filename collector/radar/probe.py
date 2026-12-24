@@ -164,6 +164,7 @@ def probe_pca(c: PNCPClient, today: date, pages: int = 40) -> None:
     from collections import Counter
     from pathlib import Path
     from .ofertas import BaseOfertas
+    from .soc import detectar_soc
     base = BaseOfertas.load()  # sem base privada: lista as classes de TIC por nome
     # Janela de 2 dias e páginas pequenas: com dataInicio == dataFim a API devolve 204,
     # e janelas longas (20 dias) excedem o tempo de resposta do PNCP (validado no CI).
@@ -173,6 +174,7 @@ def probe_pca(c: PNCPClient, today: date, pages: int = 40) -> None:
         _show(f"pca/atualizacao tamanhoPagina={size}", lambda: c.get_json(
             f"{CONSULTA_BASE}/v1/pca/atualizacao", dict(pagina=1, tamanhoPagina=size, dataInicio=ini, dataFim=fim)))
     rel: Counter = Counter()
+    rel_soc: Counter = Counter()   # itens que o detector de SOC reconhece, por classe (filtro SOC)
     allc: Counter = Counter()
     exemplos: dict = {}
     n_items = 0
@@ -188,6 +190,9 @@ def probe_pca(c: PNCPClient, today: date, pages: int = 40) -> None:
                 n_items += 1
                 key = (it.get("classificacaoSuperiorCodigo"), it.get("classificacaoSuperiorNome"), it.get("categoriaItemPcaNome"))
                 allc[key] += 1
+                if detectar_soc([it.get("descricaoItem") or ""])["soc"]:
+                    rel_soc[key] += 1
+                    exemplos.setdefault(("soc",) + key, (it.get("descricaoItem") or "")[:140])
                 if base and base.classificar([it.get("descricaoItem") or ""])["tls"]:
                     rel[key] += 1
                     exemplos.setdefault(key, (it.get("descricaoItem") or "")[:140])
@@ -195,6 +200,9 @@ def probe_pca(c: PNCPClient, today: date, pages: int = 40) -> None:
     print(f"\n  itens analisados: {n_items}; classes com itens que casam oferta TLS:")
     for k, v in rel.most_common(40):
         print(f"     {v:4d}/{allc[k]:5d}  codigo={k[0]!r} nome={k[1]!r} categoria={k[2]!r}  ex: {exemplos[k]!r}")
+    print("\n  classes com itens de SOC (filtro SOC) — candidatas a entrar em pncp.pca.classificacoes:")
+    for k, v in rel_soc.most_common(40):
+        print(f"     {v:4d}/{allc[k]:5d}  codigo={k[0]!r} nome={k[1]!r} categoria={k[2]!r}  ex: {exemplos[('soc',) + k]!r}")
     print("\n  classes de TIC por nome (todas):")
     for k, v in allc.most_common():
         nome = (k[1] or "").upper()

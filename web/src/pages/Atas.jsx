@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
-import { ADESAO, Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, Select, Selos, Star, ValorMinimo, VIGENCIA, BotaoExcel } from '../components/ui.jsx'
+import { ADESAO, Atalhos, Badge, Casou, ComercialBadges, Empty, FamiliaChips, Field, Highlight, inputCls, PortalLinks, PortfolioBadge, PortfolioSwitch, ScoreBadge, SCORE_MIN_OPTS, SEARCH_HINT, Select, Selos, SocBadge, Star, ValorMinimo, VIGENCIA, BotaoExcel } from '../components/ui.jsx'
 import { fmtDate, money, UFS } from '../lib/format.js'
 import { exportarAtas } from '../lib/exportar.js'
-import { ATESTADO_OPTS, bySearchThen, filterAtas, FOCO_OPTS, territorioOpts, matchesPartner, matchesPriority, portfolioCounts, SORTS, uniqueSorted } from '../lib/filters.js'
+import { ATESTADO_OPTS, bySearchThen, contagemAtalhos, filterAtas, FILTROS_ATALHO, filtrosAtivos, FOCO_OPTS, territorioOpts, matchesPartner, matchesPriority, portfolioCounts, SORTS, uniqueSorted } from '../lib/filters.js'
 import { familiaOpts, SELO_OPTS } from './Oportunidades.jsx'
 
 export const EMPTY_ATA_FILTERS = {
   q: '', portfolio: 'tudo', orgao: '', vigencia: 'vigentes', adesao: '', oferta: '', selo: '', vmin: '', vmax: '', scoreMin: '', familia: '', uf: '', foco: '', atestado: '', territorio: '', ocultarSemValor: false,
-  prioritarios: false, favoritos: false,
+  prioritarios: false, favoritos: false, soc: false,
 }
 
 const PAGE = 50
@@ -16,11 +16,14 @@ export default function Atas({ data, filters, setFilters, ctx, onOpen }) {
   const { atas } = data
   const [sort, setSort] = useState('score')
   const [limit, setLimit] = useState(PAGE)
+  // filtros que o botão "limpar outros filtros" apagaria (sem atalhos nem portfólio)
+  const outros = filtrosAtivos(filters, EMPTY_ATA_FILTERS, [...FILTROS_ATALHO, 'portfolio'])
   const opts = useMemo(() => ({
     ofertas: uniqueSorted(atas.flatMap((i) => i.classificacao?.ofertas || [])),
   }), [atas])
-  const { result, counts } = useMemo(() => ({
+  const { result, counts, atalhos } = useMemo(() => ({
     counts: portfolioCounts(filterAtas(atas, { ...filters, portfolio: 'tudo' }, ctx)),
+    atalhos: contagemAtalhos(filterAtas, atas, filters, ctx),
     result: filterAtas(atas, filters, ctx).sort(bySearchThen(SORTS[sort])),
   }), [atas, filters, ctx, sort])
   const set = (k) => (v) => { setFilters({ ...filters, [k]: v }); setLimit(PAGE) }
@@ -53,9 +56,12 @@ export default function Atas({ data, filters, setFilters, ctx, onOpen }) {
         <Field label="Região"><Select value={filters.foco} onChange={set('foco')} placeholder="Nacional" options={FOCO_OPTS} /></Field>
         <Field label="Atestados"><Select value={filters.atestado} onChange={set('atestado')} placeholder="Qualquer" options={ATESTADO_OPTS} /></Field>
         <Field label="Território (vendedor)"><Select value={filters.territorio} onChange={set('territorio')} options={territorioOpts(data.meta, ctx.auth?.perfil?.nome)} /></Field>
-        <div className="flex flex-col justify-end gap-1 text-[13px]">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={filters.prioritarios} onChange={(e) => set('prioritarios')(e.target.checked)} /> Órgãos prioritários</label>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={filters.favoritos} onChange={(e) => set('favoritos')(e.target.checked)} /> Favoritas</label>
+        <div className="col-span-2 md:col-span-4 lg:col-span-6">
+          <Atalhos itens={[
+            { key: 'soc', label: 'SOC', n: atalhos.soc, on: filters.soc, onChange: set('soc'), title: 'Security Operations Center: centro de operações de segurança, SIEM, MDR/MSSP, resposta a incidentes. Inclui atas fora do portfólio TLS.' },
+            { key: 'prioritarios', label: 'Órgãos prioritários', n: atalhos.prioritarios, on: filters.prioritarios, onChange: set('prioritarios') },
+            { key: 'favoritos', label: 'Favoritas', n: atalhos.favoritos, on: filters.favoritos, onChange: set('favoritos') },
+          ]} />
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
@@ -69,7 +75,12 @@ export default function Atas({ data, filters, setFilters, ctx, onOpen }) {
           </select></label>
         </span>
       </div>
-      {result.length === 0 ? <Empty>Nenhuma ata com esses filtros na base coletada.</Empty> : (
+      {result.length === 0 ? (
+        <Empty>
+          {filters.soc ? 'Nenhuma ata SOC com esses filtros na base coletada.' : 'Nenhuma ata com esses filtros na base coletada.'}
+          {filters.soc && outros > 0 ? <button className="ml-3 text-brand hover:underline" onClick={() => setFilters({ ...EMPTY_ATA_FILTERS, portfolio: filters.portfolio, soc: true })}>limpar outros filtros</button> : null}
+        </Empty>
+      ) : (
         <ul className="flex flex-col gap-px bg-line">
           {result.slice(0, limit).map((a) => <AtaCard key={a.id} a={a} ctx={ctx} onOpen={onOpen} />)}
         </ul>
@@ -87,6 +98,7 @@ export function AtaCard({ a, ctx, onOpen }) {
   const vig = VIGENCIA[a.vigencia_status] || VIGENCIA.sem_data
   const ad = ADESAO[a.adesao_status] || ADESAO.nao_determinada
   const partners = matchesPartner(a, ctx.config?.partners)
+  const soSoc = c.so_soc === true   // fora do portfólio TLS: sem nota e sem estrela
   return (
     <li className="bg-white p-4 hover:bg-[#fafafa]">
       <div className="flex gap-4">
@@ -97,6 +109,7 @@ export function AtaCard({ a, ctx, onOpen }) {
             <Badge className={ad.cls}>{ad.label}</Badge>
             <FamiliaChips c={c} familias={ctx.familias} />
             <PortfolioBadge c={c} />
+            <SocBadge r={a} />
             {matchesPriority(a, ctx.priorityOrgs) ? <Badge className="bg-[#f6f2ff] text-[#6929c4] ring-[#d4bbff]">Órgão prioritário</Badge> : null}
             <ComercialBadges c={c} />
             {partners.length ? <Badge className="bg-[#f6f2ff] text-[#6929c4] ring-[#d4bbff]">Parceiro: {partners.join(', ')}</Badge> : null}
@@ -117,8 +130,8 @@ export function AtaCard({ a, ctx, onOpen }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <ScoreBadge c={c} />
-          <Star on={ctx.isFav(a.id)} onClick={() => ctx.toggleFav(a)} />
+          {soSoc ? null : <ScoreBadge c={c} />}
+          {soSoc ? null : <Star on={ctx.isFav(a.id)} onClick={() => ctx.toggleFav(a)} />}
         </div>
       </div>
     </li>
