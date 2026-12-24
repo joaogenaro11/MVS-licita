@@ -1,36 +1,40 @@
 {
  "app": "Radar TLS",
  "versao": "1.0.0",
- "gerado_em": "2026-12-23T22:23:42-03:00",
+ "gerado_em": "2026-12-24T16:56:09-03:00",
  "status": "parcial",
  "fontes_com_falha": [
-  "contratacoes_atualizacao"
+  "contratacoes_atualizacao",
+  "atas_atualizacao",
+  "contratos_atualizacao",
+  "atas_varredura",
+  "backfill_contratacoes"
  ],
  "fontes": {
   "contratacoes_atualizacao": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
    "status": "falha",
-   "erro": "ChunkedEncodingError: Response ended prematurely",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratacoes/atualizacao?dataInicial=20261221&dataFinal=20261221&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=50 (Caused by ConnectTimeoutError(<HTTPSConnection(host='pncp.gov.br', port=443) at 0x7f125a841670>, 'Connection to pncp.gov.br timed out. (connect timeout=60)'))",
    "ultimo_sucesso": "2026-12-23T16:54:32-03:00",
-   "registros_vistos": 11059,
+   "registros_vistos": 0,
    "novos": 0,
-   "atualizados": 4
+   "atualizados": 0
   },
   "atas_atualizacao": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
-   "status": "ok",
-   "erro": null,
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/atas/atualizacao?dataInicial=20261222&dataFinal=20261222&pagina=1&tamanhoPagina=50 (Caused by ConnectTimeoutError(<HTTPSConnection(host='pncp.gov.br', port=443) at 0x7f125a843e30>, 'Connection to pncp.gov.br timed out. (connect timeout=60)'))",
    "ultimo_sucesso": "2026-12-23T22:23:42-03:00",
-   "registros_vistos": 3651,
+   "registros_vistos": 0,
    "novos": 0,
-   "atualizados": 1
+   "atualizados": 0
   },
   "contratos_atualizacao": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
-   "status": "parcial",
-   "erro": "fatia de tempo da fonte esgotada no meio do dia; será refeito",
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratos/atualizacao?dataInicial=20261130&dataFinal=20261130&pagina=1&tamanhoPagina=50 (Caused by ConnectTimeoutError(<HTTPSConnection(host='pncp.gov.br', port=443) at 0x7f125a840c80>, 'Connection to pncp.gov.br timed out. (connect timeout=60)'))",
    "ultimo_sucesso": "2026-12-23T22:23:42-03:00",
-   "registros_vistos": 6300,
+   "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
@@ -46,63 +50,63 @@
    "pagina_atual": 478
   },
   "pca": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
    "status": "parcial",
-   "erro": "classificação 158/2026: falha após 6 tentativas: HTTP 500; classificação 158/2027: falha após 6 tentativas: HTTP 500; classificação 7010/2026: falha após 6 tentativas: HTTP 500; classificação 7010/2027: falha após 6 tentativas: HTTP 500",
-   "ultimo_sucesso": "2026-12-23T22:23:42-03:00",
+   "erro": "classificação 158/2026: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/pca/?anoPca=2026&codigoClassificacaoSuperior=158&pagina=1&tamanhoPagina=10 (Caused by ConnectTimeoutError(<HTTPSConnection(host='pncp.gov.br', port=443) at 0x7f125abfeb10>, 'Connection to pncp.gov.br timed out. (connect timeout=60)')); classificação 158/2027: falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/pca/?anoPca=2027&codigoClassificacaoSuperior=158&pagina=1&tamanhoPag",
+   "ultimo_sucesso": "2026-12-24T16:56:09-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "atas_varredura": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
-   "status": "parcial",
-   "erro": null,
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/atas?dataInicial=20261104&dataFinal=20261104&pagina=2482&tamanhoPagina=50 (Caused by ConnectTimeoutError(<HTTPSConnection(host='pncp.gov.br', port=443) at 0x7f125abfc620>, 'Connection to pncp.gov.br timed out. (connect timeout=60)'))",
    "progresso": 24.9,
    "ultimo_sucesso": "2026-12-23T22:23:42-03:00",
-   "registros_vistos": 1650,
-   "novos": 2,
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0
   },
   "backfill_contratacoes": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
-   "status": "parcial",
-   "erro": null,
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
+   "status": "falha",
+   "erro": "falha após 6 tentativas: HTTPSConnectionPool(host='pncp.gov.br', port=443): Max retries exceeded with url: /api/consulta/v1/contratacoes/publicacao?dataInicial=20260625&dataFinal=20260625&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=50 (Caused by ConnectTimeoutError(<HTTPSConnection(host='pncp.gov.br', port=443) at 0x7f125a99b920>, 'Connection to pncp.gov.br timed out. (connect timeout=60)'))",
    "progresso": 49.3,
    "ultimo_sucesso": "2026-12-23T22:23:42-03:00",
-   "registros_vistos": 8051,
-   "novos": 23,
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0
   },
   "backfill_contratos": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
    "status": "ok",
    "erro": null,
    "progresso": 100.0,
-   "ultimo_sucesso": "2026-12-23T22:23:42-03:00",
+   "ultimo_sucesso": "2026-12-24T16:56:09-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "enriquecimento": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
    "status": "ok",
    "erro": null,
-   "enriquecidos": 34,
+   "enriquecidos": 0,
    "pendentes": 1,
-   "ultimo_sucesso": "2026-12-23T22:23:42-03:00",
+   "ultimo_sucesso": "2026-12-24T16:56:09-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
   },
   "orgaos_relevantes": {
-   "ultima_execucao": "2026-12-23T22:23:42-03:00",
+   "ultima_execucao": "2026-12-24T16:56:09-03:00",
    "status": "parcial",
-   "erro": "180 de 1380 órgãos nesta execução; continua do próximo",
-   "orgaos": 180,
-   "ultimo_sucesso": "2026-12-23T22:23:42-03:00",
-   "registros_vistos": 1172,
-   "novos": 1,
+   "erro": "18 de 1380 órgãos nesta execução; continua do próximo; 18 com erro no PNCP (refeitos na próxima volta)",
+   "orgaos": 18,
+   "ultimo_sucesso": "2026-12-24T16:56:09-03:00",
+   "registros_vistos": 0,
+   "novos": 0,
    "atualizados": 0,
    "paralelo": 6
   }
@@ -110,13 +114,13 @@
  "carga_historica": {
   "contratacoes": {
    "proximo": "2026-06-25",
-   "limite": "2025-12-23",
+   "limite": "2025-12-24",
    "progresso": 49.3,
    "concluido": false
   },
   "contratos": {
    "proximo": "2026-10-29",
-   "limite": "2026-11-23",
+   "limite": "2026-11-24",
    "progresso": 100.0,
    "concluido": true
   },
@@ -137,20 +141,14 @@
   "atas": 752
  },
  "cliente_http": {
-  "requests": 973,
-  "retries": 71,
-  "failures": 5,
-  "no_content": 78,
-  "limitadas_429": 50,
-  "by_status": {
-   "200": 818,
-   "204": 78,
-   "404": 1,
-   "429": 50,
-   "500": 24
-  }
+  "requests": 168,
+  "retries": 140,
+  "failures": 28,
+  "no_content": 0,
+  "limitadas_429": 0,
+  "by_status": {}
  },
- "duracao_s": 8139.8,
+ "duracao_s": 5750.3,
  "classificador": {
   "base_ofertas": "privada",
   "versao_ofertas": "2026-11-09e",
