@@ -1,10 +1,10 @@
-# Radar TLS: estado e plano (pausado em 23/12/2026)
+# Radar TLS: estado e plano (parado em 24/12/2026)
 
-O Radar TLS deixou de ser prioridade por decisão do João em 23/12/2026. Nada foi descartado. Este documento diz onde o trabalho parou e como retomar.
+O João pediu, em 23/12/2026, para terminar o filtro SOC e depois parar o Radar. As fases 2 a 4 só voltam se ele pedir. Nada foi descartado. Este documento diz onde o trabalho parou e como retomar.
 
 ## Estado
 
-**Filtro SOC (PR #13, branch `feat/filtro-soc`): pronto para revisão do João.**
+**Filtro SOC (PR #13, branch `feat/filtro-soc`): entregue na `main` em 24/12/2026.**
 - Chip "SOC" com contador em Oportunidades e Atas, busca salva com SOC, selos no card e bloco "Por que é SOC" no detalhe.
 - Detector em `collector/radar/soc.py`, usado na coleta de contratações, atas, contratos e PCA.
 - A marca SOC fica dentro de `classificacao`: vai só ao Supabase, nunca à branch `data`. Registros só-SOC aparecem só com o chip ligado e ficam fora dos KPIs e do CRM automático.
@@ -16,7 +16,7 @@ O Radar TLS deixou de ser prioridade por decisão do João em 23/12/2026. Nada f
   - CI do commit `1b5e9b3`: os 4 jobs passaram (collector-tests, web, source-probe, pipeline-e2e).
 - Revisão: aprovado pelo Revisor, pelo Auditor de Segurança e pelo Auditor de Qualidade (nota 8,0). Nenhum item bloqueia; o que pediram foi corrigido nos commits `d35159b` e `c8b51e2`.
 - A descrição do PR no GitHub é de antes das últimas rodadas. Os números acima são os atuais.
-- Merge: do João.
+- Merge feito pelo Tech Lead, com autorização do João (23/12/2026), depois do CI verde e das auditorias aprovadas. A coleta automática (11:07 e 18:07 de Brasília) passa a usar o código novo.
 
 **Análise de Compras: não começou.** O menu continua "Em breve". Há uma pesquisa de fontes e um rascunho de telas (abaixo).
 
