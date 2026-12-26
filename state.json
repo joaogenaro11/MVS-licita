@@ -13113,9 +13113,8 @@
   ]
  },
  "propostas_abertas": {
-  "ultimo_snapshot": "2026-12-18",
-  "iniciado_em": "2026-12-25",
-  "pagina": 326
+  "ultimo_snapshot": "2026-12-25",
+  "iniciado_em": "2026-12-25"
  },
  "pca": {
   "feitos": [
@@ -13130,17 +13129,17 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 2489,
+  "pagina": 2496,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
   "total_paginas": 9991,
-  "total_registros": 499541,
-  "progresso": 24.9
+  "total_registros": 499542,
+  "progresso": 25.0
  },
  "backfill_contratacoes": {
   "limite": "2025-12-25",
-  "progresso": 50.1,
+  "progresso": 50.7,
   "concluido": false,
-  "proximo": "2026-06-24"
+  "proximo": "2026-06-22"
  },
  "backfill_contratos": {
   "limite": "2026-11-25",
@@ -13155,7 +13154,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 542,
-  "proximo_cnpj": "26963660000161"
+  "proximo": 730,
+  "proximo_cnpj": "46137410000180"
  }
 }
