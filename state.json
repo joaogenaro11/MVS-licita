@@ -13129,17 +13129,17 @@
  },
  "atas_varredura": {
   "data_ref": "2026-11-04",
-  "pagina": 2567,
+  "pagina": 2634,
   "iniciada_em": "2026-11-04T10:54:48-03:00",
   "total_paginas": 9991,
   "total_registros": 499543,
-  "progresso": 25.7
+  "progresso": 26.4
  },
  "backfill_contratacoes": {
   "limite": "2025-12-26",
-  "progresso": 52.6,
+  "progresso": 54.5,
   "concluido": false,
-  "proximo": "2026-06-16"
+  "proximo": "2026-06-09"
  },
  "backfill_contratos": {
   "limite": "2026-11-26",
@@ -13154,7 +13154,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 895,
-  "proximo_cnpj": "04564530000113"
+  "proximo": 1035,
+  "proximo_cnpj": "46634044000174"
  }
 }
