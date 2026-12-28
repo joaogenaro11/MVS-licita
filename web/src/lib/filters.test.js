@@ -169,3 +169,133 @@ test('filtros de atestado e território', async () => {
   assert.equal(o.at(-1).value, SEM_TERRITORIO)
   assert.equal(o.at(-1).label, '(SEM DONO)')
 })
+
+// ---------------------------------------------------------------- filtro SOC
+import { buscaSalvavel, isSoc, isSoSoc, passaSoc, semSoSoc, socMotivo } from './filters.js'
+
+const soc = (extra) => ({ soc: true, soc_termos: ['SIEM', 'Centro de operações de segurança'], soc_trecho: '…operação de SIEM…', ...extra })
+const registros = [
+  mk({ id: 'tls', objeto: 'Suporte Cisco', classificacao: { score: 90, ofertas: ['Suporte Cisco'], portfolio: ['mvs'], termos: ['Cisco'], soc: false, so_soc: false } }),
+  mk({ id: 'tls-soc', objeto: 'Suporte Cisco com SOC', classificacao: { score: 80, ofertas: ['Suporte Cisco'], portfolio: ['mvs'], ...soc({ so_soc: false }) } }),
+  mk({ id: 'so-soc', objeto: 'Serviços de Centro de Operações de Segurança', classificacao: { score: null, portfolio: [], tls: false, ...soc({ so_soc: true }) } }),
+  mk({ id: 'so-soc-ata', tipo: 'ata', objeto: 'Registro de preços de SIEM', vigencia_status: 'vigente', classificacao: { score: null, portfolio: [], ...soc({ so_soc: true }) } }),
+  mk({ id: 'antigo', objeto: 'Registro sem a marca (coleta anterior)', classificacao: { score: 70, portfolio: ['logo'] } }),
+]
+
+test('SOC: marcas da classificação', () => {
+  assert.deepEqual(registros.map(isSoc), [false, true, true, true, false])
+  assert.deepEqual(registros.map(isSoSoc), [false, false, true, true, false])
+  assert.equal(isSoc({}), false)
+  assert.equal(isSoc(undefined), false)
+})
+
+test('SOC desligado: registro só-SOC não aparece em listas nem contadores', () => {
+  const f = { portfolio: 'tudo' }
+  assert.deepEqual(filterItems(registros, f).map((r) => r.id), ['tls', 'tls-soc', 'antigo'])
+  assert.deepEqual(filterItems(registros, { ...f, soc: false }).map((r) => r.id), ['tls', 'tls-soc', 'antigo'])
+  assert.deepEqual(portfolioCounts(filterItems(registros, f)), { tudo: 3, logo: 1, mvs: 2 })   // igual a antes do filtro SOC
+  assert.deepEqual(filterAtas(registros, { portfolio: 'tudo' }).map((r) => r.id), ['tls', 'tls-soc', 'antigo'])
+  assert.deepEqual(semSoSoc(registros).map((r) => r.id), ['tls', 'tls-soc', 'antigo'])
+})
+
+test('SOC ligado: só registros SOC (com ou sem oferta TLS), em oportunidades e atas', () => {
+  const f = { portfolio: 'tudo', soc: true }
+  assert.deepEqual(filterItems(registros, f).map((r) => r.id), ['tls-soc', 'so-soc', 'so-soc-ata'])
+  assert.deepEqual(filterAtas(registros, f).map((r) => r.id), ['tls-soc', 'so-soc', 'so-soc-ata'])
+})
+
+test('SOC combina com os outros filtros e com a busca', () => {
+  const f = { portfolio: 'tudo', soc: true }
+  assert.deepEqual(filterItems(registros, { ...f, portfolio: 'mvs' }).map((r) => r.id), ['tls-soc'])
+  assert.deepEqual(filterItems(registros, { ...f, q: 'siem' }).map((r) => r.id), ['tls-soc', 'so-soc', 'so-soc-ata'])   // termos do SOC entram na busca
+  assert.deepEqual(filterItems(registros, { ...f, q: 'cisco' }).map((r) => r.id), ['tls-soc'])
+  assert.deepEqual(filterItems(registros, { ...f, tipo: 'ata' }).map((r) => r.id), ['so-soc-ata'])
+})
+
+test('SOC: passaSoc tolera filtros antigos sem a chave', () => {
+  assert.equal(passaSoc(registros[2], {}), false)
+  assert.equal(passaSoc(registros[2], undefined), false)
+  assert.equal(passaSoc(registros[0], {}), true)
+  assert.equal(passaSoc(registros[2], { soc: true }), true)
+})
+
+test('SOC: por que é SOC', () => {
+  assert.deepEqual(socMotivo(registros[2]), { termos: ['SIEM', 'Centro de operações de segurança'], trecho: '…operação de SIEM…' })
+  assert.equal(socMotivo(registros[0]), null)
+  assert.deepEqual(socMotivo({ classificacao: { soc: true } }), { termos: [], trecho: '' })
+})
+
+test('SOC: o filtro entra nas buscas salvas (com ou sem palavra-chave)', () => {
+  assert.equal(buscaSalvavel({ q: '', soc: false }), false)
+  assert.equal(buscaSalvavel({ q: '  ', soc: false }), false)
+  assert.equal(buscaSalvavel({ q: 'firewall' }), true)
+  assert.equal(buscaSalvavel({ q: '', soc: true }), true)
+  // a busca salva guarda o objeto de filtros inteiro: reaplicar devolve o mesmo resultado
+  const salva = JSON.parse(JSON.stringify({ nome: 'SOC DF', filtros: { q: '', portfolio: 'tudo', soc: true, uf: 'DF' } }))
+  assert.deepEqual(filterItems(registros, salva.filtros).map((r) => r.id), ['tls-soc', 'so-soc', 'so-soc-ata'])
+})
+
+// ---- tela do filtro SOC: selo, contadores dos atalhos, busca salva, destaque e fonte ----
+import { buscaTemSoc, contagemAtalhos, FILTROS_ATALHO, filtrosAtivos, socBadgeKind, socFontes, socTermosDestaque } from './filters.js'
+import { highlightParts } from './highlight.js'
+
+test('SOC: selo do card — cheio com oferta TLS, tracejado só-SOC, nenhum sem SOC', () => {
+  assert.deepEqual(registros.map(socBadgeKind), [null, 'soc', 'so_soc', 'so_soc', null])
+  assert.equal(socBadgeKind(undefined), null)
+})
+
+test('SOC: contadores dos atalhos respeitam os outros filtros e não contam só-SOC com o atalho desligado', () => {
+  const f = { portfolio: 'tudo' }
+  assert.equal(contagemAtalhos(filterItems, registros, f, {}).soc, 3)             // tls-soc, so-soc, so-soc-ata
+  assert.equal(contagemAtalhos(filterItems, registros, { ...f, tipo: 'ata' }, {}).soc, 1)
+  assert.equal(contagemAtalhos(filterItems, registros, { ...f, portfolio: 'mvs' }, {}).soc, 1)   // só tls-soc é MVS
+  assert.equal(contagemAtalhos(filterItems, registros, { ...f, q: 'inexistente-xyz' }, {}).soc, 0)
+  // ligado = o mesmo total que a lista mostra
+  assert.equal(contagemAtalhos(filterItems, registros, { ...f, soc: true }, {}).soc, filterItems(registros, { ...f, soc: true }).length)
+  const ctx = { isFav: (id) => id === 'tls', priorityOrgs: [] }
+  assert.equal(contagemAtalhos(filterItems, registros, f, ctx).favoritos, 1)
+  assert.equal(contagemAtalhos(filterAtas, registros, f, ctx).soc, 3)
+})
+
+test('SOC: busca salva com SOC ligado ganha selo; as demais não', () => {
+  assert.equal(buscaTemSoc({ nome: 'x', filtros: { q: '', soc: true } }), true)
+  assert.equal(buscaTemSoc({ nome: 'x', filtros: { q: 'cisco', soc: false } }), false)
+  assert.equal(buscaTemSoc({ nome: 'antiga', filtros: { q: 'cisco' } }), false)
+  assert.equal(buscaTemSoc({}), false)
+})
+
+test('SOC: destaque cobre rótulo no singular e o que vem entre parênteses', () => {
+  const t = socTermosDestaque(['Serviços gerenciados de segurança', 'MDR (detecção e resposta gerenciada)', 'SIEM'])
+  const marcado = (txt) => highlightParts(txt, t).filter((p) => p.hit).map((p) => p.text)
+  assert.deepEqual(marcado('contratar serviço gerenciado de segurança com SIEM'), ['serviço gerenciado de segurança', 'SIEM'])
+  assert.deepEqual(marcado('serviços gerenciados de segurança'), ['serviços gerenciados de segurança'])
+  assert.deepEqual(marcado('MDR 24x7 e detecção e resposta gerenciada'), ['MDR', 'detecção e resposta gerenciada'])
+  assert.deepEqual(socTermosDestaque([]), [])
+})
+
+test('SOC: fonte do termo — objeto, itens (quantos) e informação complementar', () => {
+  const r = { objeto: 'Contratação de SIEM', info_complementar: 'Inclui centro de operações de segurança',
+    itens: [{ descricao: 'Licença SIEM' }, { descricao: 'Switch' }, { descricao: 'Coletor de SIEM' }] }
+  assert.deepEqual(socFontes(r, ['SIEM']), { objeto: true, itens: 2, info: false })
+  assert.deepEqual(socFontes(r, ['Centro de operações de segurança']), { objeto: false, itens: 0, info: true })
+  assert.deepEqual(socFontes({ objeto: 'x', info_complementar: 'x' }, ['SIEM']), { objeto: false, itens: 0, info: false })
+  assert.deepEqual(socFontes({ objeto: 'SIEM', info_complementar: 'SIEM' }, ['SIEM']), { objeto: true, itens: 0, info: false })  // info igual ao objeto não duplica
+  assert.deepEqual(socFontes(undefined, ['SIEM']), { objeto: false, itens: 0, info: false })
+})
+
+test('filtros ativos: os atalhos (SOC, prioritários, favoritos) não entram em "Mais filtros (N)"', () => {
+  const vazio = { q: '', portfolio: 'tudo', uf: '', soc: false, prioritarios: false, favoritos: false, ocultarSemValor: false }
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, prioritarios: true, favoritos: true }, vazio, FILTROS_ATALHO), 0)
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, uf: 'SP' }, vazio, FILTROS_ATALHO), 1)
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, uf: 'SP' }, vazio), 2)                       // com atalhos: o total de "limpar filtros"
+  assert.equal(filtrosAtivos({ ...vazio, portfolio: 'mvs' }, vazio, FILTROS_ATALHO), 1)          // portfólio ≠ tudo conta no contador
+  assert.equal(filtrosAtivos({ ...vazio, portfolio: 'mvs', soc: true }, vazio, [...FILTROS_ATALHO, 'portfolio']), 0)  // mas não habilita "limpar outros filtros"
+})
+
+test('filtros ativos: ata começa em "vigentes"; só conta quando muda (inclusive para "Todas")', () => {
+  const vazio = { q: '', portfolio: 'tudo', vigencia: 'vigentes', adesao: '', soc: false }
+  assert.equal(filtrosAtivos({ ...vazio, soc: true }, vazio, FILTROS_ATALHO), 0)                 // só SOC: nada para limpar
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, vigencia: '' }, vazio, FILTROS_ATALHO), 1)   // "Todas" é mudança
+  assert.equal(filtrosAtivos({ ...vazio, soc: true, vigencia: 'vencidas', adesao: 'sim' }, vazio, FILTROS_ATALHO), 2)
+  assert.equal(filtrosAtivos({ ...vazio, filtroAntigo: 'x', outroBool: true }, vazio), 2)        // chave fora do padrão (busca salva antiga)
+})
