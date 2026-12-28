@@ -105,7 +105,9 @@ def candidatos_crm(items: list[dict], score_minimo: float = 80, estagios: list[s
     Só nos estágios em que ainda dá para agir (estagios) e com prazo de propostas ainda valendo:
     edital em julgamento e contrato assinado chegavam tarde demais e iam quase todos para o lixo."""
     from datetime import datetime
-    agora = agora or datetime.now().isoformat(timespec="minutes")
+    from zoneinfo import ZoneInfo
+    # prazo do PNCP vem em hora de Brasília, sem fuso; o runner do GitHub roda em UTC
+    agora = agora or datetime.now(ZoneInfo("America/Sao_Paulo")).strftime("%Y-%m-%dT%H:%M")
     out = []
     for r in items:
         c = r.get("classificacao") or {}

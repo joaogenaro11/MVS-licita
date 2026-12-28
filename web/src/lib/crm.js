@@ -119,7 +119,8 @@ export function crmCSV(rows, nomeDe = (x) => x) {
     ['Link PNCP', (c) => c.snapshot?.pncp], ['Atualizado em', (c) => c.atualizado_em],
   ]
   const q = (v) => {
-    const s = v == null ? '' : String(v)
+    let s = v == null ? '' : String(v)
+    if (/^[=+\-@\t\r]/.test(s) && typeof v === 'string') s = `'${s}`   // texto livre não vira fórmula no Excel
     return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
   return '﻿' + [cols.map(([h]) => h).join(';'), ...rows.map((c) => cols.map(([, f]) => q(f(c))).join(';'))].join('\r\n')
