@@ -188,9 +188,13 @@ class Educado:
         if r.status_code in BLOQUEIO_HTTP:
             self.bloqueados[host] = f"HTTP {r.status_code}"
             raise Bloqueado(self.bloqueados[host])
-        if not stream and "html" in (r.headers.get("content-type") or "") and CAPTCHA.search(r.text[:200_000]):
-            self.bloqueados[host] = "captcha"
-            raise Bloqueado(self.bloqueados[host])
+        if not stream and "html" in (r.headers.get("content-type") or ""):
+            m = CAPTCHA.search(r.text[:200_000])
+            if m:
+                # evidência no relatório (marcador, tamanho, links), para o João ver o que foi achado
+                self.bloqueados[host] = (f"captcha (marcador '{m.group(0)}', {len(r.text) // 1024} KB, "
+                                         f"{r.text.lower().count('<a ')} links, em {urlparse(url).path or '/'})")
+                raise Bloqueado(self.bloqueados[host])
         return r
 
 

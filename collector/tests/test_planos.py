@@ -111,7 +111,7 @@ def test_coleta_modos_e_bloqueios():
     assert p[("22222222000122", "PETI")]["situacao"] == "nao_localizado"
     assert all(p[("33333333000133", t)]["situacao"] == "nao_localizado" for t in ("PDTI", "PDTIC", "PETI"))
     assert not any(k[0] == "44444444000144" for k in p)                 # manual: não mexe
-    assert p[("55555555000155", "PDTI")]["situacao"] == "bloqueado" and p[("55555555000155", "PDTI")]["observacao"] == "captcha"
+    assert p[("55555555000155", "PDTI")]["situacao"] == "bloqueado" and p[("55555555000155", "PDTI")]["observacao"].startswith("captcha (marcador 'g-recaptcha'")
     assert p[("66666666000166", "PDTI")]["situacao"] == "bloqueado"     # mesmo domínio: nem tenta de novo
     assert "https://z.gov.br/outro" not in [u for u, _ in http.session.chamadas]
     assert p[("77777777000177", "PETI")]["observacao"] == "robots.txt não permite"
