@@ -88,7 +88,7 @@ Garantias:
 ## Limitações conhecidas
 
 - **ETP e pesquisa de preços:** não há dados estruturados no PNCP. O estágio "Preparação" cobre apenas manifestação de interesse e pré-qualificação.
-- **PDTI/PDTIC/PETI:** não há API. Ficam para o módulo futuro "Análise de Compras".
+- **PDTI/PDTIC/PETI:** não há API. Ficam no módulo "Análise de Compras" (tabela privada `planos_ti_docs`; a coleta semanal dos planos vem no PR 2, ver `docs/ESTADO-E-PLANO.md`).
 - **PCA:** é coletado apenas pelas classes de TIC configuradas (`config/fontes.yml`), com snapshot semanal.
   A classe `158` (manutenção de equipamentos de processamento de dados) foi confirmada em itens reais. As classes 70xx/58xx
   seguem o padrão FSC do catálogo de materiais e são validadas pelo probe do CI. `/pca/atualizacao` exige uma janela de pelo menos 2 dias

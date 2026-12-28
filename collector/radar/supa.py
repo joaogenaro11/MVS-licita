@@ -2,7 +2,9 @@
 
 O Supabase guarda o que NÃO pode ir para o repositório público:
   * public.radar_ofertas  — base de ofertas TLS (JSON privado), id = 'atual';
-  * public.radar_export   — dados classificados exibidos no site (lidos só após login).
+  * public.radar_export   — dados classificados exibidos no site (lidos só após login), inclusive a
+                            base da Análise de Compras (nome 'analise');
+  * public.planos_ti_docs — documentos de planejamento de TI por órgão (Análise de Compras).
 
 Variáveis de ambiente: SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY (secret do repositório).
 A chave nunca é impressa nem gravada.
@@ -56,6 +58,20 @@ def fetch_base(nome: str) -> dict[str, Any] | None:
     return rows[0]["data"] if rows else None
 
 
+def fetch_planos_docs() -> list[dict[str, Any]]:
+    """Documentos de planejamento de TI por órgão (Análise de Compras), tabela planos_ti_docs."""
+    url, h = _cfg()
+    out: list[dict[str, Any]] = []
+    while True:   # o PostgREST pagina em 1.000 linhas
+        r = requests.get(f"{url}/rest/v1/planos_ti_docs", params={"select": "*", "order": "id"},
+                         headers={**h, "Range-Unit": "items", "Range": f"{len(out)}-{len(out) + 999}"}, timeout=120)
+        _check(r, "leitura de planos_ti_docs")
+        page = r.json()
+        out += page
+        if len(page) < 1000:
+            return out
+
+
 def _partes(items: list[dict]) -> list[list[dict]]:
     partes: list[list[dict]] = [[]]
     tam = 0
@@ -77,7 +93,10 @@ def publicar_export(export_dir: Path) -> dict[str, int]:
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     gerado = meta.get("gerado_em")
     resumo: dict[str, int] = {}
-    for nome, arq in (("oportunidades", "opportunities.json"), ("atas", "atas.json")):
+    arquivos = [("oportunidades", "opportunities.json"), ("atas", "atas.json")]
+    if (d / "analise.json").exists():   # Análise de Compras (território comercial: só no Supabase)
+        arquivos.append(("analise", "analise.json"))
+    for nome, arq in arquivos:
         items = json.loads((d / arq).read_text(encoding="utf-8")).get("items") or []
         partes = _partes(items)
         rows = [{"nome": nome, "parte": i, "gerado_em": gerado, "data": {"items": p}} for i, p in enumerate(partes)]

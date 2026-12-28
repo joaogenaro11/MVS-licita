@@ -266,6 +266,25 @@ detector). Não revela oferta, nota nem prioridade.
   serviço de segurança fora dessas classes não são coletados. `python -m radar probe --pca` agora lista também as classes
   com itens de SOC, para decidir quais incluir.
 
+## Análise de Compras (em construção)
+
+Prepara 2027 olhando o planejamento de cada órgão: PCA, PDTI, PDTIC/PTIC e PETI. A tela ainda não existe (o menu
+continua "Em breve"); a base já é montada a cada busca e fica no Supabase, atrás do login.
+
+- **Quais órgãos:** os da carteira (contas com CNPJ) e os de `config/orgaos_relevantes.yml`.
+- **De quem é:** o vendedor da conta; sem conta, o dono da UF (aparece "via UF"); sem nenhum dos dois, (SEM DONO).
+- **Situação de cada documento:**
+  - *Encontrado:* a coleta (ou um administrador) achou o documento e a vigência cobre 2027. Se o período não estiver
+    no título ou na capa, aparece "vigência a conferir".
+  - *Vencido:* achado, mas a vigência termina antes de 2027. Se terminou em 2026, aparece "novo ciclo esperado".
+  - *Não localizado:* a coleta procurou e não achou. Nada é inventado.
+  - *Coleta bloqueada:* o site recusou a coleta automática (captcha, 403, robots.txt). Não se contorna; o
+    administrador pode cadastrar o link.
+  - *Não verificado:* o órgão ainda não entrou numa rodada de coleta.
+  - O **PCA 2027** também conta como encontrado quando o Radar já coletou itens de TI dele no PNCP.
+- Os documentos ficam na tabela `planos_ti_docs` do Supabase. A coleta semanal dos planos e as análises por regras
+  vêm nos próximos PRs (ver `docs/ESTADO-E-PLANO.md`).
+
 ## Se uma busca falhar
 
 - O site **continua com os últimos dados válidos**. Uma falha nunca apaga a base.

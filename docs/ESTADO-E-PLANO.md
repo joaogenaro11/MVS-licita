@@ -1,6 +1,6 @@
-# Radar TLS: estado e plano (parado em 24/12/2026)
+# Radar TLS: estado e plano (atualizado em 28/12/2026)
 
-O João pediu, em 23/12/2026, para terminar o filtro SOC e depois parar o Radar. As fases 2 a 4 só voltam se ele pedir. Nada foi descartado. Este documento diz onde o trabalho parou e como retomar.
+O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 ele retomou o Radar com a **Análise de Compras** (preparar 2027). Este documento diz onde o trabalho está e o que vem a seguir.
 
 ## Estado
 
@@ -16,38 +16,49 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e depois parar o Radar.
   - CI do commit `1b5e9b3`: os 4 jobs passaram (collector-tests, web, source-probe, pipeline-e2e).
 - Revisão: aprovado pelo Revisor, pelo Auditor de Segurança e pelo Auditor de Qualidade (nota 8,0). Nenhum item bloqueia; o que pediram foi corrigido nos commits `d35159b` e `c8b51e2`.
 - A descrição do PR no GitHub é de antes das últimas rodadas. Os números acima são os atuais.
-- Merge feito pelo Tech Lead, com autorização do João (23/12/2026), depois do CI verde e das auditorias aprovadas. A coleta automática (11:07 e 18:07 de Brasília) passa a usar o código novo.
+- Merge feito pelo João (23/12/2026), depois do CI verde e das auditorias aprovadas. A coleta automática (11:07 e 18:07 de Brasília) passa a usar o código novo.
 
-**Análise de Compras: não começou.** O menu continua "Em breve". Há uma pesquisa de fontes e um rascunho de telas (abaixo).
+**CRM automático mais enxuto e motivo do lixo (PR #14): na `main` em 28/12/2026.**
+- O CRM automático só recebe edital publicado ou com propostas abertas (prazo ainda valendo) e PCA (`crm_automatico.estagios`).
+- Jogar no lixo pede o motivo (`crm.motivo_lixo`); o painel do lixo resume os motivos. As 40 automáticas de julgamento/contrato que ninguém tinha tocado foram para o lixo com o motivo da regra (reversível).
+- Entrou sem a revisão do time de código. A revisão posterior achou: prazo comparado em UTC em vez da hora de Brasília (bug), CSV do CRM sem proteção contra fórmula em texto livre (segurança, baixo), janela do motivo sem Esc/foco, e a alteração do Supabase de produção antes do merge sem ok separado (processo). As correções estão no PR #15, que espera a decisão do João.
 
-## Plano para retomar
+**Análise de Compras, PR 1 (base, sem tela): em revisão.**
+- `collector/radar/analise.py` monta uma linha por órgão: contas da carteira com CNPJ + `config/orgaos_relevantes.yml` (decisão do João, 28/12/2026).
+- Vendedor pela conta, senão pela UF (marcado "via UF"), senão (SEM DONO).
+- Situação de cada documento (PCA, PDTI, PDTIC/PTIC, PETI): Encontrado, Vencido (vigência termina antes de 2027), Não localizado, Coleta bloqueada ou Não verificado (fora da rodada de coleta). O PCA 2027 também conta como encontrado quando o Radar já tem itens dele no PNCP.
+- O resultado vai ao Supabase (`radar_export`, nome `analise`), nunca à branch `data` nem ao GitHub Pages.
+- Tabela `public.planos_ti_docs` criada em produção em 28/12/2026 (vazia, com RLS; aprovado pelo João). SQL em [supabase-analise.sql](supabase-analise.sql).
+- `web/src/lib/analise.js`: totais por vendedor, UF e órgão e filtros da lista. **A tela ainda não existe:** espera o Figma e a aprovação do João.
 
-Pelo pedido original, o trabalho vai em fases, com PRs pequenos, CI verde e revisão do Revisor e dos dois auditores. Telas passam primeiro pelo Figma (Designer de Produto).
+## Plano (numeração de 28/12/2026)
 
-1. **PR 1, filtro SOC:** feito (PR #13).
-2. **PR 2, base do módulo e visões:** menu Análise de Compras com as visões por vendedor, UF e conta; lista por órgão com PCA, PDTI, PDTIC/PTIC e PETI (Encontrado / Vencido / Não localizado), vigência e data da última coleta. Começa pelos órgãos de `config/orgaos_relevantes.yml` e pelos territórios dos vendedores. Foco: 2027.
-3. **PR 3, coleta dos planos de TI:**
-   - `config/planos_ti.yml` com a página-índice de cada órgão.
-   - Um job semanal, separado do de 2 vezes por dia, que guarda o link oficial, a data de coleta e a vigência.
-   - A cópia dos documentos fica no Storage privado do Supabase.
-   - Detalhes e a amostra de 32 órgãos estão em [pesquisa-fontes-planos-ti.md](pesquisa-fontes-planos-ti.md).
-4. **PR 4, análises:** análise geral por órgão e aderência ao portfólio TLS. A aderência é comercial: fica só no Supabase, atrás do login, nunca no repositório nem na branch `data`.
+PRs pequenos, CI verde e revisão de qualidade e segurança antes da entrega. O merge é do João. Tela nova passa pelo Figma e pela aprovação do João antes do código.
 
-**Também para depois:**
-- Recuperar os registros só-SOC antigos, que o pré-filtro antigo descartou, com uma carga pela API de dados abertos do Compras.gov.br.
-- Rodar `python -m radar probe --pca` para confirmar as classes de PCA de serviços de segurança.
+0. **Revisão do PR #14:** feita (acima). Correções no PR #15.
+1. **Base e visões:** a base está no PR 1. As telas (entrada com as três visões, lista de órgãos, página do órgão, estados vazios e cadastro manual) entram depois da aprovação do desenho.
+2. **Coleta dos planos:**
+   - `config/planos_ti.yml` com a página-índice de cada órgão; primeira rodada só com os 32 órgãos da pesquisa.
+   - Job semanal, separado da coleta de 2 vezes por dia: link oficial, data, vigência e cópia no Storage privado do Supabase (só a versão vigente, até 25 MB por arquivo; o bucket precisa do ok do João).
+   - URLs marcadas com 🔎 em [pesquisa-fontes-planos-ti.md](pesquisa-fontes-planos-ti.md) são validadas antes de entrar.
+   - Coleta leve: robots.txt respeitado; captcha, 403 ou bloqueio param a coleta do órgão e o marcam como "Coleta bloqueada" (manual). Não se contorna.
+3. **Análises por regras (sem IA paga):** prioridades de TI, iniciativas, orçamento e prazos para 2027, e aderência ao portfólio TLS (Forte / Média / Fraca). Cada ponto traz trecho, documento e página; sem trecho, o ponto não aparece. A aderência é comercial: só no Supabase.
+4. **Depois:** recuperar os registros SOC antigos pela API de dados abertos do Compras.gov.br e rodar `python -m radar probe --pca` para confirmar as classes de PCA de segurança.
 
-## Decisões que dependem do João
+## Decisões do João (28/12/2026)
 
-- Plano de coleta do PR 3. Sugestão: só os 32 órgãos da amostra, depois por prioridade.
-- Pedido LAI para os órgãos sem plano público: Caixa, DPU, PRODEB, ETICE e CODATA.
-- Análise geral com IA paga ou por regras. Padrão: regras, sem custo.
-- Arquivo do Figma para o Designer de Produto: o PR 2 depende dele.
-- Lista de termos SOC: continua pública no código. Os termos e textos são públicos; o que é privado é a classificação TLS.
+- Análise por regras, sem IA paga.
+- Universo da Análise: carteira com CNPJ + órgãos relevantes, com "Não verificado" fora da rodada de coleta.
+- Primeira rodada de coleta: só os 32 órgãos da pesquisa.
+- Nenhum pedido LAI sem ok do João. Órgão sem plano público fica "Não localizado".
+- Cópia dos documentos no Storage privado: só a versão vigente, até 25 MB por arquivo (bucket no PR 2, com ok).
+- Telas: o rascunho (fora do repositório) é atualizado com os ajustes combinados e vai ao Figma para aprovação.
+- Lista de termos SOC: continua pública no código. Os termos são públicos; o que é privado é a classificação TLS.
 
 ## Regras que continuam valendo
 
 - O repositório e a branch `data` são públicos e só têm dados públicos do PNCP.
 - Ofertas, portfólio TLS, classificação, aderência e tudo o que é comercial ficam no Supabase, atrás do login.
 - Testes e CI usam a base sintética.
-- Credenciais ou acessos novos: pedir ao João.
+- Credenciais ou acessos novos, mudanças no Supabase de produção ou qualquer custo: pedir ao João.
+- O rascunho das telas e qualquer dado fictício ficam fora do repositório.
