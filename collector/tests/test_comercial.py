@@ -151,3 +151,21 @@ def test_sem_conta_vai_para_o_dono_da_uf_e_pca_aprende_a_uf_pelo_cnpj():
     # ajuste manual na base prevalece sobre a maioria
     te2 = BaseTerritorios.from_dict({"versao": "t", "contas": te.contas, "por_uf": {"pr": "Vendedor N"}})
     assert te2.dono_da_uf()["PR"] == "Vendedor N"
+
+
+def test_crm_automatico_so_onde_ainda_da_para_agir():
+    from radar.supa import candidatos_crm
+    base = {"tipo": "contratacao", "classificacao": {"score": 90, "territorio": {"bsb": "V"}}}
+    items = [
+        dict(base, id="aberta", estagio="propostas_abertas", data_encerramento_proposta="2026-12-30T10:00:00"),
+        dict(base, id="vencida", estagio="propostas_abertas", data_encerramento_proposta="2026-12-27T10:00:00"),
+        dict(base, id="publicada", estagio="publicada"),
+        dict(base, id="julgamento", estagio="julgamento"),
+        dict(base, id="contrato", tipo="contrato", estagio="concluida"),
+        dict(base, id="pca", tipo="pca", estagio="planejamento"),
+        dict(base, id="so_soc", estagio="propostas_abertas", classificacao={"score": None, "territorio": {"bsb": "V"}, "so_soc": True}),
+    ]
+    ok = [c["item_id"] for c in candidatos_crm(items, 80, ["propostas_abertas", "publicada", "planejamento"], agora="2026-12-28T12:00")]
+    assert ok == ["aberta", "publicada", "pca"]
+    # sem lista de estágios (configuração antiga): só o prazo vencido sai
+    assert [c["item_id"] for c in candidatos_crm(items, 80, None, agora="2026-12-28T12:00")] == ["aberta", "publicada", "julgamento", "contrato", "pca"]

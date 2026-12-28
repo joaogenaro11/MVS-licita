@@ -410,6 +410,9 @@ await safe('CRM: funil, agenda, favoritos e persistência após recarregar (loca
   check('CRM: valor qualificado soma qualificando/proposta/negociação', /R\$\s*250\s*mil/.test(kpiQual), kpiQual.replace(/\s+/g, ' '))
   // lixo: sai do funil, aparece no lixo e volta
   await main.locator('[data-etapa="qualificando"] li button:text-is("lixo")').click()
+  const dlgMotivo = page.locator('[role="alertdialog"][aria-label="Por que vai para o lixo"]')
+  await dlgMotivo.locator('input[value="Valor baixo"]').check()
+  await dlgMotivo.locator('button[type="submit"]').click()
   await page.waitForTimeout(200)
   const noFunil = await main.locator('[data-etapa="qualificando"] li').count()
   await main.locator('button:has-text("lixo (1)")').click()
@@ -427,11 +430,17 @@ await safe('CRM: funil, agenda, favoritos e persistência após recarregar (loca
   await page.waitForTimeout(250)
   const naProposta = await main.locator('[data-etapa="proposta"] li:has-text("SC-TESTE-1")').count()
   await main.locator('[data-etapa="proposta"] li:has-text("SC-TESTE-1") input[type="checkbox"]').check()
-  page.once('dialog', (d) => d.accept())
   await main.locator('[role="toolbar"] button:has-text("Jogar no lixo")').click()
+  const dlg2 = page.locator('[role="alertdialog"][aria-label="Por que vai para o lixo"]')
+  await dlg2.locator('input[aria-label="Outro motivo"]').fill('teste automatizado')
+  await dlg2.locator('button[type="submit"]').click()
   await page.waitForTimeout(250)
   const noLixo2 = await main.locator('[data-etapa="lixo"] li:has-text("SC-TESTE-1")').count()
   const naProposta2 = await main.locator('[data-etapa="proposta"] li:has-text("SC-TESTE-1")').count()
+  const motivoCard = await main.locator('[data-etapa="lixo"] li:has-text("SC-TESTE-1")').innerText()
+  const resumo = await main.locator('[aria-label="Motivos do lixo"]').innerText()
+  check('CRM: motivo obrigatório ao jogar no lixo, no card e no resumo do lixo',
+    /Motivo: teste automatizado/.test(motivoCard) && /teste automatizado \(1\)/.test(resumo), resumo.replace(/\s+/g, ' '))
   check('CRM: seleção múltipla move de etapa e joga no lixo de uma vez', /1 selecionada/.test(txtBarra) && naProposta === 1 && noLixo2 === 1 && naProposta2 === 0,
     `${txtBarra.split('\n')[0]} · proposta ${naProposta} · lixo ${noLixo2}`)
   // endereço antigo continua funcionando

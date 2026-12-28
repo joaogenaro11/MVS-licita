@@ -15,6 +15,20 @@ export const ABERTAS = ['novo', 'qualificando', 'proposta', 'negociacao']
 /** "Valor qualificado": o que já passou da triagem (onde há chance real de negócio). */
 export const QUALIFICADAS = ['qualificando', 'proposta', 'negociacao']
 export const valorDe = (c) => Number(c.valor_negocio ?? c.snapshot?.valor ?? 0) || 0
+/** Por que foi para o lixo: alimenta o ajuste da regra do CRM automático. */
+export const MOTIVOS_LIXO = [
+  'Não é TI / fora do escopo',
+  'Fora do portfólio TLS',
+  'Prazo curto ou já encerrado',
+  'Valor baixo',
+  'Órgão de outro vendedor / território',
+  'Já acompanhada por outro canal',
+]
+export function resumoMotivos(rows) {
+  const cont = {}
+  for (const c of rows) if (c.etapa === 'lixo') { const m = c.motivo_lixo || 'Sem motivo informado'; cont[m] = (cont[m] || 0) + 1 }
+  return Object.entries(cont).sort((a, b) => b[1] - a[1])
+}
 export const ORIGEM = { alta_aderencia: 'Automático: aderência 80+ no seu território' }
 export const EVENTO = {
   criado: 'Entrou no CRM', etapa: 'Etapa', acompanhamento: 'Próximo acompanhamento', codigo: 'Código da oportunidade',
@@ -101,7 +115,7 @@ export function crmCSV(rows, nomeDe = (x) => x) {
     ['Código da oportunidade / SC', (c) => c.codigo_oportunidade], ['Vendedor', (c) => nomeDe(c.dono)],
     ['Órgão', (c) => c.snapshot?.orgao], ['UF', (c) => c.snapshot?.uf], ['Objeto', (c) => c.snapshot?.objeto],
     ['Valor do negócio', (c) => c.valor_negocio], ['Valor estimado (PNCP)', (c) => c.snapshot?.valor], ['Parceiro', (c) => c.parceiro],
-    ['Motivo da perda', (c) => c.motivo_perda], ['Observação', (c) => c.observacao], ['ID PNCP', (c) => c.item_id],
+    ['Motivo da perda', (c) => c.motivo_perda], ['Motivo do lixo', (c) => c.motivo_lixo], ['Observação', (c) => c.observacao], ['ID PNCP', (c) => c.item_id],
     ['Link PNCP', (c) => c.snapshot?.pncp], ['Atualizado em', (c) => c.atualizado_em],
   ]
   const q = (v) => {

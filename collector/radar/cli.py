@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
         crm = (_config(DEFAULT_CONFIG).get("crm_automatico") or {})
         if crm.get("ativo", True):
             try:
-                print(alimentar_crm(args.dir, float(crm.get("score_minimo", 80))))
+                print(alimentar_crm(args.dir, float(crm.get("score_minimo", 80)), crm.get("estagios")))
             except Exception as exc:  # noqa: BLE001
                 logging.getLogger("radar").warning("CRM automático não atualizado: %s", exc)
         return 0

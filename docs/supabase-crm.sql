@@ -354,3 +354,9 @@ begin
   end loop;
   return v_n;
 end $$;
+
+-- 28/12/2026: motivo ao jogar no lixo (orienta o ajuste da regra do CRM automático).
+alter table public.crm add column if not exists motivo_lixo text check (char_length(motivo_lixo) <= 200);
+-- Aplicado junto: as automáticas de "julgamento" e "contrato" que ninguém tinha tocado foram para o
+-- lixo com motivo 'Regra do CRM automático: já em julgamento ou contrato assinado' (a coleta deixou
+-- de mandar esses estágios: config/fontes.yml > crm_automatico.estagios).

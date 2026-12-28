@@ -142,3 +142,6 @@ budget_minutes: 150
 crm_automatico:
   ativo: true
   score_minimo: 80
+  # só onde ainda dá para agir (dez/2026: das 86 automáticas de "julgamento" e "contrato", nenhuma
+  # avançou e 45 foram para o lixo). Edital com prazo de propostas vencido também não entra.
+  estagios: [propostas_abertas, publicada, planejamento]

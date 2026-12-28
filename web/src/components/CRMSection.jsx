@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ETAPA, ETAPAS, EVENTO, hojeISO, ORIGEM } from '../lib/crm.js'
 import { fmtDate, money } from '../lib/format.js'
 import { inputCls } from './ui.jsx'
+import { useMotivoLixo } from './MotivoLixo.jsx'
 
 const somar = (n) => hojeISO(new Date(Date.now() + n * 86400000))
 const lbl = 'flex flex-col gap-1 text-[11px] text-ink-2'
@@ -125,15 +126,19 @@ function Ficha({ c, r, ctx }) {
   const atrasado = c.proximo_acompanhamento && c.proximo_acompanhamento < hojeISO() && ['novo', 'qualificando', 'proposta', 'negociacao'].includes(c.etapa)
 
   const noLixo = c.etapa === 'lixo'
+  const [dialogoLixo, pedirMotivo] = useMotivoLixo()
   const lixo = async (para) => {
-    try { await crm.salvar(r, { etapa: para }, c.dono); setF({ ...f, etapa: para }); setMsg(para === 'lixo' ? 'Foi para o lixo.' : 'Voltou para o funil (Novo).') }
+    const motivo = para === 'lixo' ? await pedirMotivo(1) : null
+    if (para === 'lixo' && !motivo) return
+    try { await crm.salvar(r, { etapa: para, motivo_lixo: motivo }, c.dono); setF({ ...f, etapa: para }); setMsg(para === 'lixo' ? 'Foi para o lixo.' : 'Voltou para o funil (Novo).') }
     catch (e) { setMsg(`Erro: ${e.message}`) }
   }
   return (
     <div className="flex flex-col gap-3">
+      {dialogoLixo}
       {noLixo ? (
         <p className="flex flex-wrap items-center gap-3 border-l-2 border-ink bg-field px-3 py-2 text-[12px]">
-          <span>Esta oportunidade está no <strong>lixo</strong> de {c.dono === crm.me ? 'você' : crm.nomeDe(c.dono)}: não aparece no funil nem na agenda, e a coleta não a coloca de novo.</span>
+          <span>Esta oportunidade está no <strong>lixo</strong> de {c.dono === crm.me ? 'você' : crm.nomeDe(c.dono)}{c.motivo_lixo ? <> (motivo: <em>{c.motivo_lixo}</em>)</> : null}: não aparece no funil nem na agenda, e a coleta não a coloca de novo.</span>
           <button className="text-brand hover:underline" onClick={() => lixo('novo')}>Tirar do lixo</button>
         </p>
       ) : null}

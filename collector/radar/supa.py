@@ -99,8 +99,13 @@ def publicar_export(export_dir: Path) -> dict[str, int]:
 
 
 # ------------------------------------------------------------------ CRM automático
-def candidatos_crm(items: list[dict], score_minimo: float = 80) -> list[dict]:
-    """Oportunidades de alta aderência com vendedor BSB no território: vão para o CRM dele."""
+def candidatos_crm(items: list[dict], score_minimo: float = 80, estagios: list[str] | None = None,
+                   agora: str | None = None) -> list[dict]:
+    """Oportunidades de alta aderência com vendedor BSB no território: vão para o CRM dele.
+    Só nos estágios em que ainda dá para agir (estagios) e com prazo de propostas ainda valendo:
+    edital em julgamento e contrato assinado chegavam tarde demais e iam quase todos para o lixo."""
+    from datetime import datetime
+    agora = agora or datetime.now().isoformat(timespec="minutes")
     out = []
     for r in items:
         c = r.get("classificacao") or {}
@@ -108,6 +113,11 @@ def candidatos_crm(items: list[dict], score_minimo: float = 80) -> list[dict]:
         if not vendedor or (c.get("score") is None) or c["score"] < score_minimo:
             continue
         if c.get("so_soc"):   # SOC sem oferta TLS nunca vai para o CRM automático
+            continue
+        if estagios and r.get("estagio") not in estagios:
+            continue
+        prazo = r.get("data_encerramento_proposta")
+        if prazo and str(prazo)[:16] < agora[:16]:
             continue
         out.append({"item_id": r["id"], "tipo": r.get("tipo"), "vendedor": vendedor, "snapshot": snapshot_crm(r)})
     return out
@@ -126,12 +136,12 @@ def snapshot_crm(r: dict) -> dict:
             "pncp": (r.get("links") or {}).get("pncp"), "score": (r.get("classificacao") or {}).get("score")}
 
 
-def alimentar_crm(export_dir: Path, score_minimo: float = 80) -> dict[str, int]:
+def alimentar_crm(export_dir: Path, score_minimo: float = 80, estagios: list[str] | None = None) -> dict[str, int]:
     """Coloca no CRM de cada vendedor as oportunidades 80+ do seu território que ainda não estão lá
     (as que já estão, inclusive no lixo, não são mexidas)."""
     url, h = _cfg()
     items = json.loads((Path(export_dir) / "opportunities.json").read_text(encoding="utf-8")).get("items") or []
-    cand = candidatos_crm(items, score_minimo)
+    cand = candidatos_crm(items, score_minimo, estagios)
     if not cand:
         return {"candidatas": 0, "novas_no_crm": 0}
     r = requests.post(f"{url}/rest/v1/rpc/crm_alimentar", headers=h,
