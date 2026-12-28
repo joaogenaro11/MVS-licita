@@ -1,0 +1,62 @@
+name: Planos de TI (semanal)
+
+# Análise de Compras, PR 2: procura PDTI, PDTIC/PTIC e PETI dos órgãos de config/planos_ti.yml.
+# Separado da coleta de 2 vezes por dia. Coleta leve: User-Agent identificado, robots.txt, pausa por domínio;
+# captcha, 403, 429 ou conexão derrubada param o domínio e marcam o órgão como "Coleta bloqueada".
+#
+# Sem gravar (padrão): só valida as URLs e mostra o resultado no resumo do Actions (dados públicos).
+# Gravar em planos_ti_docs (Supabase) só com a variável PLANOS_GRAVAR = true ou no disparo manual com "gravar".
+# Cópia dos documentos no Storage privado só com a variável PLANOS_BUCKET definida (bucket aprovado pelo João).
+on:
+  schedule:
+    - cron: "41 11 * * 1"   # segunda-feira, 08:41 (Brasília)
+  workflow_dispatch:
+    inputs:
+      gravar:
+        description: "Gravar no Supabase (sem marcar: só valida)"
+        type: boolean
+        default: false
+  pull_request:              # valida as URLs quando a lista ou o coletor mudam (sem gravar)
+    paths:
+      - config/planos_ti.yml
+      - collector/radar/planos.py
+      - .github/workflows/planos-ti.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: planos-ti
+  cancel-in-progress: false
+
+jobs:
+  planos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: collector/requirements.txt
+      - run: pip install -r collector/requirements.txt
+
+      - name: Validar (sem gravar)
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && !inputs.gravar) ||
+          (github.event_name == 'schedule' && vars.PLANOS_GRAVAR != 'true')
+        working-directory: collector
+        run: python -m radar planos
+
+      - name: Coletar e gravar no Supabase
+        if: >-
+          (github.event_name == 'workflow_dispatch' && inputs.gravar) ||
+          (github.event_name == 'schedule' && vars.PLANOS_GRAVAR == 'true')
+        working-directory: collector
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://wbhhfybpflqnnelwttdv.supabase.co' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RADAR_PLANOS_BUCKET: ${{ vars.PLANOS_BUCKET }}
+        run: python -m radar planos --gravar

@@ -31,6 +31,12 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 
 - Tabela `public.planos_ti_docs` criada em produção em 28/12/2026 (vazia, com RLS; aprovado pelo João). SQL em [supabase-analise.sql](supabase-analise.sql).
 - `web/src/lib/analise.js`: totais por vendedor, UF e órgão e filtros da lista. **A tela ainda não existe:** espera o Figma e a aprovação do João.
 
+**Análise de Compras, PR 2 (coleta dos planos): em revisão, empilhado sobre o PR 1.**
+- `config/planos_ti.yml`: os 32 órgãos da pesquisa, com URL e confiança exatamente como na pesquisa (`ok`, `busca` = 🔎, `falhou`) e o modo (índice, documento, manual, sem fonte, bloqueado).
+- `collector/radar/planos.py` + `python -m radar planos`: coleta leve. Sem `--gravar`, só valida e mostra o resultado.
+- Workflow semanal `planos-ti.yml`, separado da coleta diária. Hoje ele só valida. Para gravar em `planos_ti_docs`, é preciso a variável `PLANOS_GRAVAR = true` ou o disparo manual com "gravar"; para guardar cópias, a variável `PLANOS_BUCKET` (bucket privado). As duas dependem do ok do João.
+- URL 🔎 não gera linha ao gravar: primeiro valida, depois vira `conf: ok` no arquivo.
+
 ## Plano (numeração de 28/12/2026)
 
 PRs pequenos, CI verde e revisão de qualidade e segurança antes da entrega. O merge é do João. Tela nova passa pelo Figma e pela aprovação do João antes do código.

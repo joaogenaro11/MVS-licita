@@ -58,6 +58,10 @@ def main(argv: list[str] | None = None) -> int:
     pb = sub.add_parser("publicar", help="envia o export para o Supabase (SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY)")
     pb.add_argument("--dir", type=Path, required=True)
 
+    pl = sub.add_parser("planos", help="coleta dos planos de TI (PDTI/PDTIC/PETI); sem --gravar só valida e relata")
+    pl.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG)
+    pl.add_argument("--gravar", action="store_true", help="grava em planos_ti_docs (Supabase, chave de serviço)")
+
     e = sub.add_parser("export", help="gera os arquivos lidos pelo site")
     e.add_argument("--data-dir", type=Path, required=True)
     e.add_argument("--out", type=Path, required=True)
@@ -100,6 +104,27 @@ def main(argv: list[str] | None = None) -> int:
                 print(alimentar_crm(args.dir, float(crm.get("score_minimo", 80)), crm.get("estagios")))
             except Exception as exc:  # noqa: BLE001
                 logging.getLogger("radar").warning("CRM automático não atualizado: %s", exc)
+        return 0
+    if args.cmd == "planos":
+        import os
+        from .planos import Educado, carregar_config, coletar, copiar_para_storage, gravar, resumo_markdown
+        cfg = carregar_config(args.config_dir)
+        c = cfg.get("coleta") or {}
+        http = Educado(user_agent=c.get("user_agent") or "RadarTLS-research/1.0", pausa_s=float(c.get("pausa_s", 4)),
+                       timeout_s=float(c.get("timeout_s", 30)))
+        bucket = os.environ.get("RADAR_PLANOS_BUCKET", "").strip()
+        copiar = copiar_para_storage(bucket, float(c.get("max_mb", 25))) if (args.gravar and bucket) else None
+        linhas, rel = coletar(cfg, http, copiar=copiar, so_confirmadas=args.gravar)
+        md = resumo_markdown(rel)
+        print(md)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                fh.write("## Planos de TI\n\n" + ("Gravando em planos_ti_docs.\n\n" if args.gravar else
+                         "Só validação: nada foi gravado.\n\n") + md + "\n")
+        if args.gravar:
+            print(gravar(linhas))
+        else:
+            print({"linhas_que_seriam_gravadas": len(linhas)})
         return 0
     if args.cmd == "export":
         from .pipeline import export_site

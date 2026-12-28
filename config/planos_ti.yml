@@ -1,0 +1,83 @@
+# Planos de TI por órgão (Análise de Compras, PR 2): de onde a coleta semanal lê PDTI, PDTIC/PTIC e PETI.
+# O PCA vem do PNCP (coleta de 2 vezes por dia), não daqui.
+#
+# Fonte: docs/pesquisa-fontes-planos-ti.md (23/12/2026), amostra de 32 órgãos. Primeira rodada só com eles.
+# As URLs são as da pesquisa, sem completar nem adivinhar. `conf` repete a legenda da pesquisa:
+#   ok = aberta e confirmada · busca = vista em busca, NÃO confirmada (🔎) · falhou = o site recusou ou caiu (⛔)
+# URL com conf "busca" só grava resultado depois de validada (python -m radar planos, sem --gravar).
+#
+# modo:
+#   indice     a coleta lê a página-índice e procura links de PDTI/PDTIC/PETI (.pdf/.odt/.docx)
+#   documento  a pesquisa só achou o arquivo; a coleta confere se ele responde (sem índice)
+#   manual     precisa de URL curada à mão (fica "Não verificado" até alguém cadastrar)
+#   sem_fonte  a pesquisa não achou plano público: grava "Não localizado" (pedido LAI só com ok do João)
+#   bloqueado  o site já recusou a coleta (captcha/403): grava "Coleta bloqueada"; não se tenta contornar
+#
+# Coleta leve: User-Agent identificado, robots.txt respeitado, pausa por domínio (fontes: `pausa_s`).
+# 403, 401, 429, captcha ou conexão derrubada param a coleta naquele domínio e marcam o órgão como bloqueado.
+coleta:
+  user_agent: "RadarTLS-research/1.0 (+https://github.com/joaogenaro11/MVS-licita)"
+  pausa_s: 4
+  timeout_s: 30
+  max_mb: 25
+  regex_links: "pdti|pdtic|ptic|peti|petic|pdtis|pedtic|plano[ _-]?diretor|plano[ _-]?estrat[eé]gico[ _-]?de[ _-]?t"
+
+orgaos:
+  - {cnpj: "00348003000110", nome: EMBRAPA, modo: manual, conf: busca,
+     url: "https://www.infoteca.cnptia.embrapa.br/infoteca/handle/doc/1161355", nota: "III PDTI 2023-2025 no repositório Infoteca"}
+  - {cnpj: "33683111000107", nome: SERPRO, modo: indice, conf: ok,
+     url: "https://transparencia.serpro.gov.br/governanca/governanca-de-ti"}
+  - {cnpj: "42422253000101", nome: DATAPREV, modo: manual, conf: falhou,
+     url: "https://portal2.dataprev.gov.br/governanca-planejamento-estrategico/plano-diretor-de-tecnologia-da-informacao",
+     nota: "site instável (500/502) na pesquisa"}
+  - {cnpj: "00038166000105", nome: Banco Central, modo: documento, conf: ok,
+     url: "https://www.bcb.gov.br/content/acessoinformacao/pdti_docs/PDTI-2026-2029.pdf"}
+  - {cnpj: "00360305000104", nome: Caixa, modo: sem_fonte, nota: "sem plano público; compra no PNCP cita PDTIC 2027-2030"}
+  - {cnpj: "34028316000103", nome: Correios, modo: manual, nota: "só ata do Comitê de TIC citando PDTI 2026/2029; URL incompleta na pesquisa"}
+  - {cnpj: "07237373000120", nome: Banco do Nordeste, modo: indice, conf: busca,
+     url: "https://bnb.gov.br/acesso-a-informacao/acoes-e-programas/plano-estrategico-de-ti"}
+  - {cnpj: "33787094000140", nome: IBGE, modo: documento, conf: busca,
+     url: "https://ibge.gov.br/np_download/novoportal/documentos_institucionais/PDTI_2023_2024.pdf", nota: "página-índice deu 403 na pesquisa"}
+  - {cnpj: "00378257000181", nome: FNDE, modo: indice, conf: busca,
+     url: "https://gov.br/fnde/pt-br/acesso-a-informacao/institucional/tecnologia-e-inovacao"}
+  - {cnpj: "15126437000305", nome: EBSERH, modo: indice, conf: ok,
+     url: "https://gov.br/hubrasil/pt-br/governanca/governanca-de-tecnologia-da-informacao/planejamento-monitoramento-e-avaliacao-1/plano-diretor-de-tecnologia-da-informacao-e-saude-digital-pdtis"}
+  - {cnpj: "33781055000135", nome: Fiocruz, modo: indice, conf: ok, url: "https://tic.fiocruz.br/planejamento/PDTIC"}
+  - {cnpj: "87020517000120", nome: HCPA, modo: indice, conf: busca,
+     url: "https://hcpa.edu.br/institucional/institucional-apresentacao/tecnologia-da-informacao-e-comunicacao/pdtic"}
+  - {cnpj: "02030715000112", nome: ANATEL, modo: bloqueado, nota: "página de ações e programas pediu captcha na pesquisa"}
+  - {cnpj: "03112386000111", nome: ANVISA, modo: documento, conf: ok,
+     url: "https://gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/gestao/tecnologia-da-informacao/plano_pdtic_2026_2028.pdf"}
+  - {cnpj: "03589068000146", nome: ANS, modo: documento, conf: ok,
+     url: "https://gov.br/ans/pt-br/arquivos/acesso-a-informacao/transparencia-institucional/plano-diretor-de-tecnologia-da-informacao-e-comunicacao/Plano_Diretor_de_Tecnologia_da_Informacao_e_Comunicacao_PDTIC_r03__3_.pdf",
+     vigencia: [2026, 2027], nota: "nome do arquivo sem ano; vigência da pesquisa"}
+  - {cnpj: "02313673000127", nome: ANP, modo: indice, conf: ok,
+     url: "https://gov.br/anp/pt-br/acesso-a-informacao/acoes-e-programas/plano-diretor-de-tecnologia-da-informacao"}
+  - {cnpj: "01678363000143", nome: INEP, modo: documento, conf: busca,
+     url: "https://download.inep.gov.br/publicacoes/institucionais/gestao_e_governanca/plano_diretor_de_tecnologia_da_informacao_e_comunicacao_pdtic_2023_2025.pdf"}
+  - {cnpj: "00394445000101", nome: MEC, modo: indice, conf: ok, url: "https://gov.br/mec/pt-br/assuntos/gestao/pdtic",
+     nota: "a página não mostrou o link do PDF na pesquisa; ferramentas de agentes viram captcha"}
+  - {cnpj: "00394460000141", nome: Ministério da Fazenda, modo: indice, conf: ok,
+     url: "https://gov.br/fazenda/pt-br/acesso-a-informacao/acoes-e-programas/plano-diretor-de-tecnologia-da-informacao-e-comunicacao-pdtic",
+     nota: "só SE/MF"}
+  - {cnpj: "26664015000148", nome: CGU, modo: manual, conf: busca,
+     url: "https://basedeconhecimento.cgu.gov.br/items/88d54482-1672-4744-acce-c34166d6c58c", nota: "repositório DSpace (anexos por UUID)"}
+  - {cnpj: "00375114000116", nome: DPU, modo: sem_fonte, nota: "nada nas buscas"}
+  - {cnpj: "00530352000159", nome: Câmara dos Deputados, modo: manual, conf: busca,
+     url: "https://www2.camara.leg.br/a-camara/estruturaadm/gestao-na-camara-dos-deputados/gestao-estrategica-na-camara-dos-deputados/gestao-estrategica-de-tic",
+     nota: "só Estratégia Digital 2025-2028 (não é PDTI)"}
+  - {cnpj: "00497560000101", nome: STM, modo: manual, conf: busca,
+     url: "https://www2.stm.jus.br/st2/index.php/ctrl_visualizacao/visualizar_pdf/1739642727.pdf", nota: "PDTIC/JMU 2025-2026 por trecho de busca"}
+  - {cnpj: "03658507000125", nome: TRF1, modo: manual, nota: "PDTI-JF1 2024-2026; URL incompleta na pesquisa"}
+  - {cnpj: "32243347000151", nome: TRF2, modo: indice, conf: busca, url: "https://www10.trf2.jus.br/ti/planejamento-estrategico/"}
+  - {cnpj: "59949362000176", nome: TRF3, modo: indice, conf: busca,
+     url: "https://trf3.jus.br/transparencia/tecnologia-da-informacao-e-comunicacao"}
+  - {cnpj: "92518737000119", nome: TRF4, modo: indice, conf: ok, url: "https://trf4.jus.br/gestao_ti"}
+  - {cnpj: "13579586000132", nome: PRODEB, modo: sem_fonte, nota: "só plano de negócios e planejamento estratégico 2024-2028"}
+  - {cnpj: "30121578000167", nome: PRODERJ, modo: documento, conf: busca,
+     url: "https://rj.gov.br/proderj/sites/default/files/arquivos_paginas/PEDTIC%20PRODERJ%202025.pdf",
+     vigencia: [2024, 2027], nota: "PEDTIC 2024-2027 (rev. 2025); vigência da pesquisa"}
+  - {cnpj: "11006269000100", nome: EMPREL, modo: indice, conf: busca, url: "https://emprel.gov.br/governanca",
+     nota: "plano é da Prefeitura do Recife"}
+  - {cnpj: "03773788000167", nome: ETICE, modo: sem_fonte, nota: "planejamento estratégico 2026-2030 em revisão"}
+  - {cnpj: "09189499000100", nome: CODATA, modo: sem_fonte, nota: "só PCA, PGSI e organograma"}
