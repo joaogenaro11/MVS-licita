@@ -286,8 +286,9 @@ continua "Em breve"); a base já é montada a cada busca e fica no Supabase, atr
   separada da busca de 2 vezes por dia) lê `config/planos_ti.yml`. Ela começa pelos 32 órgãos da pesquisa. Em cada
   órgão, abre a página-índice e procura os links de PDTI, PDTIC/PTIC e PETI, e escolhe o mais recente de cada tipo.
   A vigência vem do nome do arquivo ou do texto do link. Ela é educada: identifica-se, respeita o robots.txt, espera
-  alguns segundos entre pedidos ao mesmo site e, se o site recusar (captcha, 403, excesso de pedidos), para e marca
-  "Coleta bloqueada". Enquanto o João não liberar a gravação, ela só valida e mostra o resultado no Actions.
+  alguns segundos entre pedidos ao mesmo site e, se o site recusar (tela de captcha, 403, excesso de pedidos), para e
+  marca "Coleta bloqueada". Um captcha embutido numa página que veio completa (formulário de avaliação, por exemplo)
+  não conta como recusa. Enquanto o João não liberar a gravação, ela só valida e mostra o resultado no Actions.
 - As análises por regras vêm no próximo PR (ver `docs/ESTADO-E-PLANO.md`).
 
 ## Se uma busca falhar

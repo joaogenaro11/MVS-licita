@@ -6,8 +6,9 @@ Lê config/planos_ti.yml e, para cada órgão:
   sem_fonte  "Não localizado" (sem plano público); bloqueado: "Coleta bloqueada"; manual: não mexe.
 
 Coleta leve e educada: User-Agent identificado, robots.txt respeitado, pausa por domínio. 401, 403, 429,
-captcha ou conexão derrubada param a coleta naquele domínio nesta execução e marcam o órgão como
-"bloqueado". Nada é contornado.
+tela de captcha ou conexão derrubada param a coleta naquele domínio nesta execução e marcam o órgão como
+"bloqueado". Nada é contornado. Captcha embutido numa página que veio completa (formulário de avaliação,
+por exemplo) não é bloqueio: só vira aviso no relatório.
 
 Por padrão só valida e imprime (nada é gravado). Com --gravar, grava em public.planos_ti_docs pela chave de
 serviço, sem sobrescrever o que um administrador cadastrou à mão. A cópia no Storage só acontece com
@@ -34,6 +35,9 @@ EXT_DOC = (".pdf", ".odt", ".docx", ".doc")
 CAPTCHA = re.compile(r"g-recaptcha|hcaptcha|cf-challenge|captcha", re.I)
 VIGENCIA = re.compile(r"(20\d\d)\s*(?:[-–_/]|\s+a\s+|\s+)\s*(20\d\d)")
 BLOQUEIO_HTTP = (401, 403, 429)
+# Página com marcador de captcha e menos links que isto = tela de desafio (o conteúdo não veio).
+# Decisão do João (28/12/2026): captcha embutido numa página completa não é bloqueio.
+LINKS_TELA_DESAFIO = 10
 
 
 def _norm(s: str) -> str:
@@ -137,6 +141,7 @@ class Educado:
     _ultimo: dict[str, float] = field(default_factory=dict)
     _robots: dict[str, robotparser.RobotFileParser | None] = field(default_factory=dict)
     bloqueados: dict[str, str] = field(default_factory=dict)
+    avisos: list[str] = field(default_factory=list)
 
     def __post_init__(self):
         self.session = self.session or requests.Session()
@@ -191,10 +196,15 @@ class Educado:
         if not stream and "html" in (r.headers.get("content-type") or ""):
             m = CAPTCHA.search(r.text[:200_000])
             if m:
-                # evidência no relatório (marcador, tamanho, links), para o João ver o que foi achado
-                self.bloqueados[host] = (f"captcha (marcador '{m.group(0)}', {len(r.text) // 1024} KB, "
-                                         f"{r.text.lower().count('<a ')} links, em {urlparse(url).path or '/'})")
-                raise Bloqueado(self.bloqueados[host])
+                links = r.text.lower().count("<a ")
+                evid = (f"marcador '{m.group(0)}', {len(r.text) // 1024} KB, {links} links, "
+                        f"em {urlparse(url).path or '/'}")
+                if links < LINKS_TELA_DESAFIO:
+                    # tela de desafio: o site não entregou o conteúdo -> bloqueio (não se contorna)
+                    self.bloqueados[host] = f"captcha ({evid})"
+                    raise Bloqueado(self.bloqueados[host])
+                # captcha embutido (ex.: formulário de avaliação) numa página que veio completa: não é bloqueio
+                self.avisos.append(f"captcha embutido ignorado: página completa ({evid})")
         return r
 
 
@@ -228,6 +238,7 @@ def coletar(cfg: dict[str, Any], http: Educado, agora_iso: str | None = None,
             linhas += [_linha(cnpj, t, "bloqueado", agora_iso, observacao=(o.get("nota") or "")[:500] or None) for t in tipos]
             rel["resultado"] = "coleta bloqueada (pesquisa)"
         else:
+            n_avisos = len(http.avisos)
             try:
                 achados = _coletar_orgao(o, http, regex)
             except Bloqueado as exc:
@@ -263,6 +274,8 @@ def coletar(cfg: dict[str, Any], http: Educado, agora_iso: str | None = None,
             if so_confirmadas and o.get("conf") == "busca":
                 linhas = [l for l in linhas if l["orgao_cnpj"] != cnpj]
                 rel["nao_gravado"] = "URL não confirmada (🔎): valide e marque conf: ok"
+            if len(http.avisos) > n_avisos:
+                rel["aviso"] = "; ".join(http.avisos[n_avisos:])
             rel["resultado"] = "ok: " + (", ".join(f"{t} {achados[t].get('vigencia') or 'vigência a conferir'}"
                                                    for t in sorted(achados)) or "nenhum plano no índice")
         relatorio.append(rel)
@@ -341,6 +354,6 @@ def resumo_markdown(relatorio: list[dict]) -> str:
     """Tabela para o resumo do Actions (só dados públicos: órgão, URL pública e resultado)."""
     linhas = ["| Órgão | Modo | Conf. | Resultado |", "|---|---|---|---|"]
     for r in relatorio:
-        extra = f" ({r['nao_gravado']})" if r.get("nao_gravado") else ""
+        extra = "".join(f" ({r[k]})" for k in ("nao_gravado", "aviso") if r.get(k))
         linhas.append(f"| {r['nome']} | {r['modo']} | {r.get('conf') or ''} | {r['resultado']}{extra} |")
     return "\n".join(linhas)

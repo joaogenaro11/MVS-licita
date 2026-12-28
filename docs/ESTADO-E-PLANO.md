@@ -36,6 +36,7 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 
 - `collector/radar/planos.py` + `python -m radar planos`: coleta leve. Sem `--gravar`, só valida e mostra o resultado.
 - Workflow semanal `planos-ti.yml`, separado da coleta diária. Hoje ele só valida. Para gravar em `planos_ti_docs`, é preciso a variável `PLANOS_GRAVAR = true` ou o disparo manual com "gravar"; para guardar cópias, a variável `PLANOS_BUCKET` (bucket privado). As duas dependem do ok do João.
 - URL 🔎 não gera linha ao gravar: primeiro valida, depois vira `conf: ok` no arquivo.
+- Decisão do João (28/12/2026): captcha embutido numa página que veio completa não é bloqueio (vira aviso no relatório); só a tela de desafio, sem o conteúdo, marca "Coleta bloqueada".
 
 ## Plano (numeração de 28/12/2026)
 

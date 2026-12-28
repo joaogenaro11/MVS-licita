@@ -122,6 +122,23 @@ def test_coleta_modos_e_bloqueios():
     assert len(rel) == 8 and "Órgão Captcha" in resumo_markdown(rel)
 
 
+def test_captcha_embutido_em_pagina_completa_nao_bloqueia():
+    pagina = INDICE.replace("</body>", '<form><div class="h-captcha"></div></form>' +
+                            "".join(f'<a href="/p{i}">item {i}</a>' for i in range(12)) + "</body>")
+    cfg = {"coleta": {"regex_links": RX}, "orgaos": [
+        {"cnpj": "11111111000111", "nome": "Página com widget", "modo": "indice", "conf": "ok", "url": "https://x.gov.br/ti"},
+        {"cnpj": "22222222000122", "nome": "Mesmo domínio", "modo": "documento", "conf": "ok",
+         "url": "https://x.gov.br/a/PDTI-2026-2029.pdf"}]}
+    rotas = {"https://x.gov.br/robots.txt": Resp(404), "https://x.gov.br/ti": Resp(200, pagina),
+             "https://x.gov.br/a/PDTI-2026-2029.pdf": Resp(200, "", "application/pdf")}
+    linhas, rel = coletar(cfg, _http(rotas), agora_iso="t")
+    p = _por(linhas)
+    assert p[("11111111000111", "PDTIC")]["situacao"] == "encontrado"
+    assert p[("22222222000122", "PDTI")]["situacao"] == "encontrado"      # o domínio não foi parado
+    assert rel[0]["aviso"].startswith("captcha embutido ignorado: página completa (marcador 'captcha'")
+    assert "captcha embutido ignorado" in resumo_markdown(rel)
+
+
 def test_pausa_por_dominio():
     pausas = []
     http = _http({"https://x.gov.br/robots.txt": Resp(404), "https://x.gov.br/a": Resp(200, "ok"), "https://x.gov.br/b": Resp(200, "ok")}, pausas)
