@@ -67,7 +67,11 @@ direto o detalhe e exige login, como o resto do site; se a oportunidade já venc
 - **CRM automático:** a cada coleta, as oportunidades com aderência **80+** cujo órgão tem vendedor BSB no
   território entram sozinhas no CRM desse vendedor (etapa Novo, sem data de acompanhamento, selo "automático 80+"): ficam no funil e só vão para a agenda quando alguém marca uma data.
   O vendedor é ligado ao login pelo **Nome na carteira** (em Usuários) ou, sem ele, pelo nome do login.
-  O que já está no CRM não é mexido.
+  O que já está no CRM não é mexido. Só entram edital **publicado** ou com **propostas abertas** (com prazo ainda
+  valendo) e **PCA**: edital em julgamento e contrato assinado ficam de fora (`crm_automatico.estagios`).
+- **Motivo do lixo:** ao jogar no lixo (no detalhe, no card ou em lote), escolhe-se o motivo (não é TI, fora do
+  portfólio, prazo, valor baixo, outro território, outro canal ou texto livre). O lixo mostra o resumo dos motivos,
+  que serve para ajustar a regra do CRM automático.
 - **Lixo:** o que não é da equipe vai para o lixo (no detalhe ou no card). Sai do funil, da agenda e dos pedidos,
   e a coleta não coloca de novo; dá para tirar do lixo depois.
 - **Valor qualificado:** soma do que está em Qualificando, Proposta ou Negociação (valor do negócio ou o estimado).

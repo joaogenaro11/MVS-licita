@@ -66,3 +66,10 @@ test('lixo sai da agenda, do funil aberto e dos pedidos', async () => {
   assert.equal(r.a.abertas, 1)
   assert.equal(r.a.pedidos, 0)
 })
+
+test('resumo dos motivos do lixo, mais frequente primeiro', async () => {
+  const { resumoMotivos } = await import('./crm.js')
+  const r = resumoMotivos([{ etapa: 'lixo', motivo_lixo: 'Valor baixo' }, { etapa: 'lixo', motivo_lixo: 'Valor baixo' },
+    { etapa: 'lixo' }, { etapa: 'novo', motivo_lixo: 'Valor baixo' }])
+  assert.deepEqual(r, [['Valor baixo', 2], ['Sem motivo informado', 1]])
+})

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { EtapaBadge } from '../components/CRMSection.jsx'
+import { useMotivoLixo } from '../components/MotivoLixo.jsx'
 import { Badge, Empty, FAIXA, inputCls, Kpi, TIPO } from '../components/ui.jsx'
-import { ABERTAS, agenda, crmCSV, ETAPAS, hojeISO, QUALIFICADAS, resumoPorDono, valorDe } from '../lib/crm.js'
+import { ABERTAS, agenda, crmCSV, ETAPAS, hojeISO, QUALIFICADAS, resumoMotivos, resumoPorDono, valorDe } from '../lib/crm.js'
 import { fmtDate, moneyCompact } from '../lib/format.js'
 import { configToText, parseConfigText } from '../lib/private.js'
 
@@ -37,7 +38,12 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
 
   const abrir = (c) => { const r = porId.get(c.item_id); if (r) onOpen(r) }
   const adiar = (c, n) => crm.salvar({ id: c.item_id, tipo: c.tipo }, { proximo_acompanhamento: somar(n) }, c.dono).catch(() => {})
-  const mover = (c, etapa) => crm.salvar({ id: c.item_id, tipo: c.tipo }, { etapa }, c.dono).catch(() => {})
+  const [dialogoLixo, pedirMotivo] = useMotivoLixo()
+  const mover = async (c, etapa) => {
+    const motivo = etapa === 'lixo' ? await pedirMotivo(1) : null
+    if (etapa === 'lixo' && !motivo) return
+    crm.salvar({ id: c.item_id, tipo: c.tipo }, { etapa, motivo_lixo: motivo }, c.dono).catch(() => {})
+  }
   const exportar = () => {
     const blob = new Blob([crmCSV(visiveis, crm.nomeDe)], { type: 'text/csv;charset=utf-8' })
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `crm-radar-tls-${hoje}.csv` })
@@ -53,9 +59,10 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
   const emLote = async (etapa) => {
     const n = selecionadas.length
     if (!n) return
-    if (etapa === 'lixo' && !window.confirm(`Jogar ${n} oportunidade(s) no lixo? Dá para tirar do lixo depois.`)) return
+    const motivo = etapa === 'lixo' ? await pedirMotivo(n) : null
+    if (etapa === 'lixo' && !motivo) return
     try {
-      await crm.salvarVarios(selecionadas, { etapa })
+      await crm.salvarVarios(selecionadas, { etapa, motivo_lixo: motivo })
       setMsgSel(`${n} oportunidade(s) ${etapa === 'lixo' ? 'foram para o lixo' : `movidas para ${ETAPAS.find((e) => e.id === etapa)?.label}`}.`)
       setSel(new Set())
     } catch (e) { setMsgSel(`Erro: ${e.message}`) }
@@ -70,6 +77,7 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {dialogoLixo}
       {!crm.shared ? (
         <p className="border-l-4 border-warn bg-white px-3 py-2 text-[12px]">
           CRM salvo <strong>somente neste navegador</strong> (Supabase não configurado — ver README).
@@ -214,6 +222,12 @@ export default function Acompanhamento({ data, ctx, onOpen }) {
               {marcaColuna(noLixo, 'Lixo')}
               <span><strong>Lixo</strong> — fora do funil e da agenda; a coleta automática não coloca de novo. “Tirar do lixo” volta para Novo.</span>
             </div>
+            {noLixo.length ? (
+              <div className="bg-white px-3 py-2 text-[12px] text-ink-2" aria-label="Motivos do lixo">
+                <strong className="mr-2">Motivos:</strong>
+                {resumoMotivos(noLixo).map(([m, n]) => <span key={m} className="mr-3 inline-block">{m} <span className="num text-muted">({n})</span></span>)}
+              </div>
+            ) : null}
             {noLixo.length ? <ul className="flex flex-col gap-px bg-line max-h-[26rem] overflow-y-auto overscroll-contain">{noLixo.map((c) => card(c))}</ul> : null}
             {!noLixo.length ? <div className="bg-white px-3 py-3 text-[12px] text-muted">Lixo vazio.</div> : null}
           </div>
@@ -251,6 +265,7 @@ function CrmCard({ c, r, crm, hoje, mostraDono, onOpen, onAdiar, onMover, extra,
       <div className="text-[11px] text-muted">{r?.orgao?.nome || s.orgao}{s.uf ? ` · ${s.uf}` : ''}
         {c.valor_negocio != null || s.valor ? ` · ${moneyCompact(c.valor_negocio ?? s.valor)}` : ''}</div>
       {pedido && c.mensagem_atribuicao ? <p className="text-[12px] text-[#6929c4]">“{c.mensagem_atribuicao}”</p> : null}
+      {c.etapa === 'lixo' && c.motivo_lixo ? <p className="text-[11px] text-muted">Motivo: {c.motivo_lixo}</p> : null}
       <div className="flex flex-wrap items-center gap-3 text-[11px]">
         {c.proximo_acompanhamento ? (
           <span className={atrasado ? 'font-semibold text-bad' : 'text-ink-2'}>
