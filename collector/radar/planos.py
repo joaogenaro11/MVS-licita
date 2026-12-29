@@ -129,6 +129,34 @@ class Bloqueado(Exception):
     pass
 
 
+class NaoDocumento(Exception):
+    """O link de documento devolveu uma página HTML (e não um PDF/ODT/DOCX). Não grava."""
+
+
+def _titulo_html(html: str) -> str:
+    m = re.search(r"<title[^>]*>(.*?)</title>", html or "", re.I | re.S)
+    return " ".join(m.group(1).split())[:120] if m else "sem título"
+
+
+def conferir_documento(http: "Educado", url: str, r) -> None:
+    """Confere se a resposta é um documento. HTML: tela de desafio vira Bloqueado; outra página, NaoDocumento."""
+    ctype = (r.headers.get("content-type") or "").lower()
+    inicio = b""
+    for chunk in r.iter_content(64 * 1024):
+        inicio += chunk
+        if len(inicio) >= 200_000 or not ("html" in ctype or inicio.lstrip()[:1] == b"<"):
+            break
+    if "html" not in ctype and inicio.lstrip()[:1] != b"<":
+        return
+    html = inicio.decode("utf-8", "replace")
+    m = CAPTCHA.search(html)
+    host = urlparse(url).netloc
+    if m and html.lower().count("<a ") < LINKS_TELA_DESAFIO:
+        http.bloqueados[host] = f"captcha no link do documento (marcador '{m.group(0)}', {len(inicio) // 1024} KB)"
+        raise Bloqueado(http.bloqueados[host])
+    raise NaoDocumento(f"o link devolveu uma página HTML, não o arquivo (título: {_titulo_html(html)})")
+
+
 @dataclass
 class Educado:
     """HTTP leve: UA identificado, robots.txt, pausa por domínio, para o domínio no primeiro bloqueio."""
@@ -248,6 +276,10 @@ def coletar(cfg: dict[str, Any], http: Educado, agora_iso: str | None = None,
                 rel["resultado"] = f"bloqueado: {exc}"
                 relatorio.append(rel)
                 continue
+            except NaoDocumento as exc:
+                rel["resultado"] = f"não é documento: {exc} (não gravado)"
+                relatorio.append(rel)
+                continue
             except requests.exceptions.RequestException as exc:   # timeout etc.: tenta na próxima semana, não grava
                 rel["resultado"] = f"erro temporário: {type(exc).__name__}"
                 relatorio.append(rel)
@@ -286,9 +318,12 @@ def _coletar_orgao(o: dict, http: Educado, regex: str) -> dict[str, dict] | None
     url = o["url"]
     if o["modo"] == "documento":
         r = http.buscar(url, stream=True)
-        r.close()
-        if r.status_code != 200:
-            return {}
+        try:
+            if r.status_code != 200:
+                return {}
+            conferir_documento(http, url, r)
+        finally:
+            r.close()
         nome = unquote(urlparse(url).path.rsplit("/", 1)[-1])
         tipo = tipo_do_plano(nome) or tipo_do_plano(o.get("nota") or "")
         if not tipo:
