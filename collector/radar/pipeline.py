@@ -970,7 +970,7 @@ def run_soc_historico(data_dir: Path, config_dir: Path, meses: int = 12, gravar:
     novos = [c for c in res.candidatos if c not in store.items]
     rel: dict[str, Any] = {"meses": meses, "chamadas": cliente.chamadas,
                            "devolvidos_por_termo": res.por_termo, "confirmados_soc": len(res.candidatos),
-                           "descartados_pelo_detector": res.descartados, "sem_numero_controle": res.sem_controle,
+                           "descartados_pelo_detector": res.descartados, "excluidas_no_pncp": res.excluidas, "sem_numero_controle": res.sem_controle,
                            "ja_na_base": len(res.candidatos) - len(novos), "novos": len(novos),
                            "interrompido": res.interrompido, "campos_da_api": res.chaves_exemplo}
     if not gravar or not novos:

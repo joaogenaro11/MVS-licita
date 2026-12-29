@@ -130,11 +130,17 @@ def objeto(reg: dict) -> str:
     return str(_campo(reg, "objetoCompra", "objeto", "objeto_compra") or "")
 
 
+def textos(reg: dict) -> list[str]:
+    """Objeto e informação complementar: os mesmos textos que a coleta do PNCP passa ao detector."""
+    return [objeto(reg), str(reg.get("informacaoComplementar") or "")]
+
+
 @dataclass
 class ResultadoBusca:
     candidatos: dict[str, dict] = field(default_factory=dict)   # numero de controle -> {objeto, termos, busca}
     por_termo: dict[str, int] = field(default_factory=dict)     # registros devolvidos pela API por termo
     descartados: int = 0                                         # a API achou, o detector não confirmou
+    excluidas: int = 0                                           # contratação excluída no PNCP
     sem_controle: int = 0
     interrompido: str | None = None
     chaves_exemplo: list[str] = field(default_factory=list)
@@ -162,7 +168,10 @@ def buscar_soc(cliente: ClienteCompras, modalidades: Iterable[int], janelas_: li
                             continue
                         if ctrl in res.candidatos:
                             continue
-                        s = detectar_soc([objeto(reg)])
+                        if reg.get("contratacaoExcluida") is True:
+                            res.excluidas += 1
+                            continue
+                        s = detectar_soc(textos(reg))
                         if not s["soc"]:
                             res.descartados += 1
                             continue

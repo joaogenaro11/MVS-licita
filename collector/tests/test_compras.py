@@ -89,6 +89,15 @@ def test_bloqueio_para_a_carga_sem_contornar(sessao):
     assert len(sessao.chamadas) == 1                    # parou na primeira recusa
 
 
+def test_informacao_complementar_conta_e_excluida_fica_de_fora():
+    info = {"numeroControlePNCP": "00394460000141-1-000779/2025", "objetoCompra": "Serviços de segurança da informação",
+            "informacaoComplementar": "Inclui SIEM e resposta a incidentes cibernéticos 24x7"}
+    excluida = dict(SOC, numeroControlePNCP="00394460000141-1-000780/2025", contratacaoExcluida=True)
+    c, _ = cliente(Sessao({"SIEM": [info, excluida]}))
+    res = buscar_soc(c, [6], [(date(2025, 10, 1), date(2025, 12, 31))], termos=["SIEM"])
+    assert list(res.candidatos) == ["00394460000141-1-000779/2025"] and res.excluidas == 1
+
+
 def test_limite_de_chamadas():
     c, _ = cliente(Sessao())
     res = buscar_soc(c, [6], [(date(2025, 10, 1), date(2025, 12, 31))], termos=["a", "b", "c"], max_chamadas=2)
