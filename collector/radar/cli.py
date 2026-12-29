@@ -70,6 +70,13 @@ def main(argv: list[str] | None = None) -> int:
     lp.add_argument("--ano", type=int, default=None, help="ano-alvo (padrão: analise_compras.ano_alvo)")
     lp.add_argument("--sem-aderencia", action="store_true", help="não usa a base de ofertas")
 
+    sh = sub.add_parser("soc-historico", help="recupera contratações só-SOC antigas (Compras.gov.br dados abertos)")
+    sh.add_argument("--data-dir", type=Path, required=True)
+    sh.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG)
+    sh.add_argument("--meses", type=int, default=12)
+    sh.add_argument("--max-chamadas", type=int, default=None)
+    sh.add_argument("--gravar", action="store_true", help="busca as novas no PNCP e grava na base (sem: só conta)")
+
     e = sub.add_parser("export", help="gera os arquivos lidos pelo site")
     e.add_argument("--data-dir", type=Path, required=True)
     e.add_argument("--out", type=Path, required=True)
@@ -170,6 +177,19 @@ def main(argv: list[str] | None = None) -> int:
         # saída local (pode conter aderência, que é comercial): no CI só roda com --sem-aderencia
         print(_json.dumps(res, ensure_ascii=False, indent=2))
         return 0
+    if args.cmd == "soc-historico":
+        import json as _json
+        import os
+        from .pipeline import run_soc_historico
+        rel = run_soc_historico(args.data_dir, args.config_dir, meses=args.meses, gravar=args.gravar,
+                                max_chamadas=args.max_chamadas)
+        # só contagens: quais contratações são SOC é classificação (privada), não vai ao log público
+        print(_json.dumps(rel, ensure_ascii=False, indent=2))
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                fh.write("## Histórico de SOC (Compras.gov.br)\n\n```json\n" + _json.dumps(rel, ensure_ascii=False, indent=2)
+                         + "\n```\n")
+        return 0 if not rel.get("interrompido") or rel.get("confirmados_soc") else 1
     if args.cmd == "export":
         from .pipeline import export_site
         print(export_site(args.data_dir, args.out, args.config_dir))

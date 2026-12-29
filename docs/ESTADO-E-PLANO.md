@@ -59,7 +59,9 @@ PRs pequenos, CI verde e revisão de qualidade e segurança antes da entrega. O 
    - URLs marcadas com 🔎 em [pesquisa-fontes-planos-ti.md](pesquisa-fontes-planos-ti.md) são validadas antes de entrar.
    - Coleta leve: robots.txt respeitado; captcha, 403 ou bloqueio param a coleta do órgão e o marcam como "Coleta bloqueada" (manual). Não se contorna.
 3. **Análises por regras (sem IA paga):** prioridades de TI, iniciativas, orçamento e prazos para 2027, e aderência ao portfólio TLS (Forte / Média / Fraca). Cada ponto traz trecho, documento e página; sem trecho, o ponto não aparece. A aderência é comercial: só no Supabase.
-4. **Depois:** recuperar os registros SOC antigos pela API de dados abertos do Compras.gov.br e rodar `python -m radar probe --pca` para confirmar as classes de PCA de segurança.
+4. **Histórico de SOC e classes de PCA (PR #19, na `main` desde 29/12/2026):**
+   - Comando `soc-historico` e workflow manual "Histórico de SOC" (API de dados abertos do Compras.gov.br; o detector de SOC confirma). Gravar na base depende do ok do João (em 29/12: "Ainda não").
+   - `probe --pca`: a amostra por `/v1/pca/atualizacao` falhou (HTTP 500 o dia todo), então o probe passou a ler também o CSV do PCA de cada órgão relevante. Nos 15 órgãos com PCA publicado, os itens de SOC caíram nas classes 162 (gerenciamento em TIC) e 173 (consultoria em TIC), que entraram em `fontes.yml`. O volume delas na coleta ainda não foi medido.
 
 ## Decisões do João (28/12/2026)
 
