@@ -43,6 +43,26 @@ def carregar_docs() -> tuple[list[dict], str]:
     return [], ""
 
 
+def carregar_analises() -> list[dict]:
+    """Linhas de public.planos_ti_analises. Teste/local: RADAR_PLANOS_ANALISES_FILE (JSON com a lista)."""
+    fp = os.environ.get("RADAR_PLANOS_ANALISES_FILE", "").strip()
+    if fp:
+        return json.loads(Path(fp).read_text(encoding="utf-8"))
+    if os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_ROLE_KEY"):
+        from .supa import fetch_planos_analises
+        return fetch_planos_analises()
+    return []
+
+
+def leitura_do_doc(doc: dict, analise: dict | None) -> dict | None:
+    """Leitura por regras ligada ao documento exibido (só vale se foi feita sobre o mesmo link)."""
+    if not analise or doc.get("situacao") not in ("encontrado", "vencido") or analise.get("doc_url") != doc.get("url"):
+        return None
+    return {"metodo": "regras", "analisado_em": analise.get("analisado_em"), "ano_alvo": analise.get("ano_alvo"),
+            "paginas": analise.get("paginas"), "sem_texto": bool(analise.get("sem_texto")), "erro": analise.get("erro"),
+            "geral": analise.get("geral") or {}, "aderencia": analise.get("aderencia")}
+
+
 def carregar_orgaos(config_dir: Path) -> list[dict]:
     p = Path(config_dir) / "orgaos_relevantes.yml"
     if not p.exists():
@@ -84,7 +104,8 @@ def _tls(r: dict) -> bool:
 
 
 def montar_analise(*, orgaos_cfg: Iterable[dict], territorios: BaseTerritorios | None, docs: Iterable[dict],
-                   registros: Iterable[dict], publicados: Iterable[dict], ano_alvo: int) -> list[dict]:
+                   registros: Iterable[dict], publicados: Iterable[dict], ano_alvo: int,
+                   analises: Iterable[dict] = ()) -> list[dict]:
     """Uma linha por órgão (CNPJ).
 
     registros: toda a base coletada (dá nome, UF e o PCA do ano-alvo); publicados: o que está no site
@@ -142,6 +163,8 @@ def montar_analise(*, orgaos_cfg: Iterable[dict], territorios: BaseTerritorios |
         if d.get("tipo") in TIPOS and d.get("orgao_cnpj") in universo:
             por_doc[(d["orgao_cnpj"], d["tipo"])] = d
 
+    por_analise = {(a.get("orgao_cnpj"), a.get("tipo")): a for a in analises}
+
     out = []
     for cnpj, u in universo.items():
         uf = u["uf"] or (max(uf_cont[cnpj], key=lambda k: (uf_cont[cnpj][k], k)) if cnpj in uf_cont else None)
@@ -152,6 +175,10 @@ def montar_analise(*, orgaos_cfg: Iterable[dict], territorios: BaseTerritorios |
             if t and t.get("bsb"):
                 vendedor, via = t["bsb"], ("uf" if t.get("via") == "uf" else "conta")
         docs_org = {tipo: situacao_doc(por_doc.get((cnpj, tipo)), ano_alvo) for tipo in TIPOS}
+        for tipo, dd in docs_org.items():
+            lida = leitura_do_doc(dd, por_analise.get((cnpj, tipo)))
+            if lida:
+                dd["leitura"] = lida
         if docs_org["PCA"]["situacao"] in ("nao_verificado", "nao_localizado") and pca_alvo.get(cnpj):
             docs_org["PCA"] = {"situacao": "encontrado", "origem": "pncp", "vigencia": [ano_alvo, ano_alvo],
                                "itens_ti_coletados": pca_alvo[cnpj]}

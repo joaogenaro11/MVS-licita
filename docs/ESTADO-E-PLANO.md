@@ -42,7 +42,10 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 
 - `collector/radar/leitura.py` + `config/analise_regras.yml`: lê o PDF (pypdf, sem OCR) e tira prioridades de TI, iniciativas, orçamento (só trechos com R$) e prazos do ano-alvo. Cada ponto é um trecho literal com a página; sem trecho, não há ponto. `metodo: "regras"`, nunca "IA".
 - Aderência TLS com a base de ofertas privada: Forte (termo exato), Média (marca + serviço), Fraca (só família), com trecho, página e termos para destacar. Exclusão global marca "possível falso positivo".
 - `python -m radar ler-plano` (arquivo local ou `--url` com a coleta leve). No PR, o Actions lê dois planos públicos sem a base de ofertas, para conferir as regras em documento real.
-- Falta, com ok do João: onde guardar o resultado (contém aderência, que é comercial: só Supabase) e ligar a leitura na coleta semanal.
+- Resultado na tabela nova `planos_ti_analises` (decisão do João, 29/12/2026; criada em produção vazia, com RLS: só leitura com login, só o robô grava; `docs/supabase-analise-leitura.sql`). Uma linha por órgão e tipo, ligada ao link e ao sha256 do arquivo; relê só quando o link, o ano-alvo, as regras ou a base de ofertas mudam.
+- A leitura roda dentro da coleta semanal com `--gravar` (ainda desligada: `PLANOS_GRAVAR`). O log só mostra órgão, tipo e contagens.
+- O export leva a leitura para `analise.json` (Supabase, com login), dentro de cada documento (`docs.<tipo>.leitura`), só quando foi feita sobre o mesmo link exibido.
+- Achado de segurança (anterior a este trabalho, não alterado): o padrão do Supabase concede TRUNCATE/TRIGGER/REFERENCES (e, em algumas tabelas, também ao `anon`) que o RLS não cobre. Não há caminho pela API do site para TRUNCATE, mas a proposta é revogar; depende do ok do João.
 
 ## Plano (numeração de 28/12/2026)
 

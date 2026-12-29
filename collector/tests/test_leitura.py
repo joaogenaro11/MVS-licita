@@ -164,3 +164,71 @@ def test_pdf_corrompido_ou_html():
         paginas_do_pdf(b"<!doctype html><html></html>")
     with pytest.raises(LeituraError, match="PDF não lido"):
         paginas_do_pdf(b"%PDF-1.4 quebrado")
+
+
+# ------------------------------------------------------------------ coleta semanal e export
+def _doc(cnpj, tipo, url, sit="encontrado"):
+    return {"orgao_cnpj": cnpj, "tipo": tipo, "situacao": sit, "url_oficial": url}
+
+
+def test_ler_documentos_grava_so_encontrados_e_registra_erros(base):
+    from radar.leitura import ler_documentos
+    from radar.planos import Bloqueado
+    pdf = _pdf_minimo(["Capa", "A aquisicao de switches com garantia esta prevista para 2027 no plano."])
+
+    def baixar(url):
+        if "bloq" in url:
+            raise Bloqueado("HTTP 403")
+        if "html" in url:
+            return b"<!doctype html><html></html>"
+        return pdf
+
+    docs = [_doc("11111111000111", "PDTI", "https://x.gov.br/pdti.pdf"),
+            _doc("22222222000122", "PDTIC", "https://y.gov.br/bloq.pdf"),
+            _doc("33333333000133", "PETI", "https://z.gov.br/html.pdf"),
+            _doc("44444444000144", "PDTI", None, "nao_localizado"),
+            _doc("55555555000155", "PCA", "https://w.gov.br/pca.pdf")]
+    linhas, rel = ler_documentos(docs, baixar, REGRAS, 2027, base)
+    por = {(l["orgao_cnpj"], l["tipo"]): l for l in linhas}
+    assert set(por) == {("11111111000111", "PDTI"), ("22222222000122", "PDTIC"), ("33333333000133", "PETI")}
+    ok = por[("11111111000111", "PDTI")]
+    assert ok["metodo"] == "regras" and ok["erro"] is None and len(ok["doc_sha256"]) == 64
+    assert ok["geral"]["prazo"][0]["pagina"] == 2 and ok["regras_versao"] == "1" and ok["ofertas_versao"] == base.versao
+    assert por[("22222222000122", "PDTIC")]["erro"].startswith("Bloqueado: HTTP 403")
+    assert "não é PDF" in por[("33333333000133", "PETI")]["erro"]
+    assert por[("33333333000133", "PETI")]["geral"] == {}
+    # o relatório (vai ao log do Actions) só tem órgão, tipo e contagens: nenhum trecho, nenhuma oferta
+    assert all("switches" not in r and "sint_" not in r for r in rel)
+
+
+def test_ler_documentos_nao_rele_o_mesmo_documento(base):
+    from radar.leitura import ler_documentos
+    chamadas = []
+    pdf = _pdf_minimo(["Projeto de rede previsto para 2027 conforme o cronograma."])
+    docs = [_doc("11111111000111", "PDTI", "https://x.gov.br/pdti.pdf")]
+    existentes = [{"orgao_cnpj": "11111111000111", "tipo": "PDTI", "doc_url": "https://x.gov.br/pdti.pdf",
+                   "ano_alvo": 2027, "regras_versao": "1", "ofertas_versao": base.versao, "erro": None}]
+    linhas, rel = ler_documentos(docs, lambda u: chamadas.append(u) or pdf, REGRAS, 2027, base, existentes)
+    assert linhas == [] and chamadas == [] and rel == ["11111111000111 PDTI: já lido"]
+    # documento novo, regras novas ou erro anterior -> relê
+    for mudanca in ({"doc_url": "https://x.gov.br/antigo.pdf"}, {"regras_versao": "0"}, {"erro": "Bloqueado"}):
+        linhas, _ = ler_documentos(docs, lambda u: pdf, REGRAS, 2027, base, [{**existentes[0], **mudanca}])
+        assert len(linhas) == 1, mudanca
+
+
+def test_export_leva_a_leitura_ao_documento_certo(tmp_path, monkeypatch):
+    from radar.analise import montar_analise
+    docs = [{"orgao_cnpj": "11111111000111", "tipo": "PDTI", "situacao": "encontrado", "url_oficial": "https://x/a.pdf",
+             "vigencia_inicio": 2026, "vigencia_fim": 2028},
+            {"orgao_cnpj": "11111111000111", "tipo": "PETI", "situacao": "encontrado", "url_oficial": "https://x/novo.pdf",
+             "vigencia_inicio": 2026, "vigencia_fim": 2029}]
+    analises = [{"orgao_cnpj": "11111111000111", "tipo": "PDTI", "doc_url": "https://x/a.pdf", "ano_alvo": 2027,
+                 "paginas": 3, "sem_texto": False, "geral": {"prazo": [{"trecho": "t", "pagina": 2}]}, "aderencia": []},
+                {"orgao_cnpj": "11111111000111", "tipo": "PETI", "doc_url": "https://x/velho.pdf", "ano_alvo": 2027,
+                 "geral": {"prazo": [{"trecho": "antigo", "pagina": 1}]}}]
+    out = montar_analise(orgaos_cfg=[{"cnpj": "11111111000111", "nome": "Órgão Sintético"}], territorios=None,
+                         docs=docs, registros=[], publicados=[], ano_alvo=2027, analises=analises)
+    d = out[0]["docs"]
+    assert d["PDTI"]["leitura"]["metodo"] == "regras" and d["PDTI"]["leitura"]["geral"]["prazo"][0]["pagina"] == 2
+    assert "leitura" not in d["PETI"]          # a leitura era de outro link: não aparece
+    assert "leitura" not in d["PDTIC"]

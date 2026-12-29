@@ -293,7 +293,8 @@ continua "Em breve"); a base já é montada a cada busca e fica no Supabase, atr
   de TI, iniciativas, orçamento (só quando há valor em R$) e prazos do ano-alvo (2027). Cada ponto mostra o trecho
   exato do documento e a página; o que não tem trecho não aparece. A **aderência TLS** usa os mesmos termos da
   classificação das oportunidades: Forte (termo exato de uma oferta), Média (marca + serviço) e Fraca (só a família).
-  PDF escaneado, sem texto, fica sem análise (não há OCR).
+  PDF escaneado, sem texto, fica sem análise (não há OCR). O resultado fica na tabela `planos_ti_analises` do Supabase
+  (só com login) e só é refeito quando o documento, as regras ou a base de ofertas mudam.
 
 ## Se uma busca falhar
 

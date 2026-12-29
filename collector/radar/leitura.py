@@ -184,3 +184,51 @@ def _acumular(acc, chave, nome, familia, forca, tr, termos, pagina, max_c, falso
     if falso:
         item["possivel_falso_positivo"] = True
     a["trechos"].append(item)
+
+
+# ------------------------------------------------------------------ coleta semanal (só com --gravar)
+def precisa_ler(doc: dict, existente: dict | None, ano_alvo: int, regras_versao: str, ofertas_versao: str) -> bool:
+    """Relê quando o documento, o ano-alvo, as regras ou a base de ofertas mudaram (ou a leitura anterior falhou)."""
+    if not existente:
+        return True
+    return (existente.get("doc_url") != doc.get("url_oficial") or existente.get("ano_alvo") != ano_alvo
+            or (existente.get("regras_versao") or "") != regras_versao
+            or (existente.get("ofertas_versao") or "") != ofertas_versao or bool(existente.get("erro")))
+
+
+def ler_documentos(docs: list[dict], baixar_fn, regras: dict, ano_alvo: int, ofertas: BaseOfertas | None,
+                   existentes: list[dict] | None = None) -> tuple[list[dict], list[str]]:
+    """Lê os planos encontrados (PDTI/PDTIC/PETI) e devolve as linhas de planos_ti_analises + o relatório.
+
+    baixar_fn(url) -> bytes (coleta leve; pode levantar Bloqueado/DownloadError)."""
+    import hashlib
+    regras_versao = str(regras.get("versao") or "")
+    ofertas_versao = (ofertas.versao if ofertas else "")[:64]
+    ja = {(e["orgao_cnpj"], e["tipo"]): e for e in existentes or []}
+    linhas, rel = [], []
+    for d in docs:
+        if d.get("situacao") != "encontrado" or d.get("tipo") not in ("PDTI", "PDTIC", "PETI") or not d.get("url_oficial"):
+            continue
+        chave = (d["orgao_cnpj"], d["tipo"])
+        if not precisa_ler(d, ja.get(chave), ano_alvo, regras_versao, ofertas_versao):
+            rel.append(f"{chave[0]} {chave[1]}: já lido")
+            continue
+        from datetime import datetime, timezone
+        base = {"orgao_cnpj": d["orgao_cnpj"], "tipo": d["tipo"], "doc_url": d["url_oficial"], "ano_alvo": ano_alvo,
+                "analisado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "metodo": "regras", "regras_versao": regras_versao, "ofertas_versao": ofertas_versao or None}
+        try:
+            dados = baixar_fn(d["url_oficial"])
+            res = analisar_paginas(paginas_do_pdf(dados), regras, ano_alvo, ofertas)
+        except Exception as exc:  # noqa: BLE001 — bloqueio, HTML, PDF quebrado: grava o erro, sem pontos
+            linhas.append({**base, "doc_sha256": None, "paginas": None, "paginas_com_texto": None, "sem_texto": False,
+                           "geral": {}, "aderencia": None, "erro": f"{type(exc).__name__}: {exc}"[:500]})
+            rel.append(f"{chave[0]} {chave[1]}: erro ({exc})")
+            continue
+        linhas.append({**base, "doc_sha256": hashlib.sha256(dados).hexdigest(), "paginas": res["paginas"],
+                       "paginas_com_texto": res["paginas_com_texto"], "sem_texto": res["sem_texto"],
+                       "geral": res["geral"], "aderencia": res["aderencia"], "erro": None})
+        n = sum(len(v) for v in res["geral"].values())
+        rel.append(f"{chave[0]} {chave[1]}: {res['paginas']} páginas, {n} pontos"
+                   + (", sem texto (PDF escaneado)" if res["sem_texto"] else ""))
+    return linhas, rel

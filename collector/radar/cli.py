@@ -131,6 +131,18 @@ def main(argv: list[str] | None = None) -> int:
                          "Só validação: nada foi gravado.\n\n") + md + "\n")
         if args.gravar:
             print(gravar(linhas))
+            # leitura por regras dos planos encontrados (resultado comercial: só no Supabase, nunca no log)
+            from .leitura import carregar_regras, ler_documentos
+            from .ofertas import BaseOfertas
+            from .planos import baixar
+            from .supa import fetch_planos_analises, fetch_planos_docs, gravar_planos_analises
+            ano = int((_config(args.config_dir).get("analise_compras") or {}).get("ano_alvo", 2027))
+            lidas, rel_l = ler_documentos(
+                fetch_planos_docs(), lambda u: baixar(http, u, float(c.get("max_mb", 25))),
+                carregar_regras(args.config_dir), ano, BaseOfertas.load(),
+                fetch_planos_analises("orgao_cnpj,tipo,doc_url,ano_alvo,regras_versao,ofertas_versao,erro"))
+            print("\n".join(rel_l))   # só órgão, tipo e contagens
+            print({"analises_gravadas": gravar_planos_analises(lidas)})
         else:
             print({"linhas_que_seriam_gravadas": len(linhas)})
         return 0

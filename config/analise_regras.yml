@@ -7,6 +7,8 @@
 #   gatilhos   o trecho precisa de pelo menos um
 #   reforcos   somam pontos para ordenar (não são obrigatórios)
 #   max        quantos pontos guardar por documento, os mais fortes primeiro
+versao: "1"                   # mude ao alterar as regras: a coleta relê os planos
+
 categorias:
   prioridade:
     rotulo: Prioridades de TI
