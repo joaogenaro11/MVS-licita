@@ -13,7 +13,7 @@ import sys
 from datetime import date, timedelta
 from typing import Any
 
-from .pncp import CONSULTA_BASE, PNCPClient, SourceError
+from .pncp import CONSULTA_BASE, PNCP_BASE, PNCPClient, SourceError
 
 
 def _fmt(d: date) -> str:
@@ -56,6 +56,7 @@ def run(days: int = 2, only_pca: bool = False) -> int:
     p10 = {"pagina": 1, "tamanhoPagina": 10}
     if only_pca:
         probe_pca(c, today)
+        probe_pca_orgaos(c)
         probe_app_routes(c)
         print("\nestatísticas do cliente:", c.stats.as_dict())
         return 0
@@ -178,12 +179,18 @@ def probe_pca(c: PNCPClient, today: date, pages: int = 40) -> None:
     allc: Counter = Counter()
     exemplos: dict = {}
     n_items = 0
+    falhas_seguidas = 0
     for page in range(1, pages + 1):
         try:
             payload = c.get_json(f"{CONSULTA_BASE}/v1/pca/atualizacao",
                                  dict(pagina=page * 37, tamanhoPagina=10, dataInicio=ini, dataFim=fim))
+            falhas_seguidas = 0
         except SourceError as exc:
             print(f"  página {page * 37}: ERRO {exc}")
+            falhas_seguidas += 1
+            if falhas_seguidas >= 3:
+                print("  3 falhas seguidas: amostra por /v1/pca/atualizacao interrompida (ver PCA por órgão abaixo)")
+                break
             continue
         for pca in (payload or {}).get("data") or []:
             for it in pca.get("itens") or []:
@@ -219,6 +226,70 @@ def probe_pca(c: PNCPClient, today: date, pages: int = 40) -> None:
             f"{CONSULTA_BASE}/v1/pca/", dict(pagina=1, tamanhoPagina=50, anoPca=2026, codigoClassificacaoSuperior=code)))
         _show(f"pca/ anoPca=2027 codigoClassificacaoSuperior={code}", lambda: c.get_json(
             f"{CONSULTA_BASE}/v1/pca/", dict(pagina=1, tamanhoPagina=50, anoPca=2027, codigoClassificacaoSuperior=code)))
+
+CSV_PCA = PNCP_BASE + "/v1/orgaos/{cnpj}/pca/{ano}/csv"
+
+
+def classes_soc_no_csv(texto_csv: str):
+    """Lê o CSV do PCA de um órgão e devolve (itens, Counter de todas as classes, Counter das classes com SOC, exemplos)."""
+    import csv
+    import io
+    from collections import Counter
+    from .soc import detectar_soc
+    todas: Counter = Counter()
+    soc: Counter = Counter()
+    exemplos: dict = {}
+    n = 0
+    for row in csv.DictReader(io.StringIO(texto_csv.lstrip("\ufeff")), delimiter=";"):
+        n += 1
+        k = (row.get("Código da Classificação Superior (Classe/Grupo)"),
+             row.get("Nome da Classificação Superior (Classe/Grupo)"))
+        todas[k] += 1
+        textos = [row.get("Descrição do Item"), row.get("Nome da Futura Contratação"), row.get("Nome do PDM do Item")]
+        if detectar_soc([t or "" for t in textos])["soc"]:
+            soc[k] += 1
+            exemplos.setdefault(k, (row.get("Descrição do Item") or row.get("Nome da Futura Contratação") or "")[:110])
+    return n, todas, soc, exemplos
+
+
+def probe_pca_orgaos(c: PNCPClient, anos=(2027, 2026), limite: int = 32) -> None:
+    """Classes de PCA com itens de SOC, lidas do CSV do PCA de cada órgão relevante (um arquivo por órgão).
+    Alternativa a /v1/pca/atualizacao, que responde HTTP 500 em vários dias (ex.: 29/12/2026)."""
+    from collections import Counter
+    from pathlib import Path
+    import yaml
+    cfg = yaml.safe_load(open(Path(__file__).resolve().parents[2] / "config" / "orgaos_relevantes.yml", encoding="utf-8"))
+    orgaos = [o for o in (cfg.get("orgaos") or []) if str(o.get("cnpj") or "").isdigit()][:limite]
+    todas: Counter = Counter()
+    soc: Counter = Counter()
+    exemplos: dict = {}
+    print(f"\n=== PCA por órgão (CSV), {len(orgaos)} órgãos relevantes")
+    for o in orgaos:
+        resultado = "sem PCA publicado"
+        for ano in anos:
+            c._throttle()
+            try:
+                r = c._sessao().get(CSV_PCA.format(cnpj=o["cnpj"], ano=ano), timeout=c.timeout)
+            except Exception as exc:  # noqa: BLE001 — diagnóstico: registra e segue
+                resultado = f"erro {type(exc).__name__}"
+                continue
+            if r.status_code == 200:
+                n, t, s, ex = classes_soc_no_csv(r.content.decode("utf-8-sig", errors="replace"))
+                todas.update(t)
+                soc.update(s)
+                for k, v in ex.items():
+                    exemplos.setdefault(k, v)
+                resultado = f"PCA {ano}: {n} itens, {sum(s.values())} de SOC"
+                break
+            if r.status_code in (403, 429):
+                resultado = f"HTTP {r.status_code}: parei (coleta leve)"
+                print(f"  {o['cnpj']}: {resultado}")
+                return
+        print(f"  {o['cnpj']}: {resultado}")
+    print("\n  classes com itens de SOC (candidatas a pncp.pca.classificacoes):")
+    for k, v in soc.most_common(20):
+        print(f"     {v:4d}/{todas[k]:5d}  codigo={k[0]!r} nome={k[1]!r}  ex: {exemplos[k]!r}")
+
 
 if __name__ == "__main__":
     sys.exit(run())

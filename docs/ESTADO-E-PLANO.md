@@ -35,7 +35,7 @@ Pelo pedido original, o trabalho vai em fases, com PRs pequenos, CI verde e revi
 
 **Também para depois:**
 - Recuperar os registros só-SOC antigos, que o pré-filtro antigo descartou, com uma carga pela API de dados abertos do Compras.gov.br. **Em andamento (PR 4):** comando `soc-historico` e workflow manual "Histórico de SOC". Gravar na base depende do ok do João.
-- Rodar `python -m radar probe --pca` para confirmar as classes de PCA de serviços de segurança. **Em andamento (PR 4).**
+- Rodar `python -m radar probe --pca` para confirmar as classes de PCA de serviços de segurança. **Feito no PR 4 (29/12/2026):** a amostra por `/v1/pca/atualizacao` falhou (HTTP 500 o dia todo), então o probe passou a ler também o CSV do PCA de cada órgão relevante. Nos 15 órgãos com PCA publicado, os itens de SOC caíram nas classes 162 (gerenciamento em TIC) e 173 (consultoria em TIC), que entraram em `fontes.yml`. O volume delas na coleta diária ainda não foi medido.
 
 ## Decisões que dependem do João
 
