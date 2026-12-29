@@ -953,6 +953,54 @@ def run_update(data_dir: Path, config_dir: Path, budget_min: float | None = None
     return Runner(data_dir, config_dir, budget_min, backfill).run()
 
 
+def run_soc_historico(data_dir: Path, config_dir: Path, meses: int = 12, gravar: bool = False,
+                      max_chamadas: int | None = None, cliente=None, hoje: date | None = None,
+                      pncp=None) -> dict[str, Any]:
+    """Recupera contratações só-SOC antigas (pré-filtro antigo as descartava) pela API do Compras.gov.br.
+
+    Sem `gravar`: só busca e conta (não lê a base de ofertas, não grava nada). Com `gravar`: busca cada
+    candidata nova no PNCP (registro oficial) e entrega à ingestão normal; a base `data` recebe só o dado público."""
+    from .compras import ClienteCompras, buscar_soc, janelas, partes_controle
+    cfg = yaml.safe_load(open(Path(config_dir) / "fontes.yml", encoding="utf-8"))
+    modalidades = list(cfg["pncp"].get("modalidades") or [])
+    hoje = hoje or datetime.now(TZ).date()
+    cliente = cliente or ClienteCompras()
+    res = buscar_soc(cliente, modalidades, janelas(hoje, meses), max_chamadas=max_chamadas)
+    store = Store(data_dir).load()
+    novos = [c for c in res.candidatos if c not in store.items]
+    rel: dict[str, Any] = {"meses": meses, "chamadas": cliente.chamadas,
+                           "devolvidos_por_termo": res.por_termo, "confirmados_soc": len(res.candidatos),
+                           "descartados_pelo_detector": res.descartados, "sem_numero_controle": res.sem_controle,
+                           "ja_na_base": len(res.candidatos) - len(novos), "novos": len(novos),
+                           "interrompido": res.interrompido, "campos_da_api": res.chaves_exemplo}
+    if not gravar or not novos:
+        return rel
+    r = Runner(data_dir, config_dir, budget_min=60, backfill=False)
+    if pncp is not None:
+        r.client = pncp
+    ingeridos, falhas = 0, 0
+    for ctrl in novos:
+        if r.time_left() < 120:
+            rel["parou"] = "orçamento de tempo"
+            break
+        cnpj, ano, seq = partes_controle(ctrl)
+        try:
+            raw = r.client.compra_detalhe(cnpj, ano, seq)
+        except SourceError:
+            falhas += 1
+            continue
+        if raw:
+            antes = len(r.store.items)
+            r.ingest_contratacao(raw, "soc_historico")
+            ingeridos += len(r.store.items) - antes
+    r.reclassify_all()
+    r.enrich()
+    r.reclassify_all()
+    r.store.save(r.now_iso)
+    rel.update({"gravados": ingeridos, "falhas_pncp": falhas})
+    return rel
+
+
 def run_reprocess(data_dir: Path, config_dir: Path, exemplos: int = 10, seed: int = 7,
                   ofertas: BaseOfertas | None = None, salvar: bool = True) -> dict[str, Any]:
     """Reprocessa a base inteira com a base de ofertas atual (idempotente) e imprime o relatório:

@@ -34,8 +34,8 @@ Pelo pedido original, o trabalho vai em fases, com PRs pequenos, CI verde e revi
 4. **PR 4, análises:** análise geral por órgão e aderência ao portfólio TLS. A aderência é comercial: fica só no Supabase, atrás do login, nunca no repositório nem na branch `data`.
 
 **Também para depois:**
-- Recuperar os registros só-SOC antigos, que o pré-filtro antigo descartou, com uma carga pela API de dados abertos do Compras.gov.br.
-- Rodar `python -m radar probe --pca` para confirmar as classes de PCA de serviços de segurança.
+- Recuperar os registros só-SOC antigos, que o pré-filtro antigo descartou, com uma carga pela API de dados abertos do Compras.gov.br. **Em andamento (PR 4):** comando `soc-historico` e workflow manual "Histórico de SOC". Gravar na base depende do ok do João.
+- Rodar `python -m radar probe --pca` para confirmar as classes de PCA de serviços de segurança. **Em andamento (PR 4).**
 
 ## Decisões que dependem do João
 
