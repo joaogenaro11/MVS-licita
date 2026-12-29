@@ -539,3 +539,20 @@ def test_todo_termo_forte_tem_exemplo_e_e_detectado():
         assert rotulo in soc(texto)["termos"], (rotulo, soc(texto))
     assert {r for r, _, _ in m.CONDICIONAIS} <= set(m.ORDEM_ROTULO)       # todo condicional tem posição de exibição
     assert set(m.VALIDADORES) <= set(m.ORDEM_ROTULO)
+
+
+def test_probe_classes_de_soc_no_csv_do_pca():
+    from radar.probe import classes_soc_no_csv
+    cab = ("Unidade Responsável;Código da Classificação Superior (Classe/Grupo);Nome da Classificação Superior (Classe/Grupo);"
+           "Descrição do Item;Nome da Futura Contratação;Nome do PDM do Item")
+    csv_txt = "\ufeff" + "\n".join([
+        cab,
+        "U1;162;SERVIÇOS DE GERENCIAMENTO EM TIC;Serviços de Centro de Operações de Segurança - 24x7;SOC;",
+        "U1;162;SERVIÇOS DE GERENCIAMENTO EM TIC;Serviço de service desk;Atendimento;",
+        "U1;852;SERVIÇOS DE INVESTIGAÇÃO E SEGURANÇA;Vigilância patrimonial armada;Vigilância;",
+    ])
+    n, todas, soc, ex = classes_soc_no_csv(csv_txt)
+    assert n == 3
+    assert soc == {("162", "SERVIÇOS DE GERENCIAMENTO EM TIC"): 1}
+    assert todas[("162", "SERVIÇOS DE GERENCIAMENTO EM TIC")] == 2
+    assert "Centro de Operações" in ex[("162", "SERVIÇOS DE GERENCIAMENTO EM TIC")]
