@@ -53,8 +53,12 @@ pncp:
     #       7010 config. de processamento de dados | 7021/7022 unidades centrais | 7025 E/S e
     #       armazenamento | 7035 equipamentos de suporte | 7050 componentes | 5810 segurança de
     #       comunicações | 5895 equipamentos de comunicação diversos.
-    # Itens são classificados normalmente; só os aderentes ao TLS são armazenados.
-    classificacoes: ["158", "7010", "7021", "7022", "7025", "7035", "7050", "5810", "5895"]
+    # 162 = "SERVIÇOS DE GERENCIAMENTO EM TIC" e 173 = "SERVIÇOS DE CONSULTORIA EM TIC" (catálogo do Compras.gov.br)
+    #       -> CONFIRMADAS com itens de SOC reais ("Serviços de Centro de Operações de Segurança - 24x7") no CSV do
+    #       PCA de 15 órgãos relevantes (probe de 29/12/2026). O volume dessas classes em /v1/pca/ não foi medido:
+    #       a API respondeu HTTP 500 nesse dia. 852 (investigação e segurança) ficou de fora: é quase toda vigilância.
+    # Itens são classificados normalmente; só os aderentes ao TLS ou de SOC são armazenados.
+    classificacoes: ["158", "162", "173", "7010", "7021", "7022", "7025", "7035", "7050", "5810", "5895"]
     snapshot_intervalo_dias: 7
     usar_atualizacao: false     # true = acompanha /v1/pca/atualizacao (alto volume)
 
