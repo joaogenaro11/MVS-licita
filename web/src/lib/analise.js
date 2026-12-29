@@ -19,9 +19,13 @@ export const temPCA = (o) => o.docs?.PCA?.situacao === 'encontrado'
 export const verificado = (o) => TIPOS_DOC.some((t) => (o.docs?.[t]?.situacao || 'nao_verificado') !== 'nao_verificado')
 export const novoCicloEsperado = (o) => TIPOS_DOC.some((t) => o.docs?.[t]?.novo_ciclo_esperado)
 export const vendedorDe = (o) => o.vendedor || SEM_DONO
+/** Já comprou SOC (compra com trecho na base histórica) ou tem item de SOC no PCA do ano-alvo. */
+export const comprouSOC = (o) => (o.soc?.compras || 0) > 0
+export const planejaSOC = (o) => (o.soc?.pca_ano_alvo || 0) > 0
 
 function vazio() {
-  return { orgaos: 0, verificados: 0, plano_vigente: 0, pca: 0, docs_encontrados: 0, docs_vencidos: 0, novo_ciclo: 0 }
+  return { orgaos: 0, verificados: 0, plano_vigente: 0, pca: 0, docs_encontrados: 0, docs_vencidos: 0, novo_ciclo: 0,
+    comprou_soc: 0, planeja_soc: 0 }
 }
 function somar(acc, o) {
   acc.orgaos += 1
@@ -29,6 +33,8 @@ function somar(acc, o) {
   if (temPlanoVigente(o)) acc.plano_vigente += 1
   if (temPCA(o)) acc.pca += 1
   if (novoCicloEsperado(o)) acc.novo_ciclo += 1
+  if (comprouSOC(o)) acc.comprou_soc += 1
+  if (planejaSOC(o)) acc.planeja_soc += 1
   for (const t of TIPOS_DOC) {
     const s = o.docs?.[t]?.situacao
     if (s === 'encontrado') acc.docs_encontrados += 1
@@ -72,7 +78,7 @@ export function resumoPorUF(orgaos) {
 
 const norm = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-/** Lista de órgãos filtrada (AC-2). f = { q, vendedor, uf, tipo, situacao, carteira }. */
+/** Lista de órgãos filtrada (AC-2). f = { q, vendedor, uf, tipo, situacao, carteira, soc }. */
 export function filtrarOrgaos(orgaos, f = {}) {
   const q = norm(f.q).trim()
   const qDig = (f.q || '').replace(/\D/g, '')
@@ -81,6 +87,7 @@ export function filtrarOrgaos(orgaos, f = {}) {
     if (f.vendedor && vendedorDe(o) !== f.vendedor) return false
     if (f.uf && (o.uf || '—') !== f.uf) return false
     if (f.carteira && !o.na_carteira) return false
+    if (f.soc && !comprouSOC(o) && !planejaSOC(o)) return false
     if (f.situacao) {
       const tipos = f.tipo ? [f.tipo] : TIPOS_DOC
       if (!tipos.some((t) => (o.docs?.[t]?.situacao || 'nao_verificado') === f.situacao)) return false

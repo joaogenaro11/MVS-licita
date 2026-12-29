@@ -295,6 +295,11 @@ continua "Em breve"); a base já é montada a cada busca e fica no Supabase, atr
   classificação das oportunidades: Forte (termo exato de uma oferta), Média (marca + serviço) e Fraca (só a família).
   PDF escaneado, sem texto, fica sem análise (não há OCR). O resultado fica na tabela `planos_ti_analises` do Supabase
   (só com login) e só é refeito quando o documento, as regras ou a base de ofertas mudam.
+- **Quem já comprou SOC:** para cada órgão, as compras de SOC de toda a base histórica (contratações, atas e
+  contratos, inclusive as vencidas, que saem das listas do site) e os itens de SOC no PCA de 2027. Mostra as 5 compras
+  mais recentes, cada uma com o trecho que o detector de SOC usou e o link do PNCP; registro sem trecho não conta. As
+  visões por vendedor e por UF contam os órgãos que já compraram e os que planejam comprar, e a lista pode ser
+  filtrada por SOC. O histórico antigo vem da carga pelo Compras.gov.br (ver "Filtro SOC").
 
 ## Se uma busca falhar
 
