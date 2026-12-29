@@ -1,0 +1,76 @@
+name: Histórico de SOC (Compras.gov.br)
+
+# Recupera contratações só-SOC antigas, que o pré-filtro antigo descartava, pela API de dados abertos do
+# Compras.gov.br (busca por trecho do objeto). O detector de SOC do Radar confirma; o registro oficial vem do PNCP.
+#
+# No PR: só busca e conta (amostra pequena, sem gravar, sem a base de ofertas).
+# Disparo manual com "gravar": grava as contratações novas na branch data (dado público do PNCP; a marca de SOC
+# só existe na classificação, que vai ao Supabase na próxima coleta). Usa a mesma fila da coleta 2x/dia.
+# O log mostra só contagens: quais contratações são SOC é classificação e não vai a log público.
+on:
+  workflow_dispatch:
+    inputs:
+      meses:
+        description: "Meses para trás"
+        default: "12"
+      gravar:
+        description: "Gravar na base (sem marcar: só conta)"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - collector/radar/compras.py
+      - .github/workflows/soc-historico.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar-update          # mesma fila da coleta: nunca grava a base ao mesmo tempo
+  cancel-in-progress: false
+
+jobs:
+  soc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Base atual (branch data)
+        run: |
+          git config user.name "radar-tls-bot"
+          git config user.email "radar-tls-bot@users.noreply.github.com"
+          git fetch --depth=1 origin data:data
+          git worktree add data data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: collector/requirements.txt
+      - run: pip install -r collector/requirements.txt
+
+      - name: Amostra (só conta, sem gravar)
+        if: github.event_name == 'pull_request' || !inputs.gravar
+        working-directory: collector
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python -m radar soc-historico --data-dir ../data --meses 3 --max-chamadas 60
+          else
+            python -m radar soc-historico --data-dir ../data --meses "${{ inputs.meses }}"
+          fi
+
+      - name: Buscar e gravar na base
+        if: github.event_name == 'workflow_dispatch' && inputs.gravar
+        working-directory: collector
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://wbhhfybpflqnnelwttdv.supabase.co' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -m radar soc-historico --data-dir ../data --meses "${{ inputs.meses }}" --gravar
+
+      - name: Gravar base versionada (branch data)
+        if: github.event_name == 'workflow_dispatch' && inputs.gravar
+        working-directory: data
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Sem alterações"; exit 0; fi
+          git commit -q -m "Dados $(date -u +%Y-%m-%dT%H:%MZ) [histórico SOC]"
+          for i in 1 2 3; do git push origin data && break || sleep $((i*5)); done
