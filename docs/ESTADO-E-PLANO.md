@@ -45,7 +45,7 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 
 - Resultado na tabela nova `planos_ti_analises` (decisão do João, 29/12/2026; criada em produção vazia, com RLS: só leitura com login, só o robô grava; `docs/supabase-analise-leitura.sql`). Uma linha por órgão e tipo, ligada ao link e ao sha256 do arquivo; relê só quando o link, o ano-alvo, as regras ou a base de ofertas mudam.
 - A leitura roda dentro da coleta semanal com `--gravar` (ainda desligada: `PLANOS_GRAVAR`). O log só mostra órgão, tipo e contagens.
 - O export leva a leitura para `analise.json` (Supabase, com login), dentro de cada documento (`docs.<tipo>.leitura`), só quando foi feita sobre o mesmo link exibido.
-- Achado de segurança (anterior a este trabalho, não alterado): o padrão do Supabase concede TRUNCATE/TRIGGER/REFERENCES (e, em algumas tabelas, também ao `anon`) que o RLS não cobre. Não há caminho pela API do site para TRUNCATE, mas a proposta é revogar; depende do ok do João.
+- Achado de segurança (anterior a este trabalho, não alterado): o padrão do Supabase concede TRUNCATE/TRIGGER/REFERENCES (e, em algumas tabelas, também ao `anon`) que o RLS não cobre. Não há caminho pela API do site para TRUNCATE. Decisão do João (29/12/2026): deixar como está (só a tabela nova ficou restrita a leitura).
 
 ## Plano (numeração de 28/12/2026)
 
