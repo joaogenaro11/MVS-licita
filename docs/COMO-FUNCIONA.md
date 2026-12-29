@@ -289,7 +289,11 @@ continua "Em breve"); a base já é montada a cada busca e fica no Supabase, atr
   alguns segundos entre pedidos ao mesmo site e, se o site recusar (tela de captcha, 403, excesso de pedidos), para e
   marca "Coleta bloqueada". Um captcha embutido numa página que veio completa (formulário de avaliação, por exemplo)
   não conta como recusa. Enquanto o João não liberar a gravação, ela só valida e mostra o resultado no Actions.
-- As análises por regras vêm no próximo PR (ver `docs/ESTADO-E-PLANO.md`).
+- **Leitura dos planos (por regras, sem IA):** o Radar lê o texto do PDF e separa trechos de quatro tipos: prioridades
+  de TI, iniciativas, orçamento (só quando há valor em R$) e prazos do ano-alvo (2027). Cada ponto mostra o trecho
+  exato do documento e a página; o que não tem trecho não aparece. A **aderência TLS** usa os mesmos termos da
+  classificação das oportunidades: Forte (termo exato de uma oferta), Média (marca + serviço) e Fraca (só a família).
+  PDF escaneado, sem texto, fica sem análise (não há OCR).
 
 ## Se uma busca falhar
 

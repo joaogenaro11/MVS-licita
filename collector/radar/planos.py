@@ -301,27 +301,43 @@ def _coletar_orgao(o: dict, http: Educado, regex: str) -> dict[str, dict] | None
 
 
 # ------------------------------------------------------------------ Supabase (só com --gravar)
+class DownloadError(RuntimeError):
+    pass
+
+
+def baixar(http: Educado, url: str, max_mb: float) -> bytes:
+    """Baixa o documento com a coleta leve; para no limite de tamanho. Bloqueio sobe como Bloqueado."""
+    r = http.buscar(url, stream=True)
+    try:
+        if r.status_code != 200:
+            raise DownloadError(f"HTTP {r.status_code}")
+        buf = bytearray()
+        for chunk in r.iter_content(256 * 1024):
+            buf += chunk
+            if len(buf) > max_mb * 1024 * 1024:
+                raise DownloadError(f"maior que {max_mb:g} MB")
+        return bytes(buf)
+    finally:
+        r.close()
+
+
 def copiar_para_storage(bucket: str, max_mb: float) -> Callable[[str, str, str, Educado], dict]:
     """Baixa o documento (até max_mb) e guarda no bucket privado. Falha = "cópia não obtida" (só o link)."""
     from .supa import _cfg
 
     def copiar(cnpj: str, tipo: str, url: str, http: Educado) -> dict:
         try:
-            r = http.buscar(url, stream=True)
-            if r.status_code != 200:
-                return {"observacao": f"cópia não obtida: HTTP {r.status_code}"}
-            buf, h = bytearray(), hashlib.sha256()
-            for chunk in r.iter_content(256 * 1024):
-                buf += chunk
-                h.update(chunk)
-                if len(buf) > max_mb * 1024 * 1024:
-                    return {"observacao": f"cópia não obtida: maior que {max_mb:g} MB"}
+            try:
+                buf = baixar(http, url, max_mb)
+            except DownloadError as exc:
+                return {"observacao": f"cópia não obtida: {exc}"}
+            h = hashlib.sha256(buf)
             ext = Path(urlparse(url).path).suffix.lower() if Path(urlparse(url).path).suffix.lower() in EXT_DOC else ".pdf"
             path = f"{cnpj}/{tipo}{ext}"
             base, hd = _cfg()
             up = requests.post(f"{base}/storage/v1/object/{bucket}/{path}", data=bytes(buf), timeout=120,
                                headers={**hd, "x-upsert": "true",
-                                        "Content-Type": r.headers.get("content-type") or "application/octet-stream"})
+                                        "Content-Type": "application/pdf" if ext == ".pdf" else "application/octet-stream"})
             if up.status_code >= 300:
                 return {"observacao": f"cópia não obtida: Storage HTTP {up.status_code}"}
             return {"copia_path": path, "copia_sha256": h.hexdigest(),

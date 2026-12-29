@@ -62,6 +62,14 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG)
     pl.add_argument("--gravar", action="store_true", help="grava em planos_ti_docs (Supabase, chave de serviço)")
 
+    lp = sub.add_parser("ler-plano", help="lê um PDTI/PDTIC/PETI (PDF local) por regras e imprime a análise")
+    lp.add_argument("arquivo", nargs="?", type=Path)
+    lp.add_argument("--url", help="baixa o PDF com a coleta leve (robots.txt, User-Agent, para no bloqueio)")
+    lp.add_argument("--resumo", action="store_true", help="só contagens e os 2 primeiros trechos de cada parte")
+    lp.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG)
+    lp.add_argument("--ano", type=int, default=None, help="ano-alvo (padrão: analise_compras.ano_alvo)")
+    lp.add_argument("--sem-aderencia", action="store_true", help="não usa a base de ofertas")
+
     e = sub.add_parser("export", help="gera os arquivos lidos pelo site")
     e.add_argument("--data-dir", type=Path, required=True)
     e.add_argument("--out", type=Path, required=True)
@@ -125,6 +133,30 @@ def main(argv: list[str] | None = None) -> int:
             print(gravar(linhas))
         else:
             print({"linhas_que_seriam_gravadas": len(linhas)})
+        return 0
+    if args.cmd == "ler-plano":
+        import json as _json
+        from .leitura import analisar_paginas, carregar_regras, paginas_do_pdf
+        from .ofertas import BaseOfertas
+        ano = args.ano or int((_config(args.config_dir).get("analise_compras") or {}).get("ano_alvo", 2027))
+        base = None if args.sem_aderencia else BaseOfertas.load()
+        if args.url:
+            from .planos import Educado, baixar, carregar_config
+            c = carregar_config(args.config_dir).get("coleta") or {}
+            http = Educado(user_agent=c.get("user_agent") or "RadarTLS-research/1.0", pausa_s=float(c.get("pausa_s", 4)),
+                           timeout_s=float(c.get("timeout_s", 30)))
+            dados = baixar(http, args.url, float(c.get("max_mb", 25)))
+        elif args.arquivo:
+            dados = args.arquivo.read_bytes()
+        else:
+            ap.error("informe o arquivo ou --url")
+        res = analisar_paginas(paginas_do_pdf(dados), carregar_regras(args.config_dir), ano, base)
+        if args.resumo:
+            res = {"paginas": res["paginas"], "paginas_com_texto": res["paginas_com_texto"],
+                   "geral": {k: {"pontos": len(v), "exemplos": v[:2]} for k, v in res["geral"].items()},
+                   "aderencia": None if res["aderencia"] is None else len(res["aderencia"])}
+        # saída local (pode conter aderência, que é comercial): no CI só roda com --sem-aderencia
+        print(_json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "export":
         from .pipeline import export_site

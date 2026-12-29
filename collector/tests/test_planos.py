@@ -27,6 +27,11 @@ class Resp:
     def close(self):
         pass
 
+    def iter_content(self, n):
+        dados = self.text.encode() if isinstance(self.text, str) else self.text
+        for i in range(0, len(dados), n):
+            yield dados[i:i + n]
+
 
 class Sessao:
     """Responde por URL; registra a ordem das chamadas e o User-Agent."""
@@ -179,3 +184,16 @@ def test_config_real_dos_32_orgaos():
         assert o["modo"] in ("indice", "documento", "manual", "sem_fonte", "bloqueado")
         if o["modo"] in ("indice", "documento"):
             assert o["url"].startswith("https://") and o.get("conf") in ("ok", "busca", "falhou")
+
+
+def test_baixar_respeita_limite_e_status():
+    from radar.planos import DownloadError, baixar
+    rotas = {"https://x.gov.br/robots.txt": Resp(404), "https://x.gov.br/a.pdf": Resp(200, "%PDF" + "x" * 2000),
+             "https://x.gov.br/b.pdf": Resp(404)}
+    http = _http(rotas)
+    assert baixar(http, "https://x.gov.br/a.pdf", 1).startswith(b"%PDF")
+    import pytest
+    with pytest.raises(DownloadError, match="maior que"):
+        baixar(http, "https://x.gov.br/a.pdf", 0.001)
+    with pytest.raises(DownloadError, match="HTTP 404"):
+        baixar(http, "https://x.gov.br/b.pdf", 1)

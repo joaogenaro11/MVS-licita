@@ -1,0 +1,43 @@
+# Análise de Compras (PR 3): regras da leitura dos planos de TI (PDTI, PDTIC/PTIC, PETI). Sem IA.
+# Termos genéricos de planejamento público (não há nada comercial aqui). A aderência ao portfólio TLS usa a
+# base de ofertas privada (Supabase), nunca este arquivo.
+#
+# Cada ponto da análise é um TRECHO do documento com a página de onde saiu. Sem trecho, o ponto não existe.
+# Casamento: minúsculas, sem acento, palavra inteira (como na base de ofertas).
+#   gatilhos   o trecho precisa de pelo menos um
+#   reforcos   somam pontos para ordenar (não são obrigatórios)
+#   max        quantos pontos guardar por documento, os mais fortes primeiro
+categorias:
+  prioridade:
+    rotulo: Prioridades de TI
+    gatilhos: [prioridade, prioridades, prioritario, prioritaria, prioritarios, prioritarias, objetivo estrategico,
+               objetivos estrategicos, diretriz, diretrizes, necessidade, necessidades]
+    reforcos: [infraestrutura, seguranca da informacao, dados, sistemas, rede, nuvem, data center, servicos de ti,
+               transformacao digital, continuidade]
+    max: 12
+  iniciativa:
+    rotulo: Iniciativas
+    gatilhos: [projeto, projetos, iniciativa, iniciativas, contratacao, contratacoes, aquisicao, aquisicoes,
+               renovacao, implantacao, modernizacao, migracao, substituicao, atualizacao, expansao, ampliacao]
+    reforcos: [infraestrutura, rede, servidores, storage, armazenamento, backup, seguranca, data center, nuvem,
+               licencas, suporte, manutencao, garantia]
+    max: 15
+  orcamento:
+    rotulo: Orçamento
+    gatilhos: [orcamento, orcamentaria, orcamentario, dotacao, valor estimado, custo estimado, investimento,
+               investimentos, recursos financeiros, loa, ploa]
+    exige_valor: true          # só vale se o trecho tiver valor em R$
+    reforcos: []
+    max: 12
+  prazo:
+    rotulo: Prazos do ano-alvo
+    gatilhos: []               # o gatilho é o ano-alvo (ex.: 2027) no trecho
+    exige_ano_alvo: true
+    exige_reforco: true        # ano solto (ex.: "2026-2028" no título) não é prazo
+    reforcos: [prazo, previsto, prevista, previsao, cronograma, trimestre, semestre, meta, ate, inicio, conclusao,
+               entrega]
+    max: 12
+
+trecho:
+  max_caracteres: 400          # trechos longos são cortados em volta do primeiro termo achado
+  min_caracteres: 25           # mais curto que isso costuma ser título ou sumário

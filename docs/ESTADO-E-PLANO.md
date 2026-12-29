@@ -38,6 +38,12 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 
 - URL 🔎 não gera linha ao gravar: primeiro valida, depois vira `conf: ok` no arquivo.
 - Decisão do João (28/12/2026): captcha embutido numa página que veio completa não é bloqueio (vira aviso no relatório); só a tela de desafio, sem o conteúdo, marca "Coleta bloqueada".
 
+**Análise de Compras, PR 3 (leitura por regras): em revisão, empilhado sobre o PR 2.**
+- `collector/radar/leitura.py` + `config/analise_regras.yml`: lê o PDF (pypdf, sem OCR) e tira prioridades de TI, iniciativas, orçamento (só trechos com R$) e prazos do ano-alvo. Cada ponto é um trecho literal com a página; sem trecho, não há ponto. `metodo: "regras"`, nunca "IA".
+- Aderência TLS com a base de ofertas privada: Forte (termo exato), Média (marca + serviço), Fraca (só família), com trecho, página e termos para destacar. Exclusão global marca "possível falso positivo".
+- `python -m radar ler-plano` (arquivo local ou `--url` com a coleta leve). No PR, o Actions lê dois planos públicos sem a base de ofertas, para conferir as regras em documento real.
+- Falta, com ok do João: onde guardar o resultado (contém aderência, que é comercial: só Supabase) e ligar a leitura na coleta semanal.
+
 ## Plano (numeração de 28/12/2026)
 
 PRs pequenos, CI verde e revisão de qualidade e segurança antes da entrega. O merge é do João. Tela nova passa pelo Figma e pela aprovação do João antes do código.
