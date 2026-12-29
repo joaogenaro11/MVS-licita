@@ -27,6 +27,11 @@ class Resp:
     def close(self):
         pass
 
+    def iter_content(self, n):
+        dados = self.text.encode() if isinstance(self.text, str) else self.text
+        for i in range(0, len(dados), n):
+            yield dados[i:i + n]
+
 
 class Sessao:
     """Responde por URL; registra a ordem das chamadas e o User-Agent."""
@@ -137,6 +142,24 @@ def test_captcha_embutido_em_pagina_completa_nao_bloqueia():
     assert p[("22222222000122", "PDTI")]["situacao"] == "encontrado"      # o domínio não foi parado
     assert rel[0]["aviso"].startswith("captcha embutido ignorado: página completa (marcador 'captcha'")
     assert "captcha embutido ignorado" in resumo_markdown(rel)
+
+
+def test_link_de_documento_que_devolve_html_nao_e_encontrado():
+    cfg = {"coleta": {"regex_links": RX}, "orgaos": [
+        {"cnpj": "11111111000111", "nome": "Devolve página", "modo": "documento", "conf": "ok",
+         "url": "https://x.gov.br/arq/pdtic_2026_2028.pdf"},
+        {"cnpj": "22222222000122", "nome": "Devolve desafio", "modo": "documento", "conf": "ok",
+         "url": "https://y.gov.br/arq/pdti_2026_2028.pdf"}]}
+    pagina = "<!doctype html><html><head><title>Portal gov.br</title></head><body>" + \
+             "".join(f'<a href="/p{i}">item</a>' for i in range(30)) + "</body></html>"
+    rotas = {"https://x.gov.br/robots.txt": Resp(404), "https://x.gov.br/arq/pdtic_2026_2028.pdf": Resp(200, pagina),
+             "https://y.gov.br/robots.txt": Resp(404),
+             "https://y.gov.br/arq/pdti_2026_2028.pdf": Resp(200, '<html><div class="g-recaptcha"></div></html>')}
+    linhas, rel = coletar(cfg, _http(rotas), agora_iso="t")
+    p = _por(linhas)
+    assert not any(k[0] == "11111111000111" for k in p)
+    assert rel[0]["resultado"].startswith("não é documento: o link devolveu uma página HTML") and "Portal gov.br" in rel[0]["resultado"]
+    assert p[("22222222000122", "PDTI")]["situacao"] == "bloqueado"
 
 
 def test_pausa_por_dominio():
