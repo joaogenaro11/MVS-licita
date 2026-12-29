@@ -61,7 +61,7 @@ jobs:
             "https://www.bcb.gov.br/content/acessoinformacao/pdti_docs/PDTI-2026-2029.pdf" \
             "https://gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/gestao/tecnologia-da-informacao/plano_pdtic_2026_2028.pdf"; do
             echo "::group::$u"
-            python -m radar ler-plano --url "$u" --sem-aderencia --resumo
+            python -m radar ler-plano --url "$u" --sem-aderencia --resumo || echo "leitura falhou: $u"
             echo "::endgroup::"
           done
 

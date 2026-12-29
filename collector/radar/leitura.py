@@ -38,6 +38,9 @@ class LeituraError(RuntimeError):
 # ------------------------------------------------------------------ texto
 def paginas_do_pdf(dados: bytes) -> list[str]:
     """Texto de cada página (índice 0 = página 1). PDF escaneado (sem texto) devolve páginas vazias."""
+    if not dados.lstrip()[:5].startswith(b"%PDF"):
+        tipo = "página HTML" if dados.lstrip()[:1] == b"<" else "outro formato"
+        raise LeituraError(f"não é PDF ({tipo})")
     try:
         from pypdf import PdfReader
         leitor = PdfReader(io.BytesIO(dados))
@@ -48,7 +51,8 @@ def paginas_do_pdf(dados: bytes) -> list[str]:
 
 def trechos_da_pagina(texto: str, max_c: int = 400, min_c: int = 25) -> list[str]:
     """Quebra a página em frases/itens. Junta linhas quebradas pelo PDF; separa por pontuação e marcadores."""
-    t = re.sub(r"-\n(?=\w)", "", texto or "")                 # hifenização no fim da linha
+    t = re.sub(r"[\uf000-\uf8ff\u25aa\u25cf\u2022\u25e6\u2023\u2043]", "\n•", texto or "")  # marcadores (inclui os de fonte Symbol)
+    t = re.sub(r"-\n(?=\w)", "", t)                          # hifenização no fim da linha
     t = re.sub(r"[ \t]+", " ", t)
     t = re.sub(r"\n\s*(?=[•●▪◦\-–]\s|\d{1,2}[.)]\s)", "\n\n", t)   # marcadores começam item novo
     t = re.sub(r"(?<!\n)\n(?!\n)", " ", t)                     # quebra simples = mesma frase

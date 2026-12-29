@@ -346,6 +346,9 @@ def baixar(http: Educado, url: str, max_mb: float) -> bytes:
     try:
         if r.status_code != 200:
             raise DownloadError(f"HTTP {r.status_code}")
+        ctype = (r.headers.get("content-type") or "").lower()
+        if "html" in ctype:
+            raise DownloadError("não é documento: o link devolveu uma página HTML")
         buf = bytearray()
         for chunk in r.iter_content(256 * 1024):
             buf += chunk

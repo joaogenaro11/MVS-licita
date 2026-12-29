@@ -50,6 +50,13 @@ def test_trechos_juntam_linhas_e_separam_marcadores():
     assert not any(x.startswith("•") for x in t)
 
 
+def test_marcadores_de_fonte_symbol_separam_itens():
+    # PDFs gerados no Word trazem marcadores em caracteres de uso privado (ex.: U+F0B7)
+    t = trechos_da_pagina("Diretrizes: \uf0b7 Alocar pessoas conforme as prioridades. \uf0b7 Escolher a solução mais adequada a cada problema.")
+    assert "Alocar pessoas conforme as prioridades." in t
+    assert "Escolher a solução mais adequada a cada problema." in t
+
+
 def test_valor_em_reais():
     assert valor_em_reais("é de R$ 1.250.000,00 por ano") == 1_250_000
     assert valor_em_reais("somam R$ 3,5 milhões") == 3_500_000
@@ -150,6 +157,10 @@ def test_pdf_real_de_texto_e_cli(tmp_path, base):
     assert any(a["id"] == "sint_suporte_cisco" for a in r["aderencia"])   # base sintética (conftest)
 
 
-def test_pdf_corrompido():
-    with pytest.raises(LeituraError):
+def test_pdf_corrompido_ou_html():
+    with pytest.raises(LeituraError, match="outro formato"):
         paginas_do_pdf(b"isto nao e um pdf")
+    with pytest.raises(LeituraError, match="página HTML"):
+        paginas_do_pdf(b"<!doctype html><html></html>")
+    with pytest.raises(LeituraError, match="PDF não lido"):
+        paginas_do_pdf(b"%PDF-1.4 quebrado")
