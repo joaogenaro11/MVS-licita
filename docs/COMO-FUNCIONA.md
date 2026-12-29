@@ -227,6 +227,23 @@ da base de ofertas TLS; agora guarda também o que o detector reconhece como SOC
 contratação é público do PNCP, mas essa seleção é nova e revela o que o Radar considera SOC (qualquer um recalcula com o
 detector). Não revela oferta, nota nem prioridade.
 
+**Histórico de SOC (Compras.gov.br).** O pré-filtro antigo descartava contratações só de SOC, sem oferta TLS. Para
+recuperar esse histórico, `python -m radar soc-historico --data-dir ../data [--meses 12] [--gravar]` (workflow
+"Histórico de SOC", disparo manual) usa a API de dados abertos do Compras.gov.br
+(`dadosabertos.compras.gov.br/modulo-contratacoes/1_consultarContratacoes_PNCP_14133`).
+
+- Busca por trecho do objeto (`objetoCompra`), em janelas de até 92 dias, uma modalidade por chamada, com termos como
+  "centro de operações de segurança", "SIEM", "resposta a incidentes" e "segurança cibernética" (lista em
+  `collector/radar/compras.py`). A busca é aproximada; **o detector de SOC confirma** cada resultado pelo objeto.
+- Sem `--gravar`: só conta (confirmados, descartados, já na base, novos). Não lê a base de ofertas e não grava nada.
+- Com `--gravar`: busca cada contratação nova no PNCP (registro oficial) e entrega à ingestão normal. A branch `data`
+  recebe só o dado público; a marca de SOC é recalculada e vai ao Supabase na publicação seguinte.
+- Coleta leve: User-Agent identificado, 1 chamada a cada 2,5 s. HTTP 401/403/429, conexão derrubada ou resposta que
+  não é JSON **param a carga** (o que já veio continua valendo). Nada é contornado.
+- O log do Actions mostra só contagens: quais contratações são SOC é classificação e não vai a log público.
+- Contratação antiga já passou do prazo de propostas, então **não aparece nas listas do site** (a regra de vencimento é a
+  mesma). Ela fica na base histórica e serve à Análise de Compras (quem já comprou SOC).
+
 **Como aparece no site.**
 
 - `keep()` publica o registro se casa oferta TLS **ou** é SOC. A marca vai em `classificacao.soc`.
