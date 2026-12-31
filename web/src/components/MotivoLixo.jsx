@@ -18,8 +18,9 @@ function MotivoLixoDialog({ n, onConfirmar, onCancelar }) {
   const [outro, setOutro] = useState('')
   const motivo = escolha === 'outro' ? outro.trim() : escolha
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onCancelar}>
-      <form role="alertdialog" aria-label="Por que vai para o lixo" className="flex w-full max-w-md flex-col gap-3 bg-white p-5 shadow-xl"
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onCancelar}
+      onKeyDown={(e) => { if (e.key === 'Escape') onCancelar() }}>
+      <form role="alertdialog" aria-modal="true" aria-label="Por que vai para o lixo" className="flex w-full max-w-md flex-col gap-3 bg-white p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => { e.preventDefault(); if (motivo) onConfirmar(motivo.slice(0, 200)) }}>
         <h3 className="text-[15px] font-semibold">Por que {n > 1 ? `estas ${n} oportunidades vão` : 'vai'} para o lixo?</h3>
@@ -27,7 +28,7 @@ function MotivoLixoDialog({ n, onConfirmar, onCancelar }) {
         <div className="flex flex-col gap-1.5 text-[13px]">
           {MOTIVOS_LIXO.map((m) => (
             <label key={m} className="flex items-center gap-2">
-              <input type="radio" name="motivo-lixo" value={m} checked={escolha === m} onChange={() => setEscolha(m)} /> {m}
+              <input type="radio" name="motivo-lixo" value={m} checked={escolha === m} onChange={() => setEscolha(m)} autoFocus={m === MOTIVOS_LIXO[0]} /> {m}
             </label>
           ))}
           <label className="flex items-center gap-2">

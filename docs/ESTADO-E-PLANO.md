@@ -1,4 +1,4 @@
-# Radar TLS: estado e plano (atualizado em 28/12/2026)
+# Radar TLS: estado e plano (atualizado em 31/12/2026)
 
 O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 ele retomou o Radar com a **Análise de Compras** (preparar 2027). Este documento diz onde o trabalho está e o que vem a seguir.
 
@@ -19,11 +19,13 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 
 - Merge feito pelo João (23/12/2026), depois do CI verde e das auditorias aprovadas. A coleta automática (11:07 e 18:07 de Brasília) passa a usar o código novo.
 
 **CRM automático mais enxuto e motivo do lixo (PR #14): na `main` em 28/12/2026.**
-- O CRM automático só recebe edital publicado ou com propostas abertas (prazo ainda valendo) e PCA (`crm_automatico.estagios`).
-- Jogar no lixo pede o motivo (`crm.motivo_lixo`); o painel do lixo resume os motivos. As 40 automáticas de julgamento/contrato que ninguém tinha tocado foram para o lixo com o motivo da regra (reversível).
-- Entrou sem a revisão do time de código. A revisão posterior achou: prazo comparado em UTC em vez da hora de Brasília (bug), CSV do CRM sem proteção contra fórmula em texto livre (segurança, baixo), janela do motivo sem Esc/foco, e a alteração do Supabase de produção antes do merge sem ok separado (processo). As correções estão no PR #15, que espera a decisão do João.
+- O CRM automático só recebe edital publicado ou com propostas abertas (prazo ainda valendo, em hora de Brasília) e PCA (`crm_automatico.estagios`).
+- Jogar no lixo pede o motivo (`crm.motivo_lixo`); o painel do lixo resume os motivos. As 40 automáticas de julgamento/contrato que ninguém tinha tocado foram para o lixo com o motivo da regra.
+- O PR não passou pelo Revisor nem pelos auditores. Revisão posterior de qualidade e segurança: prazo comparado em UTC (corrigido para hora de Brasília), CSV do CRM sem proteção contra fórmula em texto livre (corrigido) e janela do motivo sem Esc/foco (corrigido). Correções no PR #15, na `main` desde 31/12/2026 (merge pedido pelo João).
 
-**Análise de Compras, PR 1 (base, sem tela): em revisão.**
+**Análise de Compras (PRs #16, #17, #18 e #20): na `main` desde 31/12/2026 (merge pedido pelo João).** Sem tela ainda: a interface espera a aprovação no Figma. Gravação semanal dos planos (`PLANOS_GRAVAR`), bucket privado (`PLANOS_BUCKET`) e carga gravando o histórico de SOC continuam desligados até o ok do João.
+
+**Análise de Compras, PR 1 (base, sem tela).**
 - `collector/radar/analise.py` monta uma linha por órgão: contas da carteira com CNPJ + `config/orgaos_relevantes.yml` (decisão do João, 28/12/2026).
 - Vendedor pela conta, senão pela UF (marcado "via UF"), senão (SEM DONO).
 - Situação de cada documento (PCA, PDTI, PDTIC/PTIC, PETI): Encontrado, Vencido (vigência termina antes de 2027), Não localizado, Coleta bloqueada ou Não verificado (fora da rodada de coleta). O PCA 2027 também conta como encontrado quando o Radar já tem itens dele no PNCP.
@@ -51,7 +53,7 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 
 
 PRs pequenos, CI verde e revisão de qualidade e segurança antes da entrega. O merge é do João. Tela nova passa pelo Figma e pela aprovação do João antes do código.
 
-0. **Revisão do PR #14:** feita (acima). Correções no PR #15.
+0. **Revisão do PR #14:** feita (acima). Correções no PR #15 (na `main`).
 1. **Base e visões:** a base está no PR 1. As telas (entrada com as três visões, lista de órgãos, página do órgão, estados vazios e cadastro manual) entram depois da aprovação do desenho.
 2. **Coleta dos planos:**
    - `config/planos_ti.yml` com a página-índice de cada órgão; primeira rodada só com os 32 órgãos da pesquisa.
