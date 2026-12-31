@@ -103,12 +103,44 @@ def _tls(r: dict) -> bool:
     return bool(c.get("tls")) and not c.get("so_soc")
 
 
+SOC_EVIDENCIAS = 5   # compras de SOC mais recentes mostradas por órgão
+
+
+def _historico_soc(registros: Iterable[dict], universo: dict, ano_alvo: int) -> dict[str, dict]:
+    """Quem já comprou SOC: compras (contratação, ata, contrato) de toda a base histórica, inclusive as vencidas,
+    e itens de SOC no PCA do ano-alvo. Só conta o que tem trecho (o detector devolve o trecho que justifica)."""
+    out: dict[str, dict] = {}
+    for r in registros:
+        c = r.get("classificacao") or {}
+        cnpj = (r.get("orgao") or {}).get("cnpj")
+        if not c.get("soc") or not c.get("soc_trecho") or cnpj not in universo:
+            continue
+        s = out.setdefault(cnpj, {"compras": 0, "pca_ano_alvo": 0, "ultima": None, "evidencias": []})
+        if r.get("tipo") == "pca":
+            if str(r.get("ano")) == str(ano_alvo):
+                s["pca_ano_alvo"] += 1
+            continue
+        data = (r.get("data_publicacao") or r.get("data_assinatura") or "")[:10] or None
+        s["compras"] += 1
+        if data and (s["ultima"] is None or data > s["ultima"]):
+            s["ultima"] = data
+        s["evidencias"].append({"id": r.get("id"), "tipo": r.get("tipo"), "data": data,
+                                "objeto": (r.get("objeto") or "")[:200], "trecho": c["soc_trecho"],
+                                "termos": list(c.get("soc_termos") or [])[:5],
+                                "link": (r.get("links") or {}).get("pncp")})
+    for s in out.values():
+        s["evidencias"].sort(key=lambda e: e["data"] or "", reverse=True)
+        del s["evidencias"][SOC_EVIDENCIAS:]
+    return out
+
+
 def montar_analise(*, orgaos_cfg: Iterable[dict], territorios: BaseTerritorios | None, docs: Iterable[dict],
                    registros: Iterable[dict], publicados: Iterable[dict], ano_alvo: int,
                    analises: Iterable[dict] = ()) -> list[dict]:
     """Uma linha por órgão (CNPJ).
 
-    registros: toda a base coletada (dá nome, UF e o PCA do ano-alvo); publicados: o que está no site
+    registros: toda a base coletada, já classificada (dá nome, UF, o PCA do ano-alvo e o histórico de SOC);
+    publicados: o que está no site
     (oportunidades e atas TLS que não venceram), para a contagem "No Radar"."""
     universo: dict[str, dict[str, Any]] = {}
     for o in orgaos_cfg:
@@ -143,6 +175,8 @@ def montar_analise(*, orgaos_cfg: Iterable[dict], territorios: BaseTerritorios |
             uf_cont.setdefault(cnpj, {})[uf] = uf_cont.setdefault(cnpj, {}).get(uf, 0) + 1
         if r.get("tipo") == "pca" and str(r.get("ano")) == str(ano_alvo):
             pca_alvo[cnpj] = pca_alvo.get(cnpj, 0) + 1
+
+    soc = _historico_soc(registros, universo, ano_alvo)
 
     no_radar: dict[str, dict[str, int]] = {}
     for r in publicados:
@@ -184,6 +218,7 @@ def montar_analise(*, orgaos_cfg: Iterable[dict], territorios: BaseTerritorios |
                                "itens_ti_coletados": pca_alvo[cnpj]}
         out.append({"cnpj": cnpj, "nome": nome, "uf": uf, "vendedor": vendedor, "via": via,
                     "grupos": u["grupos"], "na_carteira": u["na_carteira"], "docs": docs_org,
-                    "no_radar": no_radar.get(cnpj, {"pca_itens": 0, "oportunidades_abertas": 0, "atas_vigentes": 0})})
+                    "no_radar": no_radar.get(cnpj, {"pca_itens": 0, "oportunidades_abertas": 0, "atas_vigentes": 0}),
+                    "soc": soc.get(cnpj, {"compras": 0, "pca_ano_alvo": 0, "ultima": None, "evidencias": []})})
     out.sort(key=lambda o: (o["vendedor"] is None, o["vendedor"] or "", o["uf"] or "", o["nome"]))
     return out

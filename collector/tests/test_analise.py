@@ -162,3 +162,28 @@ def test_falha_na_analise_nao_derruba_o_export(tmp_path, monkeypatch):
     assert export_site(data, out, Path(__file__).resolve().parents[2] / "config", ofertas) == {"oportunidades": 0, "atas": 0}
     assert not (out / "analise.json").exists()
     assert json.loads((out / "meta.json").read_text(encoding="utf-8"))["analise"]["erro"] == "dado inesperado"
+
+
+def test_historico_de_soc_por_orgao_com_trecho():
+    soc = {"soc": True, "soc_trecho": "…serviços de Centro de Operações de Segurança 24x7…", "soc_termos": ["Centro de operações de segurança"]}
+    reg = REG + [
+        {"tipo": "contratacao", "id": "11111111000111-1-000001/2024", "data_publicacao": "2024-03-01T10:00:00",
+         "objeto": "SOC 24x7", "orgao": {"cnpj": "11111111000111"}, "classificacao": soc,
+         "links": {"pncp": "https://pncp.gov.br/app/editais/11111111000111/2024/1"}},
+        {"tipo": "contrato", "id": "c2", "data_assinatura": "2025-06-10", "orgao": {"cnpj": "11111111000111"},
+         "classificacao": soc},
+        {"tipo": "ata", "id": "sem-trecho", "data_publicacao": "2026-01-01", "orgao": {"cnpj": "11111111000111"},
+         "classificacao": {"soc": True}},                       # sem trecho: não aparece
+        {"tipo": "pca", "ano": 2027, "orgao": {"cnpj": "11111111000111"}, "classificacao": soc},
+        {"tipo": "pca", "ano": 2026, "orgao": {"cnpj": "11111111000111"}, "classificacao": soc},
+        {"tipo": "contratacao", "id": "fora", "orgao": {"cnpj": "99999999000199"}, "classificacao": soc},
+    ]
+    out = {o["cnpj"]: o for o in montar_analise(orgaos_cfg=CFG, territorios=TERR, docs=[], registros=reg,
+                                                  publicados=[], ano_alvo=2027)}
+    s = out["11111111000111"]["soc"]
+    assert (s["compras"], s["pca_ano_alvo"], s["ultima"]) == (2, 1, "2025-06-10")
+    assert [e["id"] for e in s["evidencias"]] == ["c2", "11111111000111-1-000001/2024"]
+    assert all(e["trecho"] for e in s["evidencias"])
+    assert s["evidencias"][1]["link"].startswith("https://pncp.gov.br/")
+    assert out["22222222000122"]["soc"] == {"compras": 0, "pca_ano_alvo": 0, "ultima": None, "evidencias": []}
+    assert "99999999000199" not in out
