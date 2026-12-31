@@ -169,3 +169,14 @@ def test_crm_automatico_so_onde_ainda_da_para_agir():
     assert ok == ["aberta", "publicada", "pca"]
     # sem lista de estágios (configuração antiga): só o prazo vencido sai
     assert [c["item_id"] for c in candidatos_crm(items, 80, None, agora="2026-12-28T12:00")] == ["aberta", "publicada", "julgamento", "contrato", "pca"]
+
+
+def test_crm_automatico_prazo_em_hora_de_brasilia(monkeypatch):
+    """O runner roda em UTC; o prazo do PNCP é hora de Brasília. Edital que fecha daqui a 1h (BRT) ainda entra."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    from radar.supa import candidatos_crm
+    daqui_1h = (datetime.now(ZoneInfo("America/Sao_Paulo")) + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%S")
+    item = {"id": "x", "tipo": "contratacao", "estagio": "propostas_abertas", "data_encerramento_proposta": daqui_1h,
+            "classificacao": {"score": 90, "territorio": {"bsb": "V"}}}
+    assert [c["item_id"] for c in candidatos_crm([item], 80, ["propostas_abertas"])] == ["x"]

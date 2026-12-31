@@ -73,3 +73,11 @@ test('resumo dos motivos do lixo, mais frequente primeiro', async () => {
     { etapa: 'lixo' }, { etapa: 'novo', motivo_lixo: 'Valor baixo' }])
   assert.deepEqual(r, [['Valor baixo', 2], ['Sem motivo informado', 1]])
 })
+
+test('CSV do CRM: texto livre que começa com = + - @ não vira fórmula', async () => {
+  const { crmCSV } = await import('./crm.js')
+  const csv = crmCSV([{ etapa: 'lixo', motivo_lixo: '=HYPERLINK("x")', observacao: '-teste', valor_negocio: -5 }])
+  assert.match(csv, /"'=HYPERLINK\(""x""\)"/)
+  assert.match(csv, /;'-teste;/)
+  assert.match(csv, /;-5;/)
+})
