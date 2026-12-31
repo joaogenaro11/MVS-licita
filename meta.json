@@ -83,12 +83,12 @@
    "atualizados": 0
   },
   "enriquecimento": {
-   "ultima_execucao": "2026-12-31T18:21:44-03:00",
+   "ultima_execucao": "2026-12-31T20:07:41-03:00",
    "status": "ok",
    "erro": null,
-   "enriquecidos": 10,
+   "enriquecidos": 27,
    "pendentes": 2,
-   "ultimo_sucesso": "2026-12-31T18:21:44-03:00",
+   "ultimo_sucesso": "2026-12-31T20:07:41-03:00",
    "registros_vistos": 0,
    "novos": 0,
    "atualizados": 0
