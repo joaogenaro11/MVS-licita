@@ -23,7 +23,9 @@ O João pediu, em 23/12/2026, para terminar o filtro SOC e parar. Em 28/12/2026 
 - Jogar no lixo pede o motivo (`crm.motivo_lixo`); o painel do lixo resume os motivos. As 40 automáticas de julgamento/contrato que ninguém tinha tocado foram para o lixo com o motivo da regra.
 - O PR não passou pelo Revisor nem pelos auditores. Revisão posterior de qualidade e segurança: prazo comparado em UTC (corrigido para hora de Brasília), CSV do CRM sem proteção contra fórmula em texto livre (corrigido) e janela do motivo sem Esc/foco (corrigido). Correções no PR #15, na `main` desde 31/12/2026 (merge pedido pelo João).
 
-**Análise de Compras (PRs #16, #17, #18 e #20): na `main` desde 31/12/2026 (merge pedido pelo João).** Sem tela ainda: a interface espera a aprovação no Figma. Gravação semanal dos planos (`PLANOS_GRAVAR`), bucket privado (`PLANOS_BUCKET`) e carga gravando o histórico de SOC continuam desligados até o ok do João.
+**Análise de Compras (PRs #16, #17, #18 e #20): na `main` desde 31/12/2026 (merge pedido pelo João).** A tela entrou no PR seguinte (abaixo). Gravação semanal dos planos (`PLANOS_GRAVAR`), bucket privado (`PLANOS_BUCKET`) e carga gravando o histórico de SOC continuam desligados até o ok do João.
+
+**Tela da Análise de Compras: em revisão (31/12/2026).** O João pediu a tela no mesmo dia, a partir do rascunho v2 que ele aprovou em 28/12, sem esperar o Figma. Entrada com as três visões, lista com filtros e Exportar Excel, e página do órgão com Documentos, Análise geral, Aderência TLS, Compras de SOC e No Radar. Ficou para depois: cadastro manual de link pelo administrador e "Baixar cópia" (depende do bucket privado, que espera o ok).
 
 **Análise de Compras, PR 1 (base, sem tela).**
 - `collector/radar/analise.py` monta uma linha por órgão: contas da carteira com CNPJ + `config/orgaos_relevantes.yml` (decisão do João, 28/12/2026).

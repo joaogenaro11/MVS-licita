@@ -283,10 +283,20 @@ recuperar esse histórico, `python -m radar soc-historico --data-dir ../data [--
   serviço de segurança fora dessas classes não são coletados. `python -m radar probe --pca` agora lista também as classes
   com itens de SOC, para decidir quais incluir.
 
-## Análise de Compras (em construção)
+## Análise de Compras
 
-Prepara 2027 olhando o planejamento de cada órgão: PCA, PDTI, PDTIC/PTIC e PETI. A tela ainda não existe (o menu
-continua "Em breve"); a base já é montada a cada busca e fica no Supabase, atrás do login.
+Prepara 2027 olhando o planejamento de cada órgão: PCA, PDTI, PDTIC/PTIC e PETI. A base é montada a cada busca e fica
+no Supabase, atrás do login; a tela (menu "Análise de Compras") lê essa base.
+
+- **Entrada:** indicadores (órgãos, verificados pela coleta, plano de TI vigente, PCA do ano-alvo, quem já comprou SOC)
+  e três visões: por vendedor, por território (UF) e por conta (lista de órgãos com filtros e Exportar Excel).
+  Clicar numa linha das duas primeiras visões abre a lista já filtrada.
+- **Página do órgão:** cinco abas. *Documentos* (situação, vigência e link oficial de cada documento); *Análise geral*
+  (prioridades, iniciativas, orçamento e prazos, cada ponto com o trecho, o documento, a página e "abrir no
+  documento"); *Aderência TLS* (ofertas que casaram, com a força e o trecho); *Compras de SOC* (as compras mais
+  recentes com o trecho que mostra por que são SOC); *No Radar* (o que o Radar publica desse órgão).
+- **Sem trecho, não aparece:** a tela só mostra pontos da leitura que tenham trecho e página. Plano não lido, PDF sem
+  texto e leitura com erro aparecem como estado vazio, nunca como análise inventada.
 
 - **Quais órgãos:** os da carteira (contas com CNPJ) e os de `config/orgaos_relevantes.yml`.
 - **De quem é:** o vendedor da conta; sem conta, o dono da UF (aparece "via UF"); sem nenhum dos dois, (SEM DONO).

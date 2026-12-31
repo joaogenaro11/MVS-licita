@@ -8,6 +8,7 @@ import { useAuth, useCommercialConfig, useFavoritos, useCRM, useMigracaoLocal, u
 import { agenda } from './lib/crm.js'
 import { Login, SemAcesso, TrocarSenha } from './pages/Acesso.jsx'
 import Acompanhamento from './pages/Acompanhamento.jsx'
+import Analise from './pages/Analise.jsx'
 import Atas, { EMPTY_ATA_FILTERS } from './pages/Atas.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Oportunidades, { EMPTY_FILTERS } from './pages/Oportunidades.jsx'
@@ -18,12 +19,12 @@ const NAV = [
   { key: 'oportunidades', label: 'Oportunidades' },
   { key: 'atas', label: 'Radar de Atas' },
   { key: 'crm', label: 'CRM' },
-  { key: 'analise', label: 'Análise de Compras', soon: true },
+  { key: 'analise', label: 'Análise de Compras' },
   { key: 'usuarios', label: 'Usuários', admin: true },
 ]
 const TITLES = {
   dashboard: 'Radar de Demanda Pública', oportunidades: 'Oportunidades', atas: 'Radar de Atas',
-  crm: 'CRM comercial', usuarios: 'Administração', senha: 'Trocar senha',
+  crm: 'CRM comercial', analise: 'Análise de Compras', usuarios: 'Administração', senha: 'Trocar senha',
 }
 
 function useHashRoute(isAdmin) {
@@ -203,6 +204,7 @@ function Radar({ auth }) {
             {route === 'oportunidades' && <Oportunidades data={data} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} ctx={ctx} onOpen={setOpen} />}
             {route === 'atas' && <Atas data={data} filters={ataFilters} setFilters={setAtaFilters} ctx={ctx} onOpen={setOpen} />}
             {route === 'crm' && <Acompanhamento data={data} ctx={ctx} onOpen={setOpen} />}
+            {route === 'analise' && <Analise data={data} ctx={ctx} go={go} onOpen={setOpen} />}
             {route === 'usuarios' && auth.isAdmin && <Usuarios ctx={ctx} territorios={data.meta.lookups?.territorios || []} />}
             {route === 'senha' && <div className="max-w-sm bg-white p-4"><TrocarSenha auth={auth} /></div>}
           </>
