@@ -299,8 +299,24 @@ continua "Em breve"); a base já é montada a cada busca e fica no Supabase, atr
     administrador pode cadastrar o link.
   - *Não verificado:* o órgão ainda não entrou numa rodada de coleta.
   - O **PCA 2027** também conta como encontrado quando o Radar já coletou itens de TI dele no PNCP.
-- Os documentos ficam na tabela `planos_ti_docs` do Supabase. A coleta semanal dos planos e as análises por regras
-  vêm nos próximos PRs (ver `docs/ESTADO-E-PLANO.md`).
+- Os documentos ficam na tabela `planos_ti_docs` do Supabase. A **coleta semanal dos planos** (segunda-feira de manhã,
+  separada da busca de 2 vezes por dia) lê `config/planos_ti.yml`. Ela começa pelos 32 órgãos da pesquisa. Em cada
+  órgão, abre a página-índice e procura os links de PDTI, PDTIC/PTIC e PETI, e escolhe o mais recente de cada tipo.
+  A vigência vem do nome do arquivo ou do texto do link. Ela é educada: identifica-se, respeita o robots.txt, espera
+  alguns segundos entre pedidos ao mesmo site e, se o site recusar (tela de captcha, 403, excesso de pedidos), para e
+  marca "Coleta bloqueada". Um captcha embutido numa página que veio completa (formulário de avaliação, por exemplo)
+  não conta como recusa. Enquanto o João não liberar a gravação, ela só valida e mostra o resultado no Actions.
+- **Leitura dos planos (por regras, sem IA):** o Radar lê o texto do PDF e separa trechos de quatro tipos: prioridades
+  de TI, iniciativas, orçamento (só quando há valor em R$) e prazos do ano-alvo (2027). Cada ponto mostra o trecho
+  exato do documento e a página; o que não tem trecho não aparece. A **aderência TLS** usa os mesmos termos da
+  classificação das oportunidades: Forte (termo exato de uma oferta), Média (marca + serviço) e Fraca (só a família).
+  PDF escaneado, sem texto, fica sem análise (não há OCR). O resultado fica na tabela `planos_ti_analises` do Supabase
+  (só com login) e só é refeito quando o documento, as regras ou a base de ofertas mudam.
+- **Quem já comprou SOC:** para cada órgão, as compras de SOC de toda a base histórica (contratações, atas e
+  contratos, inclusive as vencidas, que saem das listas do site) e os itens de SOC no PCA de 2027. Mostra as 5 compras
+  mais recentes, cada uma com o trecho que o detector de SOC usou e o link do PNCP; registro sem trecho não conta. As
+  visões por vendedor e por UF contam os órgãos que já compraram e os que planejam comprar, e a lista pode ser
+  filtrada por SOC. O histórico antigo vem da carga pelo Compras.gov.br (ver "Filtro SOC").
 
 ## Se uma busca falhar
 

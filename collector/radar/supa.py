@@ -72,6 +72,31 @@ def fetch_planos_docs() -> list[dict[str, Any]]:
             return out
 
 
+def fetch_planos_analises(colunas: str = "*") -> list[dict[str, Any]]:
+    """Resultado da leitura por regras dos planos (tabela planos_ti_analises; conteúdo comercial)."""
+    url, h = _cfg()
+    out: list[dict[str, Any]] = []
+    while True:
+        r = requests.get(f"{url}/rest/v1/planos_ti_analises", params={"select": colunas, "order": "id"},
+                         headers={**h, "Range-Unit": "items", "Range": f"{len(out)}-{len(out) + 999}"}, timeout=120)
+        _check(r, "leitura de planos_ti_analises")
+        page = r.json()
+        out += page
+        if len(page) < 1000:
+            return out
+
+
+def gravar_planos_analises(linhas: list[dict[str, Any]]) -> int:
+    """Upsert por (órgão, tipo). Só a chave de serviço grava (o site só lê)."""
+    if not linhas:
+        return 0
+    url, h = _cfg()
+    r = requests.post(f"{url}/rest/v1/planos_ti_analises", params={"on_conflict": "orgao_cnpj,tipo"},
+                      headers={**h, "Prefer": "resolution=merge-duplicates,return=minimal"}, json=linhas, timeout=120)
+    _check(r, "gravação de planos_ti_analises")
+    return len(linhas)
+
+
 def _partes(items: list[dict]) -> list[list[dict]]:
     partes: list[list[dict]] = [[]]
     tam = 0

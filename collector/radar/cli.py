@@ -58,6 +58,18 @@ def main(argv: list[str] | None = None) -> int:
     pb = sub.add_parser("publicar", help="envia o export para o Supabase (SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY)")
     pb.add_argument("--dir", type=Path, required=True)
 
+    pl = sub.add_parser("planos", help="coleta dos planos de TI (PDTI/PDTIC/PETI); sem --gravar só valida e relata")
+    pl.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG)
+    pl.add_argument("--gravar", action="store_true", help="grava em planos_ti_docs (Supabase, chave de serviço)")
+
+    lp = sub.add_parser("ler-plano", help="lê um PDTI/PDTIC/PETI (PDF local) por regras e imprime a análise")
+    lp.add_argument("arquivo", nargs="?", type=Path)
+    lp.add_argument("--url", help="baixa o PDF com a coleta leve (robots.txt, User-Agent, para no bloqueio)")
+    lp.add_argument("--resumo", action="store_true", help="só contagens e os 2 primeiros trechos de cada parte")
+    lp.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG)
+    lp.add_argument("--ano", type=int, default=None, help="ano-alvo (padrão: analise_compras.ano_alvo)")
+    lp.add_argument("--sem-aderencia", action="store_true", help="não usa a base de ofertas")
+
     sh = sub.add_parser("soc-historico", help="recupera contratações só-SOC antigas (Compras.gov.br dados abertos)")
     sh.add_argument("--data-dir", type=Path, required=True)
     sh.add_argument("--config-dir", type=Path, default=DEFAULT_CONFIG)
@@ -107,6 +119,63 @@ def main(argv: list[str] | None = None) -> int:
                 print(alimentar_crm(args.dir, float(crm.get("score_minimo", 80)), crm.get("estagios")))
             except Exception as exc:  # noqa: BLE001
                 logging.getLogger("radar").warning("CRM automático não atualizado: %s", exc)
+        return 0
+    if args.cmd == "planos":
+        import os
+        from .planos import Educado, carregar_config, coletar, copiar_para_storage, gravar, resumo_markdown
+        cfg = carregar_config(args.config_dir)
+        c = cfg.get("coleta") or {}
+        http = Educado(user_agent=c.get("user_agent") or "RadarTLS-research/1.0", pausa_s=float(c.get("pausa_s", 4)),
+                       timeout_s=float(c.get("timeout_s", 30)))
+        bucket = os.environ.get("RADAR_PLANOS_BUCKET", "").strip()
+        copiar = copiar_para_storage(bucket, float(c.get("max_mb", 25))) if (args.gravar and bucket) else None
+        linhas, rel = coletar(cfg, http, copiar=copiar, so_confirmadas=args.gravar)
+        md = resumo_markdown(rel)
+        print(md)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                fh.write("## Planos de TI\n\n" + ("Gravando em planos_ti_docs.\n\n" if args.gravar else
+                         "Só validação: nada foi gravado.\n\n") + md + "\n")
+        if args.gravar:
+            print(gravar(linhas))
+            # leitura por regras dos planos encontrados (resultado comercial: só no Supabase, nunca no log)
+            from .leitura import carregar_regras, ler_documentos
+            from .ofertas import BaseOfertas
+            from .planos import baixar
+            from .supa import fetch_planos_analises, fetch_planos_docs, gravar_planos_analises
+            ano = int((_config(args.config_dir).get("analise_compras") or {}).get("ano_alvo", 2027))
+            lidas, rel_l = ler_documentos(
+                fetch_planos_docs(), lambda u: baixar(http, u, float(c.get("max_mb", 25))),
+                carregar_regras(args.config_dir), ano, BaseOfertas.load(),
+                fetch_planos_analises("orgao_cnpj,tipo,doc_url,ano_alvo,regras_versao,ofertas_versao,erro"))
+            print("\n".join(rel_l))   # só órgão, tipo e contagens
+            print({"analises_gravadas": gravar_planos_analises(lidas)})
+        else:
+            print({"linhas_que_seriam_gravadas": len(linhas)})
+        return 0
+    if args.cmd == "ler-plano":
+        import json as _json
+        from .leitura import analisar_paginas, carregar_regras, paginas_do_pdf
+        from .ofertas import BaseOfertas
+        ano = args.ano or int((_config(args.config_dir).get("analise_compras") or {}).get("ano_alvo", 2027))
+        base = None if args.sem_aderencia else BaseOfertas.load()
+        if args.url:
+            from .planos import Educado, baixar, carregar_config
+            c = carregar_config(args.config_dir).get("coleta") or {}
+            http = Educado(user_agent=c.get("user_agent") or "RadarTLS-research/1.0", pausa_s=float(c.get("pausa_s", 4)),
+                           timeout_s=float(c.get("timeout_s", 30)))
+            dados = baixar(http, args.url, float(c.get("max_mb", 25)))
+        elif args.arquivo:
+            dados = args.arquivo.read_bytes()
+        else:
+            ap.error("informe o arquivo ou --url")
+        res = analisar_paginas(paginas_do_pdf(dados), carregar_regras(args.config_dir), ano, base)
+        if args.resumo:
+            res = {"paginas": res["paginas"], "paginas_com_texto": res["paginas_com_texto"],
+                   "geral": {k: {"pontos": len(v), "exemplos": v[:2]} for k, v in res["geral"].items()},
+                   "aderencia": None if res["aderencia"] is None else len(res["aderencia"])}
+        # saída local (pode conter aderência, que é comercial): no CI só roda com --sem-aderencia
+        print(_json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "soc-historico":
         import json as _json
