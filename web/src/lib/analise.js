@@ -103,3 +103,100 @@ export function vigenciaTexto(d) {
   if (!fim) return 'a conferir'
   return ini && ini !== fim ? `${ini}–${fim}` : String(fim)
 }
+
+// ------------------------------------------------------------------ tela (página do órgão)
+/** Categorias da Análise geral, na ordem da tela (mesmas chaves de config/analise_regras.yml). */
+export const CATEGORIAS = [
+  { key: 'prioridade', label: 'Prioridades de TI' },
+  { key: 'iniciativa', label: 'Iniciativas' },
+  { key: 'orcamento', label: 'Orçamento' },
+  { key: 'prazo', label: (ano) => `Prazos para ${ano}` },
+]
+export const ORDEM_FORCA = { Forte: 0, 'Média': 1, Fraca: 2 }
+const PLANOS = ['PDTIC', 'PDTI', 'PETI']
+
+/** Rótulo curto do documento: "PDTIC 2025–2027". */
+export function rotuloDoc(tipo, d) {
+  const v = vigenciaTexto(d)
+  return v === '—' || v === 'a conferir' ? ROTULO_DOC[tipo] : `${ROTULO_DOC[tipo]} ${v}`
+}
+
+/** Link para abrir o documento oficial na página do trecho (só http/https; o leitor de PDF entende #page=). */
+export function linkPagina(url, pagina) {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null
+  return pagina ? `${url.split('#')[0]}#page=${pagina}` : url
+}
+
+/** Documentos de plano com leitura por regras utilizável (tem trecho; PDF sem texto ou com erro fica de fora). */
+export function planosLidos(o) {
+  return PLANOS.filter((t) => o.docs?.[t]?.leitura && !o.docs[t].leitura.erro && !o.docs[t].leitura.sem_texto)
+    .map((t) => ({ tipo: t, doc: o.docs[t], leitura: o.docs[t].leitura }))
+}
+
+/** Situação da leitura de um órgão, para o estado vazio: sem_plano | pendente | sem_texto | erro | ok. */
+export function estadoLeitura(o) {
+  const comDoc = PLANOS.filter((t) => ['encontrado', 'vencido'].includes(o.docs?.[t]?.situacao))
+  if (!comDoc.length) return 'sem_plano'
+  if (planosLidos(o).length) return 'ok'
+  const ls = comDoc.map((t) => o.docs[t].leitura).filter(Boolean)
+  if (!ls.length) return 'pendente'
+  if (ls.some((l) => l.sem_texto)) return 'sem_texto'
+  return 'erro'
+}
+
+/** Análise geral do órgão: por categoria, os pontos de todos os planos lidos. Cada ponto traz trecho e página;
+ *  ponto sem trecho não entra (regra do João: sem trecho, não aparece). */
+export function pontosGerais(o) {
+  const out = {}
+  for (const { tipo, doc, leitura } of planosLidos(o)) {
+    for (const [cat, pontos] of Object.entries(leitura.geral || {})) {
+      for (const p of pontos || []) {
+        if (!p?.trecho || !p.pagina) continue
+        ;(out[cat] ||= []).push({ ...p, tipo, doc: rotuloDoc(tipo, doc), link: linkPagina(doc.url, p.pagina) })
+      }
+    }
+  }
+  return out
+}
+
+/** Aderência ao portfólio TLS somada entre os planos: uma linha por oferta (ou família), a força mais alta vence.
+ *  Devolve null quando nenhum plano foi lido com a base de ofertas (diferente de "sem aderência", que é []). */
+export function aderenciaDoOrgao(o) {
+  const lidos = planosLidos(o).filter((x) => Array.isArray(x.leitura.aderencia))
+  if (!lidos.length) return null
+  const m = new Map()
+  for (const { tipo, doc, leitura } of lidos) {
+    for (const a of leitura.aderencia) {
+      const k = `${a.tipo}:${a.id}`
+      const cur = m.get(k) || { tipo: a.tipo, id: a.id, nome: a.nome, familia: a.familia, forca: a.forca, trechos: [] }
+      if ((ORDEM_FORCA[a.forca] ?? 9) < (ORDEM_FORCA[cur.forca] ?? 9)) cur.forca = a.forca
+      for (const t of a.trechos || []) {
+        if (t?.trecho && t.pagina) cur.trechos.push({ ...t, tipo, doc: rotuloDoc(tipo, doc), link: linkPagina(doc.url, t.pagina) })
+      }
+      if (cur.trechos.length) m.set(k, cur)
+    }
+  }
+  return [...m.values()].map((a) => ({ ...a, trechos: a.trechos.sort((x, y) => (ORDEM_FORCA[x.forca] ?? 9) - (ORDEM_FORCA[y.forca] ?? 9)) }))
+    .sort((a, b) => (ORDEM_FORCA[a.forca] ?? 9) - (ORDEM_FORCA[b.forca] ?? 9) || b.trechos.length - a.trechos.length || a.nome.localeCompare(b.nome))
+}
+
+/** Data mais recente em que a coleta de planos passou por algum órgão (YYYY-MM-DD) ou null. */
+export function ultimaColeta(orgaos) {
+  let max = null
+  for (const o of orgaos) for (const t of TIPOS_DOC) {
+    const d = (o.docs?.[t]?.coletado_em || '').slice(0, 10)
+    if (d && (!max || d > max)) max = d
+  }
+  return max
+}
+
+/** Segunda linha da célula do documento na lista: vigência, origem ou motivo. */
+export function detalheDoc(tipo, d, ano) {
+  if (!d) return '—'
+  if (d.situacao === 'encontrado' || d.situacao === 'vencido') {
+    if (tipo === 'PCA' && d.origem === 'pncp') return `${d.vigencia?.[1] || ano} · itens de TI no PNCP`
+    return vigenciaTexto(d)
+  }
+  if (d.situacao === 'bloqueado') return d.observacao || 'o site recusa coleta automática'
+  return '—'
+}

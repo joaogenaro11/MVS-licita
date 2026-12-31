@@ -76,3 +76,34 @@ export const exportarOportunidades = (lista, opts) =>
   baixarXlsx(`radar-tls-oportunidades-${hoje()}.xlsx`, lista, colunasOportunidades(opts), 'Oportunidades')
 export const exportarAtas = (lista, opts) =>
   baixarXlsx(`radar-tls-atas-${hoje()}.xlsx`, lista, colunasAtas(opts), 'Atas')
+
+// Análise de Compras: uma linha por órgão, com a situação de cada documento (o que está filtrado na tela).
+const SIT = { encontrado: 'Encontrado', vencido: 'Vencido', nao_localizado: 'Não localizado', bloqueado: 'Coleta bloqueada', nao_verificado: 'Não verificado' }
+const vig = (d) => {
+  if (!d || !['encontrado', 'vencido'].includes(d.situacao)) return null
+  const [ini, fim] = d.vigencia || []
+  return fim ? (ini && ini !== fim ? `${ini}-${fim}` : String(fim)) : 'a conferir'
+}
+export function colunasAnalise() {
+  const doc = (t, rot) => [
+    { titulo: `${rot}: situação`, valor: (o) => SIT[o.docs?.[t]?.situacao || 'nao_verificado'], largura: 16 },
+    { titulo: `${rot}: vigência`, valor: (o) => vig(o.docs?.[t]), largura: 12 },
+    { titulo: `${rot}: link oficial`, valor: (o) => o.docs?.[t]?.url || null, largura: 40 },
+  ]
+  return [
+    { titulo: 'Órgão', valor: (o) => o.nome, largura: 44 },
+    { titulo: 'CNPJ', valor: (o) => o.cnpj, largura: 16 },
+    { titulo: 'UF', valor: (o) => o.uf, largura: 6 },
+    { titulo: 'Vendedor', valor: (o) => (o.vendedor ? `${o.vendedor}${o.via === 'uf' ? ' (pela UF)' : ''}` : '(SEM DONO)'), largura: 24 },
+    { titulo: 'Na carteira', valor: (o) => (o.na_carteira ? 'Sim' : 'Não'), largura: 10 },
+    ...doc('PCA', 'PCA'), ...doc('PDTI', 'PDTI'), ...doc('PDTIC', 'PDTIC/PTIC'), ...doc('PETI', 'PETI'),
+    { titulo: 'Compras de SOC (base histórica)', valor: (o) => o.soc?.compras || 0, tipo: 'numero', largura: 12 },
+    { titulo: 'Última compra de SOC', valor: (o) => o.soc?.ultima || null, tipo: 'data', largura: 12 },
+    { titulo: 'Itens de SOC no PCA do ano-alvo', valor: (o) => o.soc?.pca_ano_alvo || 0, tipo: 'numero', largura: 12 },
+    { titulo: 'Itens de PCA no Radar', valor: (o) => o.no_radar?.pca_itens || 0, tipo: 'numero', largura: 10 },
+    { titulo: 'Oportunidades abertas no Radar', valor: (o) => o.no_radar?.oportunidades_abertas || 0, tipo: 'numero', largura: 10 },
+    { titulo: 'Atas vigentes no Radar', valor: (o) => o.no_radar?.atas_vigentes || 0, tipo: 'numero', largura: 10 },
+  ]
+}
+export const exportarAnalise = (lista) =>
+  baixarXlsx(`radar-tls-analise-de-compras-${hoje()}.xlsx`, lista, colunasAnalise(), 'Análise de Compras')

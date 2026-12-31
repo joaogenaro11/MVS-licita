@@ -77,13 +77,30 @@ await safe('Card "Atualização dos dados" só com título, última coleta e sta
     linhas.length === 3 && /^Atualização dos dados$/.test(linhas[0]) && /^Última coleta: /.test(linhas[1]) && /^Status geral: /.test(linhas[2]) && !sobra.length,
     linhas.join(' | '))
 })
-await safe('Aba "Análise de Compras" visível, com "Em breve" e não clicável', async () => {
-  const item = page.locator('nav[aria-label="Navegação principal"] [aria-disabled="true"]', { hasText: 'Análise de Compras' })
-  const visible = await item.isVisible()
-  const badge = await item.locator('text=Em breve').count()
-  const before = page.url()
-  await item.click({ force: true })
-  check('Aba "Análise de Compras" visível, com "Em breve" e não clicável', visible && badge > 0 && page.url() === before)
+await safe('Análise de Compras: visões, lista de órgãos e página do órgão com as cinco abas', async () => {
+  await nav(page, 'Análise de Compras')
+  await page.waitForSelector('text=/Já compraram SOC|Análise de Compras ainda está vazia|Não foi possível carregar a Análise/', { timeout: 15000 })
+  const vazio = await page.locator('text=/ainda está vazia|Não foi possível carregar a Análise/').count()
+  let ok = !vazio
+  let detalhe = vazio ? 'sem base da Análise neste build' : ''
+  if (!vazio) {
+    const visoes = await page.getByRole('tab').allInnerTexts()
+    ok = ['Por vendedor', 'Por território (UF)', 'Por conta (órgão)'].every((v) => visoes.includes(v))
+    await page.getByRole('tab', { name: 'Por conta (órgão)' }).click()
+    const n = Number((await page.getByRole('status', { name: 'Órgãos na lista' }).innerText()).replace(/\D/g, '') || 0)
+    ok = ok && n > 0
+    await page.locator('main table tbody tr td button').first().click()
+    const abas = await page.getByRole('tablist', { name: 'Seções do órgão' }).getByRole('tab').allInnerTexts()
+    ok = ok && ['Documentos', 'Análise geral', 'Aderência TLS', 'Compras de SOC', 'No Radar'].every((t) => abas.includes(t))
+    for (const t of ['Análise geral', 'Aderência TLS', 'Compras de SOC', 'No Radar']) await page.getByRole('tab', { name: t }).click()
+    await page.getByText('← Voltar à lista').click()
+    ok = ok && (await page.getByRole('status', { name: 'Órgãos na lista' }).count()) > 0
+    detalhe = `${n} órgão(s); abas: ${abas.join(', ')}`
+  }
+  await shot(page, 'analise-de-compras')
+  await nav(page, 'Dashboard')
+  await page.waitForSelector('text=Radar de Demanda Pública')
+  check('Análise de Compras: visões, lista de órgãos e página do órgão com as cinco abas', ok, detalhe)
 })
 await safe('Dashboard: destaques só com nota 60+ e KPI "Alta aderência (80+)" abre a lista filtrada', async () => {
   const notas = (await page.locator('main ul > li .num.text-2xl').allInnerTexts()).map(Number)
