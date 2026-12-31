@@ -896,7 +896,7 @@ def carregar_ofertas() -> BaseOfertas:
 def _export_analise(out: Path, cfg: dict, config_dir: Path, store: "Store", territorios: BaseTerritorios | None,
                     publicados: list[dict]) -> dict[str, Any]:
     """Base da Análise de Compras (analise.json): vai ao Supabase com o resto do export, nunca à branch data."""
-    from .analise import carregar_docs, carregar_orgaos, montar_analise
+    from .analise import carregar_analises, carregar_docs, carregar_orgaos, montar_analise
     ano_alvo = int((cfg.get("analise_compras") or {}).get("ano_alvo") or datetime.now(TZ).year + 1)
     try:
         docs, fonte_docs = carregar_docs()
@@ -904,14 +904,20 @@ def _export_analise(out: Path, cfg: dict, config_dir: Path, store: "Store", terr
         log.warning("planos_ti_docs indisponível: %s", exc)
         docs, fonte_docs = [], ""
     try:
+        analises = carregar_analises()
+    except Exception as exc:  # noqa: BLE001 — sem a leitura, os documentos aparecem sem análise
+        log.warning("planos_ti_analises indisponível: %s", exc)
+        analises = []
+    try:
         orgaos = montar_analise(orgaos_cfg=carregar_orgaos(config_dir), territorios=territorios, docs=docs,
                                 registros=list(store.items.values()) + list(store.atas.values()),
-                                publicados=publicados, ano_alvo=ano_alvo)
+                                publicados=publicados, ano_alvo=ano_alvo, analises=analises)
     except Exception as exc:  # noqa: BLE001 — a Análise nunca derruba a publicação do Radar
         log.warning("Análise de Compras não gerada: %s", exc)
         return {"ano_alvo": ano_alvo, "erro": str(exc)[:200]}
     write_json_atomic(out / "analise.json", {"gerado_em": store.meta.get("gerado_em"), "items": orgaos}, compact=True)
     return {"ano_alvo": ano_alvo, "orgaos": len(orgaos), "docs_registrados": len(docs),
+            "docs_lidos": sum(1 for o in orgaos for d in o["docs"].values() if d.get("leitura")),
             "fonte_docs": "supabase" if fonte_docs.startswith("supabase") else ("arquivo" if fonte_docs else "nenhuma"),
             "territorios": bool(territorios)}
 

@@ -20,6 +20,8 @@ on:
     paths:
       - config/planos_ti.yml
       - collector/radar/planos.py
+      - collector/radar/leitura.py
+      - config/analise_regras.yml
       - .github/workflows/planos-ti.yml
 
 permissions:
@@ -49,6 +51,19 @@ jobs:
           (github.event_name == 'schedule' && vars.PLANOS_GRAVAR != 'true')
         working-directory: collector
         run: python -m radar planos
+
+      - name: Amostra da leitura por regras (só no PR; sem base de ofertas, só dados públicos)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true   # site fora do ar não reprova o PR; o resultado fica no log
+        working-directory: collector
+        run: |
+          for u in \
+            "https://www.bcb.gov.br/content/acessoinformacao/pdti_docs/PDTI-2026-2029.pdf" \
+            "https://gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/gestao/tecnologia-da-informacao/plano_pdtic_2026_2028.pdf"; do
+            echo "::group::$u"
+            python -m radar ler-plano --url "$u" --sem-aderencia --resumo || echo "leitura falhou: $u"
+            echo "::endgroup::"
+          done
 
       - name: Coletar e gravar no Supabase
         if: >-
