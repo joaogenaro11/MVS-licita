@@ -3,7 +3,7 @@
   "ate": "2026-12-31"
  },
  "atas_atualizacao": {
-  "ate": "2026-12-31"
+  "ate": "2027-01-01"
  },
  "contratos_atualizacao": {
   "ate": "2026-12-02"
@@ -13151,7 +13151,8 @@
  },
  "propostas_abertas": {
   "ultimo_snapshot": "2026-12-25",
-  "iniciado_em": "2026-12-25"
+  "iniciado_em": "2027-01-01",
+  "pagina": 47
  },
  "pca": {
   "feitos": [],
@@ -13167,13 +13168,13 @@
   "concluida_em": "2026-12-28T11:27:44-03:00"
  },
  "backfill_contratacoes": {
-  "limite": "2025-12-31",
-  "progresso": 77.5,
+  "limite": "2026-01-01",
+  "progresso": 77.8,
   "concluido": false,
   "proximo": "2026-03-22"
  },
  "backfill_contratos": {
-  "limite": "2026-12-01",
+  "limite": "2026-12-02",
   "progresso": 100.0,
   "concluido": true,
   "proximo": "2026-10-29"
@@ -13185,7 +13186,7 @@
   "retirados": 0
  },
  "orgaos_relevantes": {
-  "proximo": 63,
-  "proximo_cnpj": "26989350000116"
+  "proximo": 118,
+  "proximo_cnpj": "37115383000153"
  }
 }
